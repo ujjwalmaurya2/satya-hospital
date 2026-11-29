@@ -75,7 +75,7 @@ export const Footer: React.FC = () => {
         <div className="lg:col-span-4 space-y-6">
           <BrandMark tone="dark" />
           <p className="max-w-sm text-sm leading-relaxed">
-            Pediatric outpatient consultations, gentle newborn care and an in-house pathology laboratory in Civil Lines, Prayagraj.
+            Pediatric consultations, newborn &amp; NICU care, medicine, gynecology, dentistry, 24×7 emergency services and in-house pathology in Teliarganj, Prayagraj.
           </p>
           <ul className="space-y-3 text-sm">
             <li className="flex items-start gap-3">

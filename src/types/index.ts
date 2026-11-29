@@ -99,6 +99,7 @@ export interface DoctorProfile {
   consultationRoom: string;
   availableDays: string[];
   opdTimings: string;
+  photoUrl?: string;
   isActive: boolean;
 }
 

@@ -141,6 +141,28 @@ const STORAGE_KEYS = {
   TOKEN_COUNTERS: 'satya_token_counters_v1',
 };
 
+function upgradeLegacyPlaceholderSettings(s: HospitalSettings): HospitalSettings {
+  return {
+    ...s,
+    address:
+      !s.address || /civil lines|placeholder/i.test(s.address)
+        ? initialHospitalSettings.address
+        : s.address,
+    phone:
+      !s.phone || /532 2900000|placeholder/i.test(s.phone)
+        ? initialHospitalSettings.phone
+        : s.phone,
+    emergencyPhone:
+      !s.emergencyPhone || /98380 00000|placeholder/i.test(s.emergencyPhone)
+        ? initialHospitalSettings.emergencyPhone
+        : s.emergencyPhone,
+    email:
+      !s.email || s.email === 'contact@satyahospital.com'
+        ? initialHospitalSettings.email
+        : s.email,
+  };
+}
+
 export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { user } = useAuth();
 
@@ -149,10 +171,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
       const stored = localStorage.getItem(STORAGE_KEYS.SETTINGS);
       if (!stored) return initialHospitalSettings;
       const parsed: HospitalSettings = JSON.parse(stored);
-      return {
-        ...parsed,
-        email: parsed.email === 'contact@satyahospital.com' ? initialHospitalSettings.email : parsed.email,
-      };
+      return upgradeLegacyPlaceholderSettings(parsed);
     } catch {
       return initialHospitalSettings;
     }
@@ -239,14 +258,12 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
           supabaseService.getPathologyTests(),
         ]);
         if (remoteSettings && remoteSettings.hospitalName) {
-          setSettings(prev => ({
-            ...prev,
-            ...remoteSettings,
-            email:
-              remoteSettings.email === 'contact@satyahospital.com'
-                ? initialHospitalSettings.email
-                : remoteSettings.email,
-          }));
+          setSettings(prev =>
+            upgradeLegacyPlaceholderSettings({
+              ...prev,
+              ...remoteSettings,
+            })
+          );
         }
         // Only replace the verified local rate list when Supabase contains confirmed (non-demo) tests.
         if (remoteTests.length > 0 && remoteTests.some(t => !t.isDemo)) {

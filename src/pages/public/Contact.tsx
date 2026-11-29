@@ -49,20 +49,20 @@ export const Contact: React.FC = () => {
     {
       icon: <MapPin className="h-5 w-5" />,
       title: 'Hospital location',
-      lines: [cleanSettingText(settings.address), 'Civil Lines, near Medical Crossing'],
+      lines: [cleanSettingText(settings.address), 'Mehendauri Colony, Teliarganj · Prayagraj'],
       pending: isPlaceholder(settings.address),
     },
     {
       icon: <Phone className="h-5 w-5" />,
       title: 'Reception & OPD booking',
-      lines: [phoneDisplay(settings.phone), 'Lines open 08:30 AM – 08:00 PM'],
+      lines: [`${phoneDisplay(settings.phone)} · Landline ${PATHOLOGY_LAB_INFO.landlinePhone}`, 'OPD consultation support & token desk'],
       href: phoneHref(settings.phone),
       pending: isPlaceholder(settings.phone),
     },
     {
       icon: <PhoneCall className="h-5 w-5" />,
-      title: '24×7 emergency desk',
-      lines: [phoneDisplay(settings.emergencyPhone), 'For ambulance and acute stabilisation'],
+      title: '24×7 Hour Emergency Services',
+      lines: [phoneDisplay(settings.emergencyPhone), '24×7 Emergency, ICU, NICU, PICU & Ventilator Support'],
       href: phoneHref(settings.emergencyPhone),
       urgent: true,
       pending: isPlaceholder(settings.emergencyPhone),
@@ -293,7 +293,11 @@ export const Contact: React.FC = () => {
                     <div>
                       <label htmlFor="c-dept" className="field-label">Topic</label>
                       <select id="c-dept" className="field-control" value={department} onChange={e => setDepartment(e.target.value)}>
-                        <option value="Pediatric Enquiry">Pediatric & newborn care</option>
+                        <option value="Pediatric Enquiry">Pediatrics &amp; Neonatology (NICU / PICU)</option>
+                        <option value="General Medicine">Medicine</option>
+                        <option value="Gyne & Obs">Gyne &amp; Obs</option>
+                        <option value="Dentistry">Dentistry</option>
+                        <option value="TB Chest & Dermatology">TB Chest &amp; Dermatology</option>
                         <option value="OPD Booking">OPD appointment booking</option>
                         <option value="Pathology Lab">Pathology, packages &amp; home collection</option>
                         <option value="General Enquiry">General enquiry</option>

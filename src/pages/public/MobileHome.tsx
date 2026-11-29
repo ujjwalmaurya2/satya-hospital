@@ -127,7 +127,7 @@ export const MobileHome: React.FC<{ nextEligibleDate: string }> = ({ nextEligibl
 
       <section className="container-page" aria-labelledby="m-visit">
         <div className="overflow-hidden rounded-3xl border border-line bg-white">
-          <img src="/images/satya-hospital-building-800.webp" alt="The Satya Hospital building in Civil Lines, Prayagraj" width={800} height={446} loading="lazy" className="aspect-[16/7] w-full object-cover" />
+          <img src="/images/satya-hospital-building-800.webp" alt="The Satya Hospital building in Teliarganj, Prayagraj" width={800} height={446} loading="lazy" className="aspect-[16/7] w-full object-cover" />
           <div className="p-5">
             <h2 id="m-visit" className="text-base font-semibold text-ink-900">Visit us</h2>
             <p className="mt-1 flex items-start gap-2 text-sm text-ink-600">

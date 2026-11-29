@@ -111,7 +111,7 @@ export const LabCheckout: React.FC = () => {
       <AuthShell
         title="Sign in to book lab tests"
         description="Sign in with Google to place your order. Your cart is saved."
-        image={{ src: '/images/satya-hospital-building.jpg', alt: 'Satya Hospital building, Civil Lines, Prayagraj', position: '58% center' }}
+        image={{ src: '/images/satya-hospital-building.jpg', alt: 'Satya Hospital building, Teliarganj, Prayagraj', position: '58% center' }}
         quote={{ heading: 'Verified reports, privately in your account.', text: 'Reports are released only after the lab has checked them.' }}
       >
         <div className="space-y-5">

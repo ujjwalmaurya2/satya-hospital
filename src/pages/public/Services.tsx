@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Activity, ArrowRight, ArrowUpRight, Baby, Bone, CalendarCheck, HeartPulse, Microscope, Sparkles, Stethoscope } from 'lucide-react';
+import { Activity, ArrowRight, ArrowUpRight, Baby, Bone, CalendarCheck, HeartPulse, Microscope, Smile, Sparkles, Stethoscope, Wind } from 'lucide-react';
 import { LinkButton } from '../../components/common/Button';
 import { StaggerContainer, StaggerItem } from '../../components/motion';
 import { IconTile, PageHero, Section } from '../../components/site/Section';
@@ -16,6 +16,9 @@ const deptIcon: Record<string, React.ReactNode> = {
   HeartPulse: <HeartPulse className="h-5 w-5" />,
   Bone: <Bone className="h-5 w-5" />,
   Baby: <Baby className="h-5 w-5" />,
+  Smile: <Smile className="h-5 w-5" />,
+  Wind: <Wind className="h-5 w-5" />,
+  Sparkles: <Sparkles className="h-5 w-5" />,
   Microscope: <Microscope className="h-5 w-5" />,
 };
 
@@ -29,8 +32,8 @@ export const Services: React.FC = () => {
       <PageHero
         crumbs={[{ label: 'Services' }]}
         eyebrow="Departments & services"
-        title="Outpatient services under one roof"
-        description="Consultant-led outpatient departments for children and adults, with an in-house pathology laboratory."
+        title="Outpatient & inpatient departments under one roof"
+        description="Medicine, Pediatrics, Neonatology, Gyne & Obs, TB Chest, Dermatology, Dentistry and 24×7 Pathology Diagnostic Services."
       >
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {[
@@ -84,7 +87,7 @@ export const Services: React.FC = () => {
               <StaggerItem key={dept.id} distance={10} className="h-full">
                 <article className="flex h-full flex-col rounded-3xl border border-line bg-white p-7 shadow-soft">
                   <div className="flex items-start gap-4">
-                    <IconTile tone={dept.slug.includes('path') || dept.slug.includes('paed') ? 'leaf' : 'brand'}>
+                    <IconTile tone={dept.slug.includes('path') || dept.slug.includes('paed') || dept.slug.includes('pediatr') || dept.slug.includes('neonat') ? 'leaf' : 'brand'}>
                       {deptIcon[dept.iconName] ?? <Stethoscope className="h-5 w-5" />}
                     </IconTile>
                     <div>
@@ -94,7 +97,7 @@ export const Services: React.FC = () => {
                   </div>
                   {head && (
                     <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-5 text-sm">
-                      <span className="text-ink-500">Head of department</span>
+                      <span className="text-ink-500">Consultant / Lead</span>
                       <span className="font-medium text-ink-900">{head}</span>
                       {isPlaceholder(dept.headOfDepartment) && (
                         <span className="rounded-full bg-ink-50 px-2 py-0.5 text-[11px] font-medium text-ink-500">To be confirmed</span>
@@ -110,9 +113,14 @@ export const Services: React.FC = () => {
                         View tests <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     )}
-                    {dept.slug.includes('paed') && (
+                    {(dept.slug.includes('paed') || dept.slug.includes('pediatr')) && (
                       <Link to="/pediatric-care" className="link inline-flex items-center gap-1 text-sm">
                         Pediatric care <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    )}
+                    {dept.slug.includes('neonat') && (
+                      <Link to="/newborn-care" className="link inline-flex items-center gap-1 text-sm">
+                        Newborn &amp; NICU care <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     )}
                   </div>

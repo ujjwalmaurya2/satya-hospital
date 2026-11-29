@@ -145,14 +145,14 @@ export const Home: React.FC = () => {
 
         <div className="container-page grid grid-cols-1 items-center gap-12 pt-10 pb-24 sm:pt-14 lg:grid-cols-12 lg:gap-10 lg:pt-16 lg:pb-32">
           <div className="lg:col-span-6 xl:col-span-6">
-            <p className="eyebrow animate-rise">Pediatric &amp; family care · Civil Lines, Prayagraj</p>
+            <p className="eyebrow animate-rise">Pediatric &amp; family care · Teliarganj, Prayagraj</p>
             <h1 className="display-1 mt-5 animate-rise [animation-delay:70ms]">
               Expert care for your child.{' '}
               <span className="text-brand-600">Comfort for your family.</span>
             </h1>
             <p className="lead mt-6 max-w-xl animate-rise [animation-delay:140ms]">
-              Structured pediatric consultations, gentle newborn care and an in-house pathology laboratory — designed to make
-              doctor visits reassuring for children and straightforward for parents.
+              24×7 emergency services, pediatrics &amp; neonatology (NICU/PICU), general medicine, gynecology, dentistry and an
+              in-house pathology laboratory — designed to make care reassuring and straightforward.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row animate-rise [animation-delay:210ms]">
               <LinkButton to="/book-appointment" size="lg" leftIcon={<CalendarCheck className="h-[18px] w-[18px]" />}>
@@ -162,14 +162,18 @@ export const Home: React.FC = () => {
                 Call the hospital
               </AnchorButton>
             </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-2 gap-x-8 gap-y-4 border-t border-line pt-6 animate-rise [animation-delay:280ms]">
+            <dl className="mt-10 grid max-w-xl grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 sm:grid-cols-3 animate-rise [animation-delay:280ms]">
               <div>
                 <dt className="text-[13px] text-ink-500">OPD begins</dt>
                 <dd className="mt-1 text-[15px] font-semibold text-ink-900">{opd}, Mon–Sat</dd>
               </div>
               <div>
-                <dt className="text-[13px] text-ink-500">Same-day online booking</dt>
+                <dt className="text-[13px] text-ink-500">Online booking</dt>
                 <dd className="mt-1 text-[15px] font-semibold text-ink-900">Closes {cutoffTime}</dd>
+              </div>
+              <div className="col-span-2 sm:col-span-1">
+                <dt className="text-[13px] text-ink-500">Emergency &amp; ICU</dt>
+                <dd className="mt-1 text-[15px] font-semibold text-leaf-700">24×7 Hour Services</dd>
               </div>
             </dl>
           </div>
@@ -191,13 +195,13 @@ export const Home: React.FC = () => {
             <figure className="absolute -bottom-10 -left-4 hidden w-56 overflow-hidden rounded-2xl bg-white p-2 shadow-float ring-1 ring-ink-900/5 sm:block lg:-left-10 xl:w-64">
               <img
                 src="/images/satya-hospital-building.jpg"
-                alt="The Satya Hospital building in Civil Lines, Prayagraj"
+                alt="The Satya Hospital building in Teliarganj, Prayagraj"
                 className="aspect-[16/10] w-full rounded-xl object-cover"
                 loading="eager"
               />
               <figcaption className="flex items-center gap-1.5 px-1.5 pt-2 pb-0.5 text-[12.5px] font-medium text-ink-700">
                 <MapPin className="h-3.5 w-3.5 text-leaf-600" aria-hidden="true" />
-                Our Civil Lines campus
+                Mehendauri Colony, Teliarganj
               </figcaption>
             </figure>
 
@@ -357,7 +361,7 @@ export const Home: React.FC = () => {
               <div className="overflow-hidden rounded-[28px] shadow-lift ring-1 ring-ink-900/5">
                 <img
                   src="/images/satya-hospital-building.jpg"
-                  alt="Front of Satya Hospital, Civil Lines, Prayagraj"
+                  alt="Front of Satya Hospital, Teliarganj, Prayagraj"
                   className="aspect-[16/10] w-full object-cover"
                   loading="lazy"
                 />
@@ -369,12 +373,12 @@ export const Home: React.FC = () => {
             <p className="eyebrow">About Satya Hospital</p>
             <h2 className="display-2 mt-3">Compassionate care, rooted in clinical ethics</h2>
             <p className="lead mt-5">
-              Satya Hospital in Civil Lines, Prayagraj is committed to compassionate outpatient care and diagnostic accuracy. Our
-              doctors take the time to examine gently and to answer parents’ questions fully.
+              Satya Hospital in Mehendauri Colony, Teliarganj, Prayagraj provides 24×7 emergency services, pediatric and neonatal care,
+              general medicine, gynecology, dentistry, critical care (ICU/NICU/PICU) and in-house diagnostics.
             </p>
             <ul className="mt-8 space-y-4">
               {[
-                ['Hygienic clinical environment', 'Clean consultation rooms, sanitised infant examination areas and calm waiting spaces.'],
+                ['Comprehensive departments & 24×7 emergency', 'Medicine, Pediatrics, Neonatology, Gyne & Obs, TB Chest, Dermatology, Dentistry, OPD/IPD, O.T., Ventilator, CPAP/BiPAP & Pharmacy.'],
                 ['One fair queue', 'Online appointments and walk-in patients are called strictly in token order.'],
               ].map(([t, d]) => (
                 <li key={t} className="flex gap-3.5">
@@ -417,9 +421,18 @@ export const Home: React.FC = () => {
             <StaggerItem key={doc.id} distance={12} className="h-full">
               <article className="flex h-full flex-col rounded-3xl border border-line bg-white p-6 shadow-soft">
                 <div className="flex items-center gap-4">
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-100 to-leaf-100 text-lg font-semibold text-brand-800" aria-hidden="true">
-                    {initials(doc.fullName)}
-                  </span>
+                  {doc.photoUrl ? (
+                    <img
+                      src={doc.photoUrl}
+                      alt={`${doc.fullName}, ${doc.designation}`}
+                      className="h-16 w-20 shrink-0 rounded-2xl object-cover object-[50%_18%] shadow-soft ring-1 ring-line"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-100 to-leaf-100 text-lg font-semibold text-brand-800" aria-hidden="true">
+                      {initials(doc.fullName)}
+                    </span>
+                  )}
                   <div className="min-w-0">
                     <h3 className="text-[17px] font-semibold tracking-tight text-ink-900">{doc.fullName}</h3>
                     <p className="text-sm text-brand-700">{doc.designation}</p>
@@ -441,12 +454,32 @@ export const Home: React.FC = () => {
                 </dl>
                 <div className="mt-auto pt-6">
                   <LinkButton to={`/book-appointment?doctor=${doc.id}`} variant="soft" className="w-full" leftIcon={<CalendarCheck className="h-4 w-4" />}>
-                    Book with {doc.fullName.replace(/^Dr\.?\s*/, 'Dr. ').split(' ').slice(0, 2).join(' ')}
+                    Book with {doc.fullName.replace(/^Dr\.?\s*/, 'Dr. ').split(' ').slice(0, 3).join(' ')}
                   </LinkButton>
                 </div>
               </article>
             </StaggerItem>
           ))}
+
+          <StaggerItem distance={12} className="h-full">
+            <article className="flex h-full flex-col justify-between rounded-3xl border border-line bg-gradient-to-br from-brand-50/80 via-white to-leaf-50/70 p-6 shadow-soft">
+              <div>
+                <p className="eyebrow">All Specialties &amp; 24×7 Care</p>
+                <h3 className="mt-3 text-xl font-semibold tracking-tight text-ink-900">Full specialist directory</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-600">
+                  Consultations across Medicine, Pediatrics, Neonatology, Gyne &amp; Obs, TB Chest, Dermatology &amp; Dentistry, backed by 24×7 Emergency, ICU, NICU, PICU, O.T. &amp; Laboratory.
+                </p>
+              </div>
+              <div className="mt-6 space-y-2.5 pt-4">
+                <LinkButton to="/doctors" className="w-full" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                  View doctors &amp; days
+                </LinkButton>
+                <LinkButton to="/facilities" variant="outline" className="w-full">
+                  Explore all 12 facilities
+                </LinkButton>
+              </div>
+            </article>
+          </StaggerItem>
         </StaggerContainer>
       </Section>
 

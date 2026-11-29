@@ -16,11 +16,11 @@ export interface JourneyMilestone {
 export const journeyMilestones: JourneyMilestone[] = [
   {
     period: 'Foundation',
-    title: 'Satya Hospital opens in Civil Lines',
-    subtitle: 'A commitment to accessible, ethical outpatient medicine',
+    title: 'Satya Hospital opens in Teliarganj',
+    subtitle: 'A commitment to accessible, ethical hospital & outpatient care',
     description:
-      'Satya Hospital was established in Civil Lines, Prayagraj to bring compassionate community care and modern clinical practice together — with honest information and patient-first consultations from the start.',
-    highlights: ['Dedicated outpatient (OPD) chambers', 'Ground-floor, accessible reception desk', 'General medicine and family care consultations'],
+      'Satya Hospital was established in Mehendauri Colony, Teliarganj, Prayagraj to bring compassionate multi-specialty care, pediatric medicine and 24×7 emergency support together under one roof.',
+    highlights: ['OPD & IPD outpatient and inpatient chambers', '24×7 hour emergency services & critical care', 'Pediatrics, medicine, gynecology and dentistry'],
     icon: <HeartPulse className="h-5 w-5" />,
   },
   {
@@ -67,7 +67,7 @@ export const Journey: React.FC = () => (
       crumbs={[{ label: 'Journey' }]}
       eyebrow="Our journey"
       title="How Satya Hospital grew, step by step"
-      description="From a focused community clinic to a pediatric and diagnostic centre in Civil Lines, Prayagraj — the milestones that shaped our patient-first model."
+      description="From a focused community clinic to a multi-specialty pediatric, critical care and diagnostic centre in Teliarganj, Prayagraj — the milestones that shaped our patient-first model."
     />
 
     <Section size="lg">

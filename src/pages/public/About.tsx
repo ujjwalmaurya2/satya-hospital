@@ -41,8 +41,8 @@ export const About: React.FC = () => (
       crumbs={[{ label: 'About' }]}
       eyebrow="About Satya Hospital & Pathology"
       title="Compassionate pediatric and family care, rooted in clinical precision"
-      description="Satya Hospital in Civil Lines, Prayagraj provides structured outpatient pediatric care, newborn wellness monitoring and diagnostic pathology — with a fair digital queue and secure access to health records."
-      image={{ src: '/images/satya-hospital-building.jpg', alt: 'Satya Hospital building, Civil Lines, Prayagraj', position: '55% 40%' }}
+      description="Satya Hospital in Mehendauri Colony, Teliarganj, Prayagraj provides 24×7 emergency services, pediatrics, neonatology, general medicine, gynecology &amp; obstetrics, dentistry, dermatology, TB chest care and in-house pathology."
+      image={{ src: '/images/satya-hospital-building.jpg', alt: 'Satya Hospital building, Teliarganj, Prayagraj', position: '55% 40%' }}
       actions={
         <>
           <LinkButton to="/facilities" rightIcon={<ArrowRight className="h-4 w-4" />}>

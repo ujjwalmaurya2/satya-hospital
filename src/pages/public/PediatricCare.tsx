@@ -32,8 +32,8 @@ export const PediatricCare: React.FC = () => {
         crumbs={[{ label: 'Services', to: '/services' }, { label: 'Pediatric care' }]}
         eyebrow="Pediatric & adolescent care"
         title="Child-centred care, with empathy and medical rigour"
-        description="Outpatient pediatric care where your child’s comfort comes first. Our doctors take time to listen, examine gently and give clear guidance."
-        image={{ src: '/images/pediatric-hero.jpg', alt: 'A pediatrician examining a smiling child seated beside his mother', position: '62% center' }}
+        description="Led by Dr. Ajit Singh (M.B.B.S., DNB Pediatrics SDMH Jaipur, PGPN, MIAP), with dedicated Pediatrics OPD, NICU, PICU and 24×7 child emergency care."
+        image={{ src: '/images/dr-ajit-singh.jpg', alt: 'Dr. Ajit Singh, Consultant Pediatrician and Neonatologist, smiling with a young child at Satya Hospital', position: '50% 18%' }}
         actions={
           <>
             <LinkButton to="/book-appointment" leftIcon={<CalendarCheck className="h-4 w-4" />}>

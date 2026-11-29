@@ -25,19 +25,42 @@ export const hospitalGalleryItems: GalleryItem[] = [
     title: 'Satya Hospital & Pathology main campus',
     category: 'reception',
     categoryLabel: 'Hospital campus',
-    roomInfo: 'Civil Lines Road, Prayagraj',
+    roomInfo: 'B130/138/1, Mehendauri Colony, Teliarganj, Prayagraj',
     description:
-      'Exterior of Satya Hospital & Pathology: the multi-storey clinical building, ground-floor reception, step-free ramp and outpatient consultation suites.',
-    equipment: ['Step-free ramp access', 'Ground-floor emergency intake', 'Ambulance and patient drop-off'],
+      'Exterior of Satya Hospital & Pathology: multi-storey hospital facility offering 24×7 emergency services, OPD & IPD care, NICU/PICU, ICU, O.T., Dentistry, and Pathology Laboratory.',
+    equipment: ['24×7 Emergency & Ambulance Drop-off', 'Step-free Ramp Access', 'OPD, IPD & Critical Care Campus'],
     icon: <Building className="h-6 w-6" />,
     imageSrc: '/images/satya-hospital-building.jpg',
   },
   {
     id: 'gal-pediatric',
-    title: 'Pediatric consultation chamber',
+    title: 'Pediatric consultation with Dr. Ajit Singh',
     category: 'chambers',
-    categoryLabel: 'Pediatric wing',
-    roomInfo: 'Suite 103, Ground Floor',
+    categoryLabel: 'Pediatrics & Neonatology',
+    roomInfo: 'Pediatric Consultation Suite',
+    description:
+      'Dr. Ajit Singh (M.B.B.S., DNB Pediatrics SDMH Jaipur, PGPN, MIAP) — Consultant Pediatrician & Neonatologist — making young children feel comfortable during outpatient visits.',
+    equipment: ['Child-friendly consultation approach', 'Growth, development & immunisation care', 'Direct PICU & NICU support'],
+    icon: <Baby className="h-6 w-6" />,
+    imageSrc: '/images/dr-ajit-singh.jpg',
+  },
+  {
+    id: 'gal-nicu',
+    title: 'NICU & PICU Intensive Care Ward',
+    category: 'daycare',
+    categoryLabel: 'NICU, PICU & ICU',
+    roomInfo: '24×7 Intensive Care Wing',
+    description: 'Multi-bed neonatal and pediatric intensive care unit with radiant warmers, phototherapy lamps, CPAP/BiPAP, ventilator readiness, and round-the-clock monitoring.',
+    equipment: ['NICU & PICU Radiant Warmers', 'CPAP, BiPAP & Ventilator Support', '24×7 Continuous Vital Monitoring'],
+    icon: <Bed className="h-6 w-6" />,
+    imageSrc: '/images/satya-nicu-ward.jpg',
+  },
+  {
+    id: 'gal-pediatric-exam',
+    title: 'Child & family consultation suite',
+    category: 'chambers',
+    categoryLabel: 'OPD suites',
+    roomInfo: 'Pediatric OPD Suite',
     description:
       'A warm, child-friendly consultation chamber where doctors examine gently and unhurriedly, with parents seated alongside.',
     equipment: ['Calibrated pediatric stethoscope', 'Child-safe examination mat', 'Gentle examination lighting'],
@@ -49,7 +72,7 @@ export const hospitalGalleryItems: GalleryItem[] = [
     title: 'Newborn & infant examination suite',
     category: 'chambers',
     categoryLabel: 'Newborn care',
-    roomInfo: 'Infant Wellness Room 105',
+    roomInfo: 'Neonatal & Infant Suite',
     description:
       'A clean, climate-regulated examination area with digital baby scales, length-measuring mats and natural daylight.',
     equipment: ['Digital infant scale', 'Infant length-measuring mat', 'Sanitised disposable bed rolls'],
@@ -57,14 +80,15 @@ export const hospitalGalleryItems: GalleryItem[] = [
     imageSrc: '/images/newborn-care.jpg',
   },
   {
-    id: 'gal-1',
-    title: 'Consultation suite — General Medicine',
-    category: 'chambers',
-    categoryLabel: 'OPD chambers',
-    roomInfo: 'Room 101, Ground Floor',
-    description: 'A private outpatient examination chamber with diagnostic wall units, an examination couch and a confidential consultation desk.',
-    equipment: ['Diagnostic wall set', 'Digital sphygmomanometer', 'Queue terminal link'],
-    icon: <Stethoscope className="h-6 w-6" />,
+    id: 'gal-5',
+    title: 'Central reception & outpatient corridor',
+    category: 'reception',
+    categoryLabel: 'Reception & waiting',
+    roomInfo: 'B130/138/1, Mehendauri Colony, Teliarganj',
+    description: 'Main hospital reception counter, outpatient consultation corridor, staircase access and patient registration desk for unified daily OPD tokens.',
+    equipment: ['Unified queue terminal', '24×7 emergency enquiry desk', 'Ground-floor reception & pharmacy access'],
+    icon: <Building className="h-6 w-6" />,
+    imageSrc: '/images/satya-reception-corridor.jpg',
   },
   {
     id: 'gal-2',
@@ -78,33 +102,23 @@ export const hospitalGalleryItems: GalleryItem[] = [
     imageSrc: '/images/satya-pathology-facility.jpg',
   },
   {
-    id: 'gal-3',
-    title: 'Day care observation & recovery bay',
-    category: 'daycare',
-    categoryLabel: 'Day care & OT',
-    roomInfo: 'East Wing, Observation Ward',
-    description: 'Observation beds for short-stay IV therapy, post-procedure monitoring and dehydration management.',
-    equipment: ['Adjustable recovery beds', 'Multi-parameter vital monitors', 'Central oxygen points'],
-    icon: <Bed className="h-6 w-6" />,
+    id: 'gal-1',
+    title: 'Consultation suite — Medicine & Gyne/Obs',
+    category: 'chambers',
+    categoryLabel: 'OPD chambers',
+    roomInfo: 'Outpatient Consultation Wing',
+    description: 'Private outpatient examination suites for General Medicine (Dr. C. S. Singh) and Gynecology & Obstetrics (Dr. Deepika Notiyal, Dr. Shivagni Yadav), alongside our Dentistry Care Suite (Dr. Malvika Singh).',
+    equipment: ['Diagnostic wall set', 'Digital sphygmomanometer', 'Queue terminal link'],
+    icon: <Stethoscope className="h-6 w-6" />,
   },
   {
     id: 'gal-4',
-    title: 'Minor procedure & OT room',
+    title: 'Operation Theatre (O.T.) & IPD Support',
     category: 'daycare',
-    categoryLabel: 'Day care & OT',
-    roomInfo: 'Clinical Wing, Procedure Suite',
-    description: 'An aseptic environment for minor surgical procedures, wound suturing, abscess drainage and dressings.',
-    equipment: ['Shadowless surgical LED lamp', 'Autoclave instrument station', 'Resuscitation tray'],
-    icon: <Building className="h-6 w-6" />,
-  },
-  {
-    id: 'gal-5',
-    title: 'Central reception & token desk',
-    category: 'reception',
-    categoryLabel: 'Reception & waiting',
-    roomInfo: 'Hospital Main Entrance',
-    description: 'Patient reception with the sequential queue display screen and registration counter.',
-    equipment: ['Unified queue terminal', 'Token printer', 'Waiting-area display'],
+    categoryLabel: 'NICU, ICU & OT',
+    roomInfo: 'Clinical Procedure Wing',
+    description: 'Sterile Operation Theatre (O.T.), Inpatient Department (IPD) beds and adult ICU observation setup with oxygen, airway and post-procedure care.',
+    equipment: ['Operation Theatre (O.T.)', 'Inpatient Wards (IPD) & Adult ICU', 'Oxygen, CPAP, BiPAP & Ventilator Readiness'],
     icon: <Building className="h-6 w-6" />,
   },
 ];
@@ -113,7 +127,7 @@ const tabs = [
   { id: 'all', label: 'All areas' },
   { id: 'chambers', label: 'Consultation suites' },
   { id: 'pathology', label: 'Pathology lab' },
-  { id: 'daycare', label: 'Day care & minor OT' },
+  { id: 'daycare', label: 'NICU, ICU & OT' },
   { id: 'reception', label: 'Reception & campus' },
 ];
 
@@ -151,7 +165,7 @@ export const Gallery: React.FC = () => {
         crumbs={[{ label: 'Gallery' }]}
         eyebrow="Visual tour"
         title="Inside Satya Hospital"
-        description="Consultation rooms, the infant examination suite, the laboratory and reception in Civil Lines, Prayagraj. More photographs are being added."
+        description="Reception, pediatric consultation with Dr. Ajit Singh, NICU & PICU wards, inpatient areas and the pathology laboratory in Mehendauri Colony, Teliarganj, Prayagraj."
       />
 
       <Section size="md">

@@ -23,10 +23,10 @@ export const patientTestimonials: PatientTestimonial[] = [
     id: 't-1',
     patientName: 'Ramesh K. Verma',
     locality: 'Tagore Town, Prayagraj',
-    department: 'General Medicine',
+    department: 'Medicine',
     serviceType: 'OPD Consultation',
     comment:
-      'The 09:00 AM online token system and single queue saved us more than two hours of waiting. Dr. V. K. Sharma listened patiently and explained my seasonal cough medication clearly without unnecessary tests.',
+      'The 09:00 AM online token system and single queue saved us more than two hours of waiting. The consulting physician listened patiently and explained my seasonal cough medication clearly without unnecessary tests.',
     verifiedStatus: 'OPD patient',
     date: 'February 2026',
   },
@@ -55,11 +55,11 @@ export const patientTestimonials: PatientTestimonial[] = [
   {
     id: 't-4',
     patientName: 'Priya M. Srivastava',
-    locality: 'Civil Lines, Prayagraj',
-    department: 'Obstetrics & Gynaecology',
+    locality: 'Teliarganj, Prayagraj',
+    department: 'Gyne & Obs',
     serviceType: 'OPD Consultation',
     comment:
-      'Dr. Mishra was very courteous during my antenatal consultation. The first-floor consultation room was calm, hygienic and well organised. Staff helped me politely with my toddler.',
+      'The consulting gynecologist was very courteous during my antenatal consultation. The consultation suite was calm, hygienic and well organised. Staff helped me politely with my toddler.',
     verifiedStatus: 'OPD patient',
     date: 'January 2026',
   },

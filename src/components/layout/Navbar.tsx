@@ -161,7 +161,7 @@ export const Navbar: React.FC = () => {
             <span className="hidden xl:block h-3 w-px bg-white/15" aria-hidden="true" />
             <span className="hidden xl:inline-flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-leaf-400" aria-hidden="true" />
-              Civil Lines, Prayagraj
+              Teliarganj, Prayagraj
             </span>
           </div>
           <div className="flex items-center gap-5">

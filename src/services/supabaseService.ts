@@ -211,6 +211,7 @@ export const supabaseService = {
           .from('doctor_profiles')
           .select('*')
           .eq('is_active', true)
+          .order('created_at', { ascending: true })
       );
 
       if (error || !data || data.length === 0) {
@@ -227,6 +228,7 @@ export const supabaseService = {
         consultationRoom: d.consultation_room,
         availableDays: d.available_days,
         opdTimings: d.opd_timings,
+        photoUrl: d.photo_url || undefined,
         isActive: d.is_active,
         createdAt: d.created_at,
       }));

@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Baby, Bed, CheckCircle2, Clock, MapPin, Microscope, Stethoscope, Syringe } from 'lucide-react';
+import { Activity, Baby, Bed, CheckCircle2, Clock, HeartPulse, MapPin, Microscope, Pill, ShieldAlert, Smile, Stethoscope, Syringe } from 'lucide-react';
 import { StaggerContainer, StaggerItem } from '../../components/motion';
 import { PageHero, Section } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
+import { HOSPITAL_PROFILE_INFO } from '../../data/hospitalProfile';
 import { cn } from '../../lib/cn';
 
 export interface HospitalFacility {
   id: string;
-  category: 'pediatric' | 'opd' | 'lab' | 'daycare' | 'tech';
+  category: 'emergency' | 'opd' | 'lab' | 'tech';
   title: string;
   badge: string;
   location: string;
@@ -20,103 +21,132 @@ export interface HospitalFacility {
 
 export const hospitalFacilities: HospitalFacility[] = [
   {
-    id: 'fac-pediatric-wing',
-    category: 'pediatric',
-    title: 'Child-Friendly Pediatric Consultation Wing',
-    badge: 'Child & Infant Care',
-    location: 'Ground Floor, Pediatric Suite',
-    timing: '09:30 AM – 02:00 PM Daily',
-    description: 'Bright, colorful, sanitized consultation room equipped specifically for children, with gentle medical toys and comfortable parent seating.',
+    id: 'fac-emergency-icu',
+    category: 'emergency',
+    title: '24×7 Emergency, ICU & Ventilator Care',
+    badge: '24×7 Hour Emergency Services · ICU · Ventilator',
+    location: 'Ground Floor, Emergency & Intensive Care Wing',
+    timing: '24×7 Hours Open',
+    description: 'Round-the-clock emergency triage and Intensive Care Unit (ICU) equipped with continuous multi-parameter monitoring, oxygen delivery, and mechanical ventilator support.',
     features: [
-      'Gentle pediatric examination bed with sanitized disposable covers',
-      'Child-appropriate diagnostic equipment (stethoscopes, otoscopes, scales)',
-      'Direct link to the unified sequential token queue'
+      '24×7 Hour Emergency Services with immediate clinician stabilisation',
+      'Adult & critical care ICU beds with Ventilator, CPAP, and BiPAP support',
+      `Direct 24×7 hospital emergency helpline: ${HOSPITAL_PROFILE_INFO.mobileDisplay}`
+    ],
+    icon: <HeartPulse className="h-5 w-5" />,
+  },
+  {
+    id: 'fac-nicu-picu',
+    category: 'emergency',
+    title: 'NICU, PICU, CPAP & BiPAP Critical Care',
+    badge: 'NICU · PICU · CPAP · BiPAP',
+    location: 'Pediatric & Neonatal Intensive Care Unit',
+    timing: '24×7 Hours Open',
+    description: 'Dedicated Neonatal Intensive Care Unit (NICU) and Pediatric Intensive Care Unit (PICU) supervised under Dr. Ajit Singh for newborns and acutely unwell children.',
+    features: [
+      'Neonatal radiant warmers, phototherapy units, and temperature control',
+      'Non-invasive and invasive airway support including CPAP, BiPAP & Ventilator',
+      '24×7 vital monitoring and pediatric emergency preparedness'
     ],
     icon: <Baby className="h-5 w-5" />,
   },
   {
+    id: 'fac-ipd-ot',
+    category: 'emergency',
+    title: 'Inpatient Department (IPD) & Operation Theatre (O.T.)',
+    badge: 'IPD · O.T.',
+    location: 'Inpatient Wards & Sterile O.T. Complex',
+    timing: '24×7 Inpatient Care',
+    description: 'Clean Inpatient Department (IPD) wards and a well-equipped Operation Theatre (O.T.) supporting surgical, gynecological, and obstetric procedures.',
+    features: [
+      'Sterile Operation Theatre (O.T.) with surgical lighting and monitoring',
+      'Clean inpatient (IPD) beds with dedicated round-the-clock nursing care',
+      'Day-care observation, IV therapy, and post-procedure recovery support'
+    ],
+    icon: <Syringe className="h-5 w-5" />,
+  },
+  {
     id: 'fac-opd-chambers',
     category: 'opd',
-    title: 'Outpatient Consultation Chambers',
-    badge: 'Ground & First Floor',
-    location: 'Chambers 101 to 106',
-    timing: '09:30 AM – 02:00 PM Daily',
-    description: 'Sound-isolated, hygienic examination suites dedicated to private doctor-patient consultations in General Medicine, Surgery, Gynaecology, and Orthopaedics.',
+    title: 'Outpatient Consultation Suites (OPD)',
+    badge: 'OPD · Multispecialty Clinics',
+    location: 'Ground & First Floor OPD Wing',
+    timing: '09:30 AM – 02:00 PM (Mon–Sat)',
+    description: 'Dedicated OPD consultation suites across Pediatrics, Neonatology, Medicine, Gynecology & Obstetrics, TB Chest, and Dermatology.',
     features: [
-      'Private clinical examination beds and step stools',
-      'Digital diagnostic wall sets (Ophthalmoscope / Otoscope)',
-      'Workstation connection to hospital management software'
+      'Child-friendly Pediatric & Newborn consultation rooms',
+      'Private Medicine and Gynecology & Obstetrics examination suites',
+      'Synchronized online & walk-in daily token queue at reception'
     ],
     icon: <Stethoscope className="h-5 w-5" />,
   },
   {
+    id: 'fac-dentistry',
+    category: 'opd',
+    title: 'Dentistry & Oral Care Unit',
+    badge: 'Dentistry · B.D.S., M.I.D.A.',
+    location: 'Dental Care Suite, Satya Hospital',
+    timing: '09:30 AM – 02:00 PM (Mon–Sat)',
+    description: 'Complete dental consultation and procedure suite led by Dr. Malvika Singh (Dental Surgeon) for pediatric and adult dental care.',
+    features: [
+      'Routine dental examination, scaling, and preventive oral hygiene care',
+      'Restorative dentistry, orthodontic evaluation, and minor dental procedures',
+      'Autoclave-sterilized dental handpieces and examination instruments'
+    ],
+    icon: <Smile className="h-5 w-5" />,
+  },
+  {
     id: 'fac-path-lab',
     category: 'lab',
-    title: 'Satya Pathology & Diagnostic Laboratory',
-    badge: 'Reg. No. RMEE2341492 · 24×7 Open',
+    title: 'Satya Pathology & Diagnostic Laboratory (LAB)',
+    badge: 'LAB · Reg. No. RMEE2341492 · 24×7 Open',
     location: 'B 130/138/1 Mehendauri Colony, Teliarganj, Prayagraj - 211004',
-    timing: '24 Hours Open (24x7 Diagnostic Services)',
-    description: 'A Unit of Satya Care Foundation equipped with an Advanced CBC Analyzer & automated testing setup across Clinical Bio-Chemistry, Clinical Pathology, and Hematology.',
+    timing: '24 Hours Open (24×7 Diagnostic Services)',
+    description: 'In-house 24×7 laboratory (A Unit of Satya Care Foundation) equipped with an Advanced CBC Analyzer across Clinical Bio-Chemistry, Clinical Pathology, and Hematology.',
     features: [
       'FREE Home Sample Collection (Helpline: 9026890891 / WhatsApp: 7376484830)',
-      'Advanced CBC Analyzer & automated biochemistry setup (Lab Tech: Mr. Krishna Murat)',
+      'Advanced CBC Analyzer & automated testing setup (Lab Tech: Mr. Krishna Murat)',
       'Reports reviewed by Consultant Pathologist Dr. B. S. Chauhan'
     ],
     icon: <Microscope className="h-5 w-5" />,
   },
   {
-    id: 'fac-daycare',
-    category: 'daycare',
-    title: 'Day Care Observation & Short-Stay Unit',
-    badge: 'Clinical Observation',
-    location: 'Ground Floor, East Wing',
-    timing: '09:00 AM – 06:00 PM',
-    description: 'Designed for patients requiring short-term intravenous medications, post-procedure observation, dehydration management, or vital monitoring under nursing supervision.',
+    id: 'fac-pharmacy',
+    category: 'lab',
+    title: 'In-House Pharmacy',
+    badge: 'PHARMACY · Genuine Medicines',
+    location: 'Ground Floor, Hospital Entrance',
+    timing: 'Daily Support Hours',
+    description: 'Accessible hospital pharmacy counter stocked with pediatric, general medicine, maternity, emergency, and post-operative prescriptions.',
     features: [
-      'Adjustable patient recovery beds with nurse call alerts',
-      'Multi-parameter monitors for continuous vitals tracking',
-      'Dedicated nursing station with oxygen delivery points'
+      'Pediatric syrups, vaccines, sterile disposables, and acute care medicines',
+      'Convenient access directly beside the OPD and emergency exit',
+      'Cold-chain storage for temperature-sensitive medications and biologicals'
     ],
-    icon: <Bed className="h-5 w-5" />,
-  },
-  {
-    id: 'fac-minor-ot',
-    category: 'daycare',
-    title: 'Minor Operation Theatre (OT) & Procedure Suite',
-    badge: 'Sterile Minor Procedures',
-    location: 'Ground Floor, Clinical Wing',
-    timing: 'Scheduled & Urgent Hours',
-    description: 'Sterile procedure room equipped for aseptic outpatient surgical procedures, abscess drainage, minor wound debridement, surgical suturing, and dressing.',
-    features: [
-      'Surgical shadowless LED lighting and autoclave-sterilized instruments',
-      'Local anaesthesia delivery station and cardiac monitoring',
-      'Strict infection control and biomedical waste disposal protocols'
-    ],
-    icon: <Syringe className="h-5 w-5" />,
+    icon: <Pill className="h-5 w-5" />,
   },
   {
     id: 'fac-reception-kiosk',
     category: 'tech',
     title: 'Central Reception & Unified Token Kiosk',
     badge: 'Single Sequential Queue',
-    location: 'Main Hospital Entrance',
+    location: 'B130/138/1, Mehendauri Colony, Teliarganj',
     timing: '08:30 AM – 08:00 PM Daily',
-    description: 'Modern reception desk synchronizing online booking verifications with in-person walk-in registrations onto the single sequential daily token queue.',
+    description: 'Central reception desk synchronizing online appointment tokens with walk-in registrations onto the single sequential daily token queue.',
     features: [
-      'Real-time token display monitor in waiting area',
-      'Stroller and ramp accessibility from parking to consultation rooms',
-      'Instant verification and printed token slips'
+      'Real-time queue assistance and digital medical records support',
+      'Step-free ramp access from street entrance to consultation corridors',
+      'Clear helpdesk guidance for OPD, IPD admissions, and lab tests'
     ],
-    icon: <Clock className="h-5 w-5" />,
+    icon: <Activity className="h-5 w-5" />,
   },
 ];
 
 const categories = [
   { id: 'all', label: 'All facilities' },
-  { id: 'pediatric', label: 'Pediatric wing' },
-  { id: 'opd', label: 'OPD & clinics' },
-  { id: 'lab', label: 'Laboratory' },
-  { id: 'daycare', label: 'Day care & minor OT' },
+  { id: 'emergency', label: 'Emergency, ICU, NICU & OT' },
+  { id: 'opd', label: 'OPD & Dentistry' },
+  { id: 'lab', label: 'Lab & Pharmacy' },
   { id: 'tech', label: 'Reception & queue' },
 ] as const;
 
@@ -131,12 +161,43 @@ export const Facilities: React.FC = () => {
       <PageHero
         crumbs={[{ label: 'Facilities' }]}
         eyebrow="Facilities & amenities"
-        title="Spaces designed for hygiene, accuracy and comfort"
-        description="Child-friendly consultation rooms, an automated laboratory and calm waiting areas for families during morning OPD."
-        image={{ src: '/images/satya-hospital-building.jpg', alt: 'Satya Hospital building and entrance', position: '55% 45%' }}
+        title="24×7 Emergency, critical care and outpatient facilities"
+        description="OPD, IPD, O.T., NICU, ICU, PICU, CPAP, BiPAP, Ventilator, 24×7 Pathology Lab, Pharmacy and Dentistry at B130/138/1, Mehendauri Colony, Teliarganj, Prayagraj."
+        image={{ src: '/images/satya-hospital-building.jpg', alt: 'Satya Hospital building and entrance, Teliarganj, Prayagraj', position: '55% 45%' }}
       />
 
       <Section size="md">
+        <div className="mb-8 rounded-3xl border border-brand-200/70 bg-gradient-to-br from-brand-50/70 via-white to-leaf-50/60 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-danger-50 text-danger-600 ring-1 ring-danger-200" aria-hidden="true">
+                <ShieldAlert className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-danger-700">Available round the clock</p>
+                <p className="text-base font-semibold text-ink-900">{HOSPITAL_PROFILE_INFO.emergencyBanner}</p>
+              </div>
+            </div>
+            <a
+              href={HOSPITAL_PROFILE_INFO.mobileHref}
+              className="inline-flex items-center gap-1.5 rounded-full bg-ink-900 px-4 py-2 text-xs font-semibold text-white hover:bg-ink-800 transition-colors"
+            >
+              Emergency Helpline: {HOSPITAL_PROFILE_INFO.mobileDisplay}
+            </a>
+          </div>
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Hospital facilities directory">
+            {HOSPITAL_PROFILE_INFO.facilitiesList.map(item => (
+              <li
+                key={item}
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-ink-800 shadow-xs"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 text-leaf-600" aria-hidden="true" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+
         <div role="tablist" aria-label="Facility categories" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
           {categories.map(c => {
             const on = c.id === active;

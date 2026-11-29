@@ -111,7 +111,7 @@ export const StaffLogin: React.FC = () => {
     <AuthShell
       title="Staff sign-in"
       description="Reception, clinical, laboratory and administrative staff."
-      image={{ src: '/images/satya-hospital-building.jpg', alt: 'Satya Hospital building, Civil Lines, Prayagraj', position: '58% center' }}
+      image={{ src: '/images/satya-hospital-building.jpg', alt: 'Satya Hospital building, Teliarganj, Prayagraj', position: '58% center' }}
       quote={{ heading: 'Satya Hospital staff workspace', text: 'Accounts are provisioned by the hospital administrator. Every sign-in is recorded.' }}
     >
       <div className="space-y-6">
