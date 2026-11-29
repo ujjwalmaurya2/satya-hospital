@@ -8,6 +8,7 @@ import { homePathForRole, ROLE_LABEL } from '../../lib/access';
 import { cn } from '../../lib/cn';
 import { PageFallback } from '../common/MedicalLoader';
 import { Avatar } from '../dashboard/Dashboard';
+import { BrandLogoMark } from '../site/BrandMark';
 
 interface NavItem {
   label: string;
@@ -72,7 +73,7 @@ export const StaffLayout: React.FC = () => {
   const sidebar = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col">
       <Link to={homePathForRole(role)} className="flex items-center gap-3 px-5 pt-6 pb-5" onClick={onNavigate}>
-        <img src="/favicon.svg" alt="" className="h-9 w-9 rounded-[11px]" />
+        <BrandLogoMark className="h-9 w-auto shrink-0" />
         <span className="leading-tight">
           <span className="block text-[15px] font-bold tracking-tight text-white">Satya Hospital</span>
           <span className="block text-xs text-white/50">Staff workspace</span>
