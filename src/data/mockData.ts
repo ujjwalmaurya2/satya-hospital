@@ -10,6 +10,7 @@ import {
   PatientVisit,
   UserProfile
 } from '../types';
+import { OFFICIAL_PATHOLOGY_TESTS } from './pathologyRateList';
 
 export const initialHospitalSettings: HospitalSettings = {
   hospitalName: 'Satya Hospital & Pathology',
@@ -137,85 +138,7 @@ export const initialDoctors: DoctorProfile[] = [
   },
 ];
 
-export const initialPathologyTests: PathologyTest[] = [
-  {
-    id: 'test-cbc',
-    testCode: 'CBC',
-    name: 'Complete Blood Count (CBC) with ESR',
-    category: 'Hematology',
-    specimenType: 'Whole Blood (EDTA)',
-    fastingRequired: false,
-    turnaroundHours: 3,
-    price: 350,
-    isActive: true,
-  },
-  {
-    id: 'test-lft',
-    testCode: 'LFT',
-    name: 'Liver Function Test (Complete Profile)',
-    category: 'Biochemistry',
-    specimenType: 'Serum',
-    fastingRequired: true,
-    turnaroundHours: 5,
-    price: 750,
-    isActive: true,
-  },
-  {
-    id: 'test-kft',
-    testCode: 'KFT',
-    name: 'Kidney Function Test (BUN, Urea, Creatinine, Electrolytes)',
-    category: 'Biochemistry',
-    specimenType: 'Serum',
-    fastingRequired: true,
-    turnaroundHours: 4,
-    price: 650,
-    isActive: true,
-  },
-  {
-    id: 'test-lipid',
-    testCode: 'LIPID',
-    name: 'Lipid Profile Comprehensive',
-    category: 'Biochemistry',
-    specimenType: 'Serum',
-    fastingRequired: true,
-    turnaroundHours: 5,
-    price: 700,
-    isActive: true,
-  },
-  {
-    id: 'test-hba1c',
-    testCode: 'HBA1C',
-    name: 'HbA1c (Glycated Haemoglobin)',
-    category: 'Diabetes Care',
-    specimenType: 'Whole Blood (EDTA)',
-    fastingRequired: false,
-    turnaroundHours: 3,
-    price: 500,
-    isActive: true,
-  },
-  {
-    id: 'test-tsh',
-    testCode: 'TSH',
-    name: 'Thyroid Stimulating Hormone (TSH, Ultrasensitive)',
-    category: 'Endocrinology',
-    specimenType: 'Serum',
-    fastingRequired: false,
-    turnaroundHours: 6,
-    price: 350,
-    isActive: true,
-  },
-  {
-    id: 'test-urine-re',
-    testCode: 'URINE-RE',
-    name: 'Urine Routine & Microscopic Examination',
-    category: 'Clinical Pathology',
-    specimenType: 'Fresh Midstream Urine',
-    fastingRequired: false,
-    turnaroundHours: 2,
-    price: 200,
-    isActive: true,
-  },
-];
+export const initialPathologyTests: PathologyTest[] = OFFICIAL_PATHOLOGY_TESTS;
 
 export const initialPatientProfiles: PatientProfile[] = [
   {

@@ -24,6 +24,7 @@ import {
   initialHospitalSettings, 
   initialPathologyTests 
 } from '../data/mockData';
+import { sortPathologyTests } from '../data/pathologyRateList';
 
 export interface TestimonialRecord {
   id: string;
@@ -290,18 +291,20 @@ export const supabaseService = {
         return initialPathologyTests;
       }
 
-      return data.map((t: any) => ({
-        id: t.id,
-        testCode: t.test_code,
-        name: t.name,
-        category: t.category,
-        specimenType: t.specimen_type,
-        fastingRequired: t.fasting_required,
-        turnaroundHours: t.turnaround_hours,
-        price: Number(t.price),
-        isActive: t.is_active,
-        createdAt: t.created_at,
-      }));
+      return sortPathologyTests(
+        data.map((t: any) => ({
+          id: t.id,
+          testCode: t.test_code,
+          name: t.name,
+          category: t.category,
+          specimenType: t.specimen_type,
+          fastingRequired: Boolean(t.fasting_required),
+          turnaroundHours: t.turnaround_hours,
+          price: Number(t.price),
+          isActive: t.is_active,
+          isDemo: Boolean(t.is_demo),
+        }))
+      );
     } catch {
       return initialPathologyTests;
     }

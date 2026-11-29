@@ -245,3 +245,9 @@ Apply after `20261030000009`, then redeploy `opd-verify-payment`, `lab-verify-pa
 - **Reporting policy (IST):** gross = payments by the IST date they were collected; refunds by the IST date they were made; net = gross − refunds; pending (unpaid bookings/orders) is shown separately and never counted. Total = OPD + Pathology, and online + offline = total, by construction.
 - **Corrections:** reception can change/clear a desk fee or void a counter payment only on the same IST day (the Super Admin any day); the Super Admin records refunds already made (partial allowed). Nothing here sends money.
 - **Backfill:** existing payments with a real payment time are copied in once. Anything that can't be placed reliably (e.g. desk fees without a collection time) is listed under *Sales & Revenue → Records needing reconciliation* — nothing is guessed.
+
+---
+
+## Official 33-test pathology rate list (`20261130000011_pathology_rate_list.sql`)
+
+Apply after `20261027000006` (and subsequent migrations) to replace the 7 demo placeholder tests and deactivate the unapproved `DEMO-BASIC` package with the official 33 diagnostic & pathology tests (`is_demo = false`) and INR rates. Existing demo `TSH` and `URINE-RE` rows are deactivated/migrated safely without breaking historical order foreign keys.

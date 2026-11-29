@@ -183,6 +183,8 @@ export interface PathologyTest {
   turnaroundHours: number | null;
   price: number;
   isActive: boolean;
+  isDemo?: boolean;
+  serialNumber?: number;
 }
 
 export interface PathologyReport {

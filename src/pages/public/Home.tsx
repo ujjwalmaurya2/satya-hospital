@@ -29,6 +29,7 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/mo
 import { IconTile, Section, SectionHeading } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
 import { useHospital } from '../../context/HospitalContext';
+import { formatInr } from '../../data/pathologyRateList';
 import { checkOnlineBookingCutoff, getHospitalDateWithOffset, getHospitalTodayDate, getNextEligibleOpdDate } from '../../lib/tokens';
 import { cleanSettingText, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 import { cn } from '../../lib/cn';
@@ -505,7 +506,7 @@ export const Home: React.FC = () => {
                         {t.fastingRequired ? ' · Fasting' : ''}
                       </p>
                     </div>
-                    <p className="shrink-0 text-base font-semibold tabular-nums text-ink-900">₹{t.price}</p>
+                    <p className="shrink-0 text-base font-semibold tabular-nums text-ink-900">{formatInr(t.price)}</p>
                   </li>
                 ))}
               </ul>

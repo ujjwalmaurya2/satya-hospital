@@ -5,6 +5,7 @@
  */
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { initialPathologyTests } from '../data/mockData';
+import { sortPathologyTests } from '../data/pathologyRateList';
 import { openRazorpayCheckout } from '../lib/razorpayCheckout';
 import { preparePdf } from '../lib/preparePdf';
 import type { PdfCompressResult } from '../lib/pdfCompress';
@@ -191,13 +192,15 @@ export const labService = {
 
   async catalogue(): Promise<{ tests: LabTest[]; packages: LabPackage[] }> {
     if (!supabase) {
-      // shortcut: offline preview shows the bundled demo tests only; ordering needs Supabase.
+      // Offline preview uses the verified official rate list in master serial order.
       return {
-        tests: initialPathologyTests.map(t => ({
-          id: t.id, test_code: t.testCode, name: t.name, category: t.category, description: null, preparation: null,
-          specimen_type: t.specimenType, fasting_required: t.fastingRequired, turnaround_hours: t.turnaroundHours,
-          price: t.price, is_active: t.isActive, is_demo: true,
-        })),
+        tests: sortPathologyTests(
+          initialPathologyTests.map(t => ({
+            id: t.id, test_code: t.testCode, name: t.name, category: t.category, description: null, preparation: null,
+            specimen_type: t.specimenType, fasting_required: t.fastingRequired, turnaround_hours: t.turnaroundHours,
+            price: t.price, is_active: t.isActive, is_demo: Boolean(t.isDemo),
+          }))
+        ),
         packages: [],
       };
     }
@@ -208,7 +211,7 @@ export const labService = {
     if (tests.error) fail(tests.error);
     if (packages.error) fail(packages.error);
     return {
-      tests: tests.data.map(t => ({ ...t, price: Number(t.price) })),
+      tests: sortPathologyTests(tests.data.map(t => ({ ...t, price: Number(t.price) }))),
       packages: packages.data.map(({ contents, ...p }) => ({
         ...p,
         price: Number(p.price),

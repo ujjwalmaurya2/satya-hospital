@@ -5,7 +5,9 @@ import { Alert } from '../../components/common/Alert';
 import { Badge } from '../../components/common/Badge';
 import { EmptyState } from '../../components/common/EmptyState';
 import { MedicalLoader } from '../../components/common/MedicalLoader';
+import { TuesdaySugarBanner } from '../../components/lab/TuesdaySugarBanner';
 import { PageHero, Section } from '../../components/site/Section';
+import { sortPathologyCategories } from '../../data/pathologyRateList';
 import { cn } from '../../lib/cn';
 import { CartEntry, CartPreview, formatPaise, previewCart, useLabCart } from '../../lib/labCart';
 import { DEFAULT_LAB_CONFIG, LabConfig, LabPackage, LabTest, labService } from '../../services/labService';
@@ -44,7 +46,10 @@ export const LabTests: React.FC = () => {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
 
-  const categories = useMemo(() => ['All', ...(packages.length ? [PACKAGES] : []), ...Array.from(new Set(tests.map(t => t.category))).sort()], [tests, packages]);
+  const categories = useMemo(
+    () => ['All', ...(packages.length ? [PACKAGES] : []), ...sortPathologyCategories(Array.from(new Set(tests.map(t => t.category))))],
+    [tests, packages]
+  );
   const q = query.trim().toLowerCase();
   const match = (...fields: (string | null)[]) => !q || fields.some(f => f?.toLowerCase().includes(q));
   const shownPackages = packages.filter(p => (category === 'All' || category === PACKAGES) && match(p.name, p.description, ...p.tests.map(t => t.name)));
@@ -60,6 +65,7 @@ export const LabTests: React.FC = () => {
         description="Tests and health packages — no doctor appointment needed. Verified reports arrive in your account."
       />
       <Section size="md">
+        <TuesdaySugarBanner className="mb-6" />
         {loading ? (
           <MedicalLoader label="Loading tests…" />
         ) : error ? (
@@ -100,8 +106,13 @@ export const LabTests: React.FC = () => {
               </div>
 
               {hasDemo && (
-                <p className="flex items-start gap-2 rounded-2xl bg-warning-50 px-4 py-2.5 text-[13px] text-warning-700 ring-1 ring-inset ring-warning-200">
-                  <strong className="font-semibold">Demo</strong> items are sample data — names and prices are not confirmed by the hospital.
+                <p className="flex flex-wrap items-center gap-2 rounded-2xl bg-warning-50 px-4 py-2.5 text-[13px] text-warning-700 ring-1 ring-inset ring-warning-200">
+                  <span>
+                    <strong className="font-semibold">Demo</strong> items are sample database rows awaiting the rate-list SQL update.
+                  </span>
+                  <LinkButton to="/pathology-lab" size="sm" variant="outline" className="h-7 px-2.5 text-xs">
+                    View confirmed 33-test rate list
+                  </LinkButton>
                 </p>
               )}
 

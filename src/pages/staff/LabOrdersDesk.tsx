@@ -458,9 +458,9 @@ const WalkInView: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   const toggle = (e: CartEntry) => setCart(c => (c.some(x => x.id === e.id) ? c.filter(x => x.id !== e.id) : [...c, e]));
   const q = query.trim().toLowerCase();
   const options = [
-    ...data.packages.filter(p => p.is_active).map(p => ({ entry: { type: 'package' as const, id: p.id }, name: p.name, price: p.price, note: p.tests.map(t => t.name).join(', ') })),
-    ...data.tests.filter(t => t.is_active).map(t => ({ entry: { type: 'test' as const, id: t.id }, name: t.name, price: t.price, note: t.category })),
-  ].filter(o => !q || o.name.toLowerCase().includes(q));
+    ...data.packages.filter(p => p.is_active).map(p => ({ entry: { type: 'package' as const, id: p.id }, name: p.name, code: p.package_code, price: p.price, note: p.tests.map(t => t.name).join(', ') })),
+    ...data.tests.filter(t => t.is_active).map(t => ({ entry: { type: 'test' as const, id: t.id }, name: t.name, code: t.test_code, price: t.price, note: t.category })),
+  ].filter(o => !q || o.name.toLowerCase().includes(q) || o.code.toLowerCase().includes(q) || o.note.toLowerCase().includes(q));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -26,6 +26,7 @@ import {
   initialPatientProfiles, 
   initialVisits 
 } from '../data/mockData';
+import { sortPathologyTests } from '../data/pathologyRateList';
 import { 
   checkOnlineBookingCutoff, 
   generateAppointmentCode, 
@@ -154,7 +155,7 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   const [departments] = useState<Department[]>(initialDepartments);
   const [doctors] = useState<DoctorProfile[]>(initialDoctors);
-  const [pathologyTests] = useState<PathologyTest[]>(initialPathologyTests);
+  const [pathologyTests, setPathologyTests] = useState<PathologyTest[]>(initialPathologyTests);
 
   const [patientProfiles, setPatientProfiles] = useState<PatientProfile[]>(() => {
     try {
@@ -228,9 +229,16 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
   useEffect(() => {
     async function syncSupabaseData() {
       try {
-        const remoteSettings = await supabaseService.getHospitalSettings();
+        const [remoteSettings, remoteTests] = await Promise.all([
+          supabaseService.getHospitalSettings(),
+          supabaseService.getPathologyTests(),
+        ]);
         if (remoteSettings && remoteSettings.hospitalName) {
           setSettings(prev => ({ ...prev, ...remoteSettings }));
+        }
+        // Only replace the verified local rate list when Supabase contains confirmed (non-demo) tests.
+        if (remoteTests.length > 0 && remoteTests.some(t => !t.isDemo)) {
+          setPathologyTests(sortPathologyTests(remoteTests));
         }
       } catch (err) {
         console.warn('Initial Supabase settings sync skipped (local mode active):', err);
