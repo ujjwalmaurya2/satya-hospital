@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { initialPathologyTests } from '../data/mockData';
+import { initialDepartments, initialHospitalSettings, initialPathologyTests } from '../data/mockData';
 import {
   formatInr,
   OFFICIAL_PATHOLOGY_TESTS,
   PATHOLOGY_CATEGORY_ORDER,
+  PATHOLOGY_LAB_INFO,
+  pathologyWhatsAppHref,
   sortPathologyCategories,
   sortPathologyTests,
+  SPECIAL_HEALTH_PACKAGES,
   TUESDAY_FREE_SUGAR_ANNOUNCEMENT,
 } from '../data/pathologyRateList';
 import { supabaseService } from '../services/supabaseService';
@@ -193,5 +196,54 @@ describe('SQL migration 20261130000011_pathology_rate_list (PGlite verification)
       ]
     );
     expect(newOrderRes.rows[0].o.total_paise).toBe(335000);
+  }, 120_000);
+});
+
+describe('Satya Pathology brochure details & SQL migration 20261130000012', () => {
+  it('stores exact lab identity, registration, address, contacts, team, departments, and 4 special health packages', () => {
+    expect(PATHOLOGY_LAB_INFO.fullName).toBe('Satya Pathology (A Unit of Satya Care Foundation)');
+    expect(PATHOLOGY_LAB_INFO.registrationNo).toBe('RMEE2341492');
+    expect(PATHOLOGY_LAB_INFO.address).toBe('B 130/138/1 Mehendauri Colony, Teliarganj, Prayagraj - 211004');
+    expect(PATHOLOGY_LAB_INFO.homeCollectionPhone).toBe('9026890891');
+    expect(PATHOLOGY_LAB_INFO.whatsappNumber).toBe('7376484830');
+    expect(PATHOLOGY_LAB_INFO.otherContactNumbers).toEqual(['0532-4030111', '7525863035']);
+    expect(PATHOLOGY_LAB_INFO.email).toBe('satya.hospital23@gmail.com');
+    expect(PATHOLOGY_LAB_INFO.consultantPathologist).toBe('Dr. B. S. Chauhan');
+    expect(PATHOLOGY_LAB_INFO.laboratoryTechnologist).toBe('Mr. Krishna Murat');
+    expect([...PATHOLOGY_LAB_INFO.departments]).toEqual(['Clinical Bio-Chemistry', 'Clinical Pathology', 'Hematology']);
+    expect(pathologyWhatsAppHref()).toContain('https://wa.me/917376484830');
+
+    expect(SPECIAL_HEALTH_PACKAGES.map(p => p.name)).toEqual([
+      'Basic Health Checkup Package',
+      'Complete Full Body Checkup',
+      'Fever Panel Package',
+      'Diabetes Care Package',
+    ]);
+    expect(SPECIAL_HEALTH_PACKAGES.every(p => p.priceNote === 'Call / WhatsApp for Best Price')).toBe(true);
+
+    // Ensure mockData also reflects verified email & consultant pathologist rather than old placeholders
+    expect(initialHospitalSettings.email).toBe('satya.hospital23@gmail.com');
+    const pathDept = initialDepartments.find(d => d.slug === 'pathology-lab');
+    expect(pathDept?.headOfDepartment).toBe('Dr. B. S. Chauhan');
+  });
+
+  it('applies brochure profile update migration cleanly and idempotently in Postgres', async () => {
+    const brochureSql = readFileSync(
+      resolve(__dirname, '../../supabase/migrations/20261130000012_pathology_brochure_details.sql'),
+      'utf8'
+    );
+    const db = await createDb();
+    await db.exec(brochureSql);
+    await db.exec(brochureSql);
+
+    const dept = (await db.query<{ head_of_department: string }>(`SELECT head_of_department FROM public.departments WHERE slug = 'pathology-lab'`)).rows[0];
+    expect(dept.head_of_department).toBe('Dr. B. S. Chauhan');
+
+    const settingsRow = (await db.query<{ email: string }>(`SELECT email FROM public.hospital_settings LIMIT 1`)).rows[0];
+    expect(settingsRow.email).toBe('satya.hospital23@gmail.com');
+
+    const galleryRow = (await db.query<{ title: string; image_src: string }>(`SELECT title, image_src FROM public.gallery_items WHERE category = 'pathology' LIMIT 1`)).rows[0];
+    expect(galleryRow.title).toBe('Advanced CBC Analyzer & Testing Setup at Satya Pathology');
+    expect(galleryRow.image_src).toBe('/images/satya-pathology-facility.jpg');
   }, 120_000);
 });

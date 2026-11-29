@@ -29,7 +29,7 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/mo
 import { IconTile, Section, SectionHeading } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
 import { useHospital } from '../../context/HospitalContext';
-import { formatInr } from '../../data/pathologyRateList';
+import { formatInr, PATHOLOGY_LAB_INFO } from '../../data/pathologyRateList';
 import { checkOnlineBookingCutoff, getHospitalDateWithOffset, getHospitalTodayDate, getNextEligibleOpdDate } from '../../lib/tokens';
 import { cleanSettingText, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 import { cn } from '../../lib/cn';
@@ -463,8 +463,8 @@ export const Home: React.FC = () => {
             </p>
             <ul className="mt-8 space-y-4">
               {[
-                ['Gentle pediatric sampling', 'Fine micro-needles and supportive techniques to minimise distress.'],
-                ['Two-step sign-off', 'Every report is verified before it is published to the patient portal.'],
+                ['24×7 diagnostic services & FREE home collection', `Call ${PATHOLOGY_LAB_INFO.homeCollectionPhone} or WhatsApp ${PATHOLOGY_LAB_INFO.whatsappNumber} for free sample pickup.`],
+                ['Verified by Consultant Pathologist', `${PATHOLOGY_LAB_INFO.departments.join(', ')} signed off by ${PATHOLOGY_LAB_INFO.consultantPathologist} (Reg. No. ${PATHOLOGY_LAB_INFO.registrationNo}).`],
               ].map(([t, d]) => (
                 <li key={t} className="flex gap-3.5">
                   <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-leaf-400" aria-hidden="true" />
@@ -511,7 +511,7 @@ export const Home: React.FC = () => {
                 ))}
               </ul>
               <div className="flex flex-col gap-1 border-t border-line bg-ink-50/60 px-6 py-4 text-[13px] text-ink-500 sm:flex-row sm:items-center sm:justify-between">
-                <span>Sample collection daily, 08:00 AM – 02:00 PM</span>
+                <span>24×7 Open · Free Home Collection: {PATHOLOGY_LAB_INFO.homeCollectionPhone}</span>
                 <Link to="/pathology-lab" className="link">
                   All {pathologyTests.length} tests
                 </Link>

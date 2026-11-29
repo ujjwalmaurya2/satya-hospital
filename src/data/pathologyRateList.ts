@@ -7,6 +7,69 @@ import { PathologyTest } from '../types';
  *   2. Master Tabular Pathology Lab Test Rate List (S. No. 1–33)
  */
 
+export const PATHOLOGY_LAB_INFO = {
+  laboratoryName: 'Satya Pathology',
+  parentUnit: 'A Unit of Satya Care Foundation',
+  fullName: 'Satya Pathology (A Unit of Satya Care Foundation)',
+  registrationNo: 'RMEE2341492',
+  highlightBanner: 'FREE Home Sample Collection Available | 24x7 Services Open',
+  address: 'B 130/138/1 Mehendauri Colony, Teliarganj, Prayagraj - 211004',
+  homeCollectionPhone: '9026890891',
+  homeCollectionHref: 'tel:+919026890891',
+  whatsappNumber: '7376484830',
+  otherContactNumbers: ['0532-4030111', '7525863035'] as const,
+  landlinePhone: '0532-4030111',
+  landlineHref: 'tel:05324030111',
+  secondaryMobile: '7525863035',
+  secondaryMobileHref: 'tel:+917525863035',
+  email: 'satya.hospital23@gmail.com',
+  timings: '24 Hours Open (24x7 Diagnostic Services)',
+  consultantPathologist: 'Dr. B. S. Chauhan',
+  laboratoryTechnologist: 'Mr. Krishna Murat',
+  departments: ['Clinical Bio-Chemistry', 'Clinical Pathology', 'Hematology'] as const,
+  facilityImageSrc: '/images/satya-pathology-facility.jpg',
+  facilityCaption: 'Advanced CBC Analyzer & Testing Setup at Satya Pathology',
+  logoImageSrc: '/images/satya-pathology-logo.jpg',
+} as const;
+
+export interface SpecialHealthPackage {
+  id: string;
+  name: string;
+  includedTests: string;
+  priceNote: string;
+}
+
+export const SPECIAL_HEALTH_PACKAGES: SpecialHealthPackage[] = [
+  {
+    id: 'pkg-basic-health',
+    name: 'Basic Health Checkup Package',
+    includedTests: 'CBC, Blood Sugar Fasting, Lipid Profile, Urine Routine & Microscopy',
+    priceNote: 'Call / WhatsApp for Best Price',
+  },
+  {
+    id: 'pkg-full-body',
+    name: 'Complete Full Body Checkup',
+    includedTests: 'CBC, LFT (Liver), KFT (Kidney), Thyroid Profile (T3, T4, TSH), Lipid Profile, Blood Sugar (Fasting & PP), Urine Routine',
+    priceNote: 'Call / WhatsApp for Best Price',
+  },
+  {
+    id: 'pkg-fever-panel',
+    name: 'Fever Panel Package',
+    includedTests: 'CBC, Malaria Antigen / MP, Typhoid (Widal Test), Dengue (NS1 & IgG/IgM), Urine Routine',
+    priceNote: 'Call / WhatsApp for Best Price',
+  },
+  {
+    id: 'pkg-diabetes-care',
+    name: 'Diabetes Care Package',
+    includedTests: 'HbA1c, Blood Sugar (Fasting & PP), KFT, Lipid Profile, Urine Routine',
+    priceNote: 'Call / WhatsApp for Best Price',
+  },
+];
+
+export function pathologyWhatsAppHref(message = 'Hello Satya Pathology, I would like to enquire about diagnostic tests / home sample collection.'): string {
+  return `https://wa.me/91${PATHOLOGY_LAB_INFO.whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
 export const TUESDAY_FREE_SUGAR_ANNOUNCEMENT = {
   badge: 'विशेष सुविधा',
   titleHindi: 'विशेष सुविधा: प्रत्येक मंगलवार FBS और PPBS शुगर टेस्ट मुफ्त।',

@@ -11,6 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { getDayName, getHospitalCurrentTime, getHospitalDateWithOffset, getHospitalTodayDate, isValidIndianPhone } from '../../lib/tokens';
 import { newBookingKey } from '../../lib/opdForm';
+import { PATHOLOGY_LAB_INFO, pathologyWhatsAppHref } from '../../data/pathologyRateList';
 import { formatPaise } from '../../lib/labCart';
 import { cn } from '../../lib/cn';
 import { labService } from '../../services/labService';
@@ -209,7 +210,7 @@ export const LabCheckout: React.FC = () => {
                     title: 'Home sample collection',
                     text: config.home_collection_enabled
                       ? `A lab technician visits you${config.home_collection_fee ? ` · fee ${formatPaise(Math.round(config.home_collection_fee * 100))}` : ' · no extra fee'}.`
-                      : 'Not available yet.',
+                      : `Online slot scheduling not active yet — call ${PATHOLOGY_LAB_INFO.homeCollectionPhone} or WhatsApp ${PATHOLOGY_LAB_INFO.whatsappNumber} for FREE 24×7 home collection.`,
                     enabled: config.home_collection_enabled,
                   },
                 ] as const).map(o => (
@@ -271,6 +272,17 @@ export const LabCheckout: React.FC = () => {
                 <div className="mt-5">
                   <label htmlFor="lab-date" className="field-label">Planned visit date <span className="font-normal text-ink-400">(optional)</span></label>
                   <input id="lab-date" type="date" min={today} max={getHospitalDateWithOffset(30, today)} value={visitDate} onChange={e => setVisitDate(e.target.value)} className="field-control w-auto" />
+                  {!config.home_collection_enabled && (
+                    <p className="mt-3 text-[13px] text-ink-600">
+                      Need free home sample collection? Call{' '}
+                      <a href={PATHOLOGY_LAB_INFO.homeCollectionHref} className="link font-semibold">{PATHOLOGY_LAB_INFO.homeCollectionPhone}</a>{' '}
+                      or{' '}
+                      <a href={pathologyWhatsAppHref()} target="_blank" rel="noopener noreferrer" className="link font-semibold">
+                        WhatsApp {PATHOLOGY_LAB_INFO.whatsappNumber}
+                      </a>{' '}
+                      (24×7).
+                    </p>
+                  )}
                 </div>
               )}
               <p className="field-hint">Check the preparation notes for each test — some need fasting.</p>

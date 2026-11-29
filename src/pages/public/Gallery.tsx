@@ -68,13 +68,14 @@ export const hospitalGalleryItems: GalleryItem[] = [
   },
   {
     id: 'gal-2',
-    title: 'Clinical pathology analyser suite',
+    title: 'Advanced CBC Analyzer & Testing Setup at Satya Pathology',
     category: 'pathology',
     categoryLabel: 'Pathology lab',
-    roomInfo: 'Lab Wing, Ground Floor',
-    description: 'Calibrated automated biochemistry and haematology analysers with daily multi-level quality control runs.',
-    equipment: ['Auto-biochemistry analyser', '3-part haematology cell counter', 'Cold-chain refrigerator'],
+    roomInfo: 'B 130/138/1 Mehendauri Colony, Teliarganj',
+    description: 'Calibrated Advanced CBC Analyzer and clinical laboratory testing setup at Satya Pathology (A Unit of Satya Care Foundation · Reg. No. RMEE2341492), operating 24×7 with Lab Technologist Mr. Krishna Murat under Consultant Pathologist Dr. B. S. Chauhan.',
+    equipment: ['Advanced CBC Analyzer', 'Clinical Bio-Chemistry & Hematology Setup', '24×7 Laboratory & Free Home Collection'],
     icon: <Microscope className="h-6 w-6" />,
+    imageSrc: '/images/satya-pathology-facility.jpg',
   },
   {
     id: 'gal-3',

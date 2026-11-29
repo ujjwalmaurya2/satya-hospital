@@ -2,7 +2,11 @@ import React from 'react';
 import { Eye, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { PageHero, Section } from '../../components/site/Section';
 
+import { useHospital } from '../../context/HospitalContext';
+import { cleanSettingText } from '../../lib/contact';
+
 export const Accessibility: React.FC = () => {
+  const { settings } = useHospital();
   return (
     <>
       <PageHero
@@ -62,7 +66,7 @@ export const Accessibility: React.FC = () => {
         <section className="space-y-2">
           <h2 className="text-base font-bold text-ink-900">Feedback &amp; Accessibility Assistance</h2>
           <p>
-            If you encounter any difficulty accessing information on our website or patient portal, please notify our reception team at <span className="font-semibold">+91 532 2900000</span> or email us at <span className="font-semibold">contact@satyahospital.com</span>. We will gladly assist you.
+            If you encounter any difficulty accessing information on our website or patient portal, please notify our team at <span className="font-semibold">{cleanSettingText(settings.phone)}</span> or <span className="font-semibold">0532-4030111</span>, or email us at <span className="font-semibold">{settings.email}</span>. We will gladly assist you.
           </p>
         </section>
       </div>

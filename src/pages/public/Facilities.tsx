@@ -52,15 +52,15 @@ export const hospitalFacilities: HospitalFacility[] = [
   {
     id: 'fac-path-lab',
     category: 'lab',
-    title: 'Automated Pathology Laboratory',
-    badge: 'Certified Diagnostic Lab',
-    location: 'Ground Floor, Lab Wing',
-    timing: '08:00 AM – 02:00 PM (Sample Intake)',
-    description: 'Equipped with calibrated 3-part / 5-part hematology and auto-biochemistry analyzers. Routine blood and urine tests processed with multi-level internal quality control.',
+    title: 'Satya Pathology & Diagnostic Laboratory',
+    badge: 'Reg. No. RMEE2341492 · 24×7 Open',
+    location: 'B 130/138/1 Mehendauri Colony, Teliarganj, Prayagraj - 211004',
+    timing: '24 Hours Open (24x7 Diagnostic Services)',
+    description: 'A Unit of Satya Care Foundation equipped with an Advanced CBC Analyzer & automated testing setup across Clinical Bio-Chemistry, Clinical Pathology, and Hematology.',
     features: [
-      'Automated biochemistry & electrolyte analyzers',
-      'Micro-sampling needle kits for gentle pediatric phlebotomy',
-      'Mandatory two-step sign-off by Senior Pathologist'
+      'FREE Home Sample Collection (Helpline: 9026890891 / WhatsApp: 7376484830)',
+      'Advanced CBC Analyzer & automated biochemistry setup (Lab Tech: Mr. Krishna Murat)',
+      'Reports reviewed by Consultant Pathologist Dr. B. S. Chauhan'
     ],
     icon: <Microscope className="h-5 w-5" />,
   },

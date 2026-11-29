@@ -147,7 +147,12 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [settings, setSettings] = useState<HospitalSettings>(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-      return stored ? JSON.parse(stored) : initialHospitalSettings;
+      if (!stored) return initialHospitalSettings;
+      const parsed: HospitalSettings = JSON.parse(stored);
+      return {
+        ...parsed,
+        email: parsed.email === 'contact@satyahospital.com' ? initialHospitalSettings.email : parsed.email,
+      };
     } catch {
       return initialHospitalSettings;
     }
@@ -234,7 +239,14 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
           supabaseService.getPathologyTests(),
         ]);
         if (remoteSettings && remoteSettings.hospitalName) {
-          setSettings(prev => ({ ...prev, ...remoteSettings }));
+          setSettings(prev => ({
+            ...prev,
+            ...remoteSettings,
+            email:
+              remoteSettings.email === 'contact@satyahospital.com'
+                ? initialHospitalSettings.email
+                : remoteSettings.email,
+          }));
         }
         // Only replace the verified local rate list when Supabase contains confirmed (non-demo) tests.
         if (remoteTests.length > 0 && remoteTests.some(t => !t.isDemo)) {

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Clock, Mail, MapPin, Phone, PhoneCall, Send, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Microscope, Phone, PhoneCall, Send, ShieldAlert } from 'lucide-react';
 import { AnchorButton, Button } from '../../components/common/Button';
 import { Alert } from '../../components/common/Alert';
 import { PageHero, Section } from '../../components/site/Section';
 import { useHospital } from '../../context/HospitalContext';
+import { PATHOLOGY_LAB_INFO, pathologyWhatsAppHref } from '../../data/pathologyRateList';
 import { cleanSettingText, isPlaceholder, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 import { isValidIndianPhone } from '../../lib/tokens';
 import { ENQUIRY_LIMITS, supabaseService } from '../../services/supabaseService';
@@ -117,6 +118,57 @@ export const Contact: React.FC = () => {
                 </li>
               ))}
             </ul>
+
+            <div className="mt-6 rounded-3xl border border-leaf-200 bg-leaf-50/70 p-5 sm:p-6">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-leaf-700 ring-1 ring-inset ring-leaf-200" aria-hidden="true">
+                  <Microscope className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-sm font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.fullName}</h2>
+                  <p className="mt-0.5 text-xs font-medium text-leaf-700">
+                    Reg. No. {PATHOLOGY_LAB_INFO.registrationNo} · {PATHOLOGY_LAB_INFO.timings}
+                  </p>
+                </div>
+              </div>
+              <dl className="mt-4 space-y-2 text-[13px] text-ink-700">
+                <div>
+                  <dt className="text-ink-500">Address</dt>
+                  <dd className="font-medium text-ink-900">{PATHOLOGY_LAB_INFO.address}</dd>
+                </div>
+                <div>
+                  <dt className="text-ink-500">Free Home Collection &amp; WhatsApp</dt>
+                  <dd className="flex flex-wrap gap-x-3 gap-y-1 font-semibold">
+                    <a href={PATHOLOGY_LAB_INFO.homeCollectionHref} className="link">Call {PATHOLOGY_LAB_INFO.homeCollectionPhone}</a>
+                    <a href={pathologyWhatsAppHref()} target="_blank" rel="noopener noreferrer" className="link">WhatsApp {PATHOLOGY_LAB_INFO.whatsappNumber}</a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-ink-500">Other Contacts &amp; Email</dt>
+                  <dd className="flex flex-wrap gap-x-3 gap-y-1">
+                    <a href={PATHOLOGY_LAB_INFO.landlineHref} className="link">{PATHOLOGY_LAB_INFO.landlinePhone}</a>
+                    <a href={PATHOLOGY_LAB_INFO.secondaryMobileHref} className="link">{PATHOLOGY_LAB_INFO.secondaryMobile}</a>
+                    <a href={`mailto:${PATHOLOGY_LAB_INFO.email}`} className="link break-all">{PATHOLOGY_LAB_INFO.email}</a>
+                  </dd>
+                </div>
+              </dl>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <AnchorButton href={PATHOLOGY_LAB_INFO.homeCollectionHref} size="sm" leftIcon={<PhoneCall className="h-3.5 w-3.5" />}>
+                  Call {PATHOLOGY_LAB_INFO.homeCollectionPhone}
+                </AnchorButton>
+                <AnchorButton
+                  href={pathologyWhatsAppHref()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  size="sm"
+                  variant="outline"
+                  leftIcon={<MessageCircle className="h-3.5 w-3.5 text-leaf-700" />}
+                >
+                  WhatsApp
+                </AnchorButton>
+              </div>
+            </div>
+
             <p className="mt-5 flex items-start gap-2.5 text-[13px] leading-relaxed text-ink-500">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" aria-hidden="true" />
               Doctors’ personal mobile numbers are kept confidential. Clinical questions are handled through the OPD chambers.
@@ -243,7 +295,7 @@ export const Contact: React.FC = () => {
                       <select id="c-dept" className="field-control" value={department} onChange={e => setDepartment(e.target.value)}>
                         <option value="Pediatric Enquiry">Pediatric & newborn care</option>
                         <option value="OPD Booking">OPD appointment booking</option>
-                        <option value="Pathology Lab">Pathology & lab tests</option>
+                        <option value="Pathology Lab">Pathology, packages &amp; home collection</option>
                         <option value="General Enquiry">General enquiry</option>
                         <option value="Patient Records">Medical document request</option>
                       </select>

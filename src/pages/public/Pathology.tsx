@@ -1,25 +1,26 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Barcode, Cpu, FileLock2, FileText, FlaskConical, PhoneCall, Search, UserCheck } from 'lucide-react';
+import { Barcode, Clock, Cpu, FileLock2, FileText, FlaskConical, Mail, MapPin, MessageCircle, Microscope, PhoneCall, Search, UserCheck } from 'lucide-react';
 import { AnchorButton, LinkButton } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
+import { FreeHomeCollectionStrip } from '../../components/lab/FreeHomeCollectionStrip';
+import { SpecialPackagesSection } from '../../components/lab/SpecialPackagesSection';
 import { TuesdaySugarBanner } from '../../components/lab/TuesdaySugarBanner';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/motion';
 import { PageHero, Section, SectionHeading } from '../../components/site/Section';
 import { useHospital } from '../../context/HospitalContext';
-import { formatInr, sortPathologyCategories } from '../../data/pathologyRateList';
-import { phoneDisplay, phoneHref } from '../../lib/contact';
+import { formatInr, PATHOLOGY_LAB_INFO, pathologyWhatsAppHref, sortPathologyCategories } from '../../data/pathologyRateList';
 import { cn } from '../../lib/cn';
 
 const steps = [
-  { icon: <Barcode className="h-5 w-5" />, title: 'Labelled collection', text: 'Each sample gets a unique accession number at collection to prevent mix-ups.' },
-  { icon: <Cpu className="h-5 w-5" />, title: 'Automated analysis', text: 'Processed on calibrated analysers with daily internal quality control.' },
-  { icon: <UserCheck className="h-5 w-5" />, title: 'Pathologist sign-off', text: 'A qualified pathologist reviews the results before the report is authorised.' },
+  { icon: <Barcode className="h-5 w-5" />, title: 'Labelled collection', text: 'Each sample gets a unique accession number at collection or home pickup to prevent mix-ups.' },
+  { icon: <Cpu className="h-5 w-5" />, title: 'Automated analysis', text: 'Processed 24×7 on our Advanced CBC Analyzer and clinical biochemistry systems.' },
+  { icon: <UserCheck className="h-5 w-5" />, title: 'Pathologist sign-off', text: `Consultant Pathologist ${PATHOLOGY_LAB_INFO.consultantPathologist} reviews results before authorisation.` },
   { icon: <FileLock2 className="h-5 w-5" />, title: 'Secure PDF access', text: 'Reports open in your patient portal through private, time-limited links.' },
 ];
 
 export const Pathology: React.FC = () => {
-  const { pathologyTests, settings } = useHospital();
+  const { pathologyTests } = useHospital();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
 
@@ -45,48 +46,188 @@ export const Pathology: React.FC = () => {
     <>
       <PageHero
         crumbs={[{ label: 'Pathology lab' }]}
-        eyebrow="In-house diagnostic laboratory"
-        title="Clinical pathology you can rely on"
-        description="Haematology, biochemistry and clinical pathology processed on-site. Every report is validated before it is published to your patient account."
+        eyebrow={`${PATHOLOGY_LAB_INFO.fullName} · Reg. No. ${PATHOLOGY_LAB_INFO.registrationNo}`}
+        title="24×7 Diagnostic & Pathology Services"
+        description="Clinical Bio-Chemistry, Clinical Pathology and Hematology processed on our Advanced CBC Analyzer setup — with FREE Home Sample Collection and Consultant Pathologist verification."
         actions={
           <>
             <LinkButton to="/lab-tests" leftIcon={<FlaskConical className="h-4 w-4" />}>
               Book lab tests
             </LinkButton>
-            <LinkButton to="/patient/lab-orders" variant="outline" leftIcon={<FileText className="h-4 w-4" />}>
+            <AnchorButton href={PATHOLOGY_LAB_INFO.homeCollectionHref} variant="outline" leftIcon={<PhoneCall className="h-4 w-4 text-brand-600" />}>
+              Free home collection: {PATHOLOGY_LAB_INFO.homeCollectionPhone}
+            </AnchorButton>
+            <AnchorButton
+              href={pathologyWhatsAppHref()}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="outline"
+              leftIcon={<MessageCircle className="h-4 w-4 text-leaf-700" />}
+            >
+              WhatsApp {PATHOLOGY_LAB_INFO.whatsappNumber}
+            </AnchorButton>
+            <LinkButton to="/patient/lab-orders" variant="ghost" leftIcon={<FileText className="h-4 w-4" />}>
               My orders & reports
             </LinkButton>
-            <AnchorButton href={phoneHref(settings.phone)} variant="outline" leftIcon={<PhoneCall className="h-4 w-4 text-brand-600" />}>
-              Call the lab desk
-            </AnchorButton>
           </>
         }
         aside={
           <div className="rounded-3xl bg-white p-6 shadow-card ring-1 ring-line">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-leaf-50 text-leaf-700 ring-1 ring-inset ring-leaf-200" aria-hidden="true">
-                <FlaskConical className="h-5 w-5" />
+            <img
+              src={PATHOLOGY_LAB_INFO.logoImageSrc}
+              alt="Satya Pathology — A Unit of Satya Care Foundation"
+              className="h-14 w-auto object-contain"
+              loading="eager"
+            />
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-leaf-50 px-2.5 py-1 text-xs font-semibold text-leaf-700 ring-1 ring-inset ring-leaf-200">
+                FREE Home Sample Collection
               </span>
-              <div>
-                <p className="font-semibold text-ink-900">Sample collection</p>
-                <p className="text-sm text-ink-500">Daily, 08:00 AM – 02:00 PM</p>
-              </div>
+              <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-800 ring-1 ring-inset ring-brand-200">
+                24×7 Open
+              </span>
             </div>
-            <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 text-sm">
+            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-5 text-sm">
               <div>
                 <dt className="text-ink-500">Tests listed</dt>
                 <dd className="mt-0.5 text-lg font-semibold text-ink-900">{pathologyTests.filter(t => t.isActive).length}</dd>
               </div>
               <div>
-                <dt className="text-ink-500">Reports</dt>
-                <dd className="mt-0.5 text-lg font-semibold text-ink-900">Pathologist verified</dd>
+                <dt className="text-ink-500">Registration No.</dt>
+                <dd className="mt-0.5 font-mono text-sm font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.registrationNo}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-500">Consultant Pathologist</dt>
+                <dd className="mt-0.5 font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.consultantPathologist}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-500">Lab Technologist</dt>
+                <dd className="mt-0.5 font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.laboratoryTechnologist}</dd>
               </div>
             </dl>
           </div>
         }
       />
 
-      <Section size="lg">
+      <Section size="md" id="about-lab">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+          <div className="space-y-6 lg:col-span-7">
+            <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+              <img
+                src={PATHOLOGY_LAB_INFO.facilityImageSrc}
+                alt={PATHOLOGY_LAB_INFO.facilityCaption}
+                className="aspect-[16/9] w-full object-cover"
+                loading="lazy"
+              />
+              <div className="flex flex-col gap-1 border-t border-line px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.facilityCaption}</p>
+                <span className="text-xs font-medium text-ink-500">Laboratory Facility Preview</span>
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-line bg-white p-6 shadow-soft">
+              <p className="eyebrow">Pathology team &amp; departments</p>
+              <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <dl className="space-y-3 text-sm">
+                  <div>
+                    <dt className="text-ink-500">Consultant Pathologist</dt>
+                    <dd className="mt-0.5 font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.consultantPathologist}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-ink-500">Laboratory Technologist</dt>
+                    <dd className="mt-0.5 font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.laboratoryTechnologist}</dd>
+                  </div>
+                </dl>
+                <div>
+                  <p className="text-sm text-ink-500">Laboratory Services</p>
+                  <ul className="mt-2 space-y-1.5 text-sm font-medium text-ink-900">
+                    {PATHOLOGY_LAB_INFO.departments.map(dep => (
+                      <li key={dep} className="flex items-center gap-2">
+                        <Microscope className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                        <span>{dep}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-line bg-white p-6 shadow-card lg:col-span-5">
+            <p className="eyebrow">Lab &amp; contact information</p>
+            <h2 className="mt-2 text-lg font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.laboratoryName}</h2>
+            <p className="text-sm text-ink-500">{PATHOLOGY_LAB_INFO.parentUnit} · Reg. No. {PATHOLOGY_LAB_INFO.registrationNo}</p>
+
+            <dl className="mt-5 divide-y divide-line text-sm">
+              <div className="flex gap-3 py-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                <div>
+                  <dt className="text-ink-500">Address</dt>
+                  <dd className="mt-0.5 font-medium text-ink-900">{PATHOLOGY_LAB_INFO.address}</dd>
+                </div>
+              </div>
+              <div className="flex gap-3 py-3">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-leaf-700" aria-hidden="true" />
+                <div>
+                  <dt className="text-ink-500">Timings</dt>
+                  <dd className="mt-0.5 font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.timings}</dd>
+                </div>
+              </div>
+              <div className="flex gap-3 py-3">
+                <PhoneCall className="mt-0.5 h-4 w-4 shrink-0 text-leaf-700" aria-hidden="true" />
+                <div>
+                  <dt className="text-ink-500">Free Home Collection</dt>
+                  <dd className="mt-0.5">
+                    <a href={PATHOLOGY_LAB_INFO.homeCollectionHref} className="link font-semibold">
+                      {PATHOLOGY_LAB_INFO.homeCollectionPhone}
+                    </a>
+                  </dd>
+                </div>
+              </div>
+              <div className="flex gap-3 py-3">
+                <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-leaf-700" aria-hidden="true" />
+                <div>
+                  <dt className="text-ink-500">WhatsApp Number</dt>
+                  <dd className="mt-0.5">
+                    <a
+                      href={pathologyWhatsAppHref()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link font-semibold"
+                    >
+                      {PATHOLOGY_LAB_INFO.whatsappNumber}
+                    </a>
+                  </dd>
+                </div>
+              </div>
+              <div className="flex gap-3 py-3">
+                <PhoneCall className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                <div>
+                  <dt className="text-ink-500">Other Contact Numbers</dt>
+                  <dd className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1 font-medium text-ink-900">
+                    <a href={PATHOLOGY_LAB_INFO.landlineHref} className="link">{PATHOLOGY_LAB_INFO.landlinePhone}</a>
+                    <span className="text-ink-300" aria-hidden="true">·</span>
+                    <a href={PATHOLOGY_LAB_INFO.secondaryMobileHref} className="link">{PATHOLOGY_LAB_INFO.secondaryMobile}</a>
+                  </dd>
+                </div>
+              </div>
+              <div className="flex gap-3 pt-3">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                <div>
+                  <dt className="text-ink-500">Email ID</dt>
+                  <dd className="mt-0.5">
+                    <a href={`mailto:${PATHOLOGY_LAB_INFO.email}`} className="link break-all">
+                      {PATHOLOGY_LAB_INFO.email}
+                    </a>
+                  </dd>
+                </div>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </Section>
+
+      <Section size="md">
         <ScrollReveal distance={14}>
           <SectionHeading eyebrow="Quality safeguards" title="From collection to your report" align="center" />
         </ScrollReveal>
@@ -130,7 +271,9 @@ export const Pathology: React.FC = () => {
           </div>
         </div>
 
-        <TuesdaySugarBanner className="mt-8" />
+        <FreeHomeCollectionStrip className="mt-8" />
+
+        <TuesdaySugarBanner className="mt-4" />
 
         <div role="tablist" aria-label="Test categories" className="no-scrollbar -mx-5 mt-8 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
           {categories.map(c => {
@@ -224,11 +367,15 @@ export const Pathology: React.FC = () => {
         </div>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-ink-500">
-            Questions about fasting or sample drop-off? Call the laboratory desk on{' '}
-            <a href={phoneHref(settings.phone)} className="link">
-              {phoneDisplay(settings.phone)}
-            </a>
-            .
+            Questions about fasting or free home collection? Call{' '}
+            <a href={PATHOLOGY_LAB_INFO.homeCollectionHref} className="link font-semibold">
+              {PATHOLOGY_LAB_INFO.homeCollectionPhone}
+            </a>{' '}
+            or WhatsApp{' '}
+            <a href={pathologyWhatsAppHref()} target="_blank" rel="noopener noreferrer" className="link font-semibold">
+              {PATHOLOGY_LAB_INFO.whatsappNumber}
+            </a>{' '}
+            (24×7).
           </p>
           <LinkButton to="/lab-tests" size="sm" variant="soft" leftIcon={<FlaskConical className="h-4 w-4" />}>
             Select &amp; book tests
@@ -236,7 +383,11 @@ export const Pathology: React.FC = () => {
         </div>
       </Section>
 
-      <div className="h-16 sm:h-20" />
+      <Section size="md" id="packages">
+        <SpecialPackagesSection />
+      </Section>
+
+      <div className="h-10 sm:h-16" />
     </>
   );
 };

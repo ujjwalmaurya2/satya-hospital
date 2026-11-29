@@ -251,3 +251,9 @@ Apply after `20261030000009`, then redeploy `opd-verify-payment`, `lab-verify-pa
 ## Official 33-test pathology rate list (`20261130000011_pathology_rate_list.sql`)
 
 Apply after `20261027000006` (and subsequent migrations) to replace the 7 demo placeholder tests and deactivate the unapproved `DEMO-BASIC` package with the official 33 diagnostic & pathology tests (`is_demo = false`) and INR rates. Existing demo `TSH` and `URINE-RE` rows are deactivated/migrated safely without breaking historical order foreign keys.
+
+---
+
+## Pathology brochure profile & team (`20261130000012_pathology_brochure_details.sql`)
+
+Apply to update the Pathology department head (`Dr. B. S. Chauhan`), verified email (`satya.hospital23@gmail.com`), and clinical pathology gallery preview (`/images/satya-pathology-facility.jpg`) from placeholder values.

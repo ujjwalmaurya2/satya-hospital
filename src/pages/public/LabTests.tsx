@@ -5,6 +5,8 @@ import { Alert } from '../../components/common/Alert';
 import { Badge } from '../../components/common/Badge';
 import { EmptyState } from '../../components/common/EmptyState';
 import { MedicalLoader } from '../../components/common/MedicalLoader';
+import { FreeHomeCollectionStrip } from '../../components/lab/FreeHomeCollectionStrip';
+import { SpecialPackagesSection } from '../../components/lab/SpecialPackagesSection';
 import { TuesdaySugarBanner } from '../../components/lab/TuesdaySugarBanner';
 import { PageHero, Section } from '../../components/site/Section';
 import { sortPathologyCategories } from '../../data/pathologyRateList';
@@ -65,6 +67,7 @@ export const LabTests: React.FC = () => {
         description="Tests and health packages — no doctor appointment needed. Verified reports arrive in your account."
       />
       <Section size="md">
+        <FreeHomeCollectionStrip className="mb-4" />
         <TuesdaySugarBanner className="mb-6" />
         {loading ? (
           <MedicalLoader label="Loading tests…" />
@@ -191,6 +194,8 @@ export const LabTests: React.FC = () => {
             )}
           </div>
         )}
+
+        <SpecialPackagesSection compact className="mt-14 border-t border-line pt-12" />
       </Section>
     </>
   );

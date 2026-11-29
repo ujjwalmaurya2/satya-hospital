@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, Clock, Mail, MapPin, PhoneCall } from 'lucide-react';
 import { useHospital } from '../../context/HospitalContext';
+import { PATHOLOGY_LAB_INFO, pathologyWhatsAppHref } from '../../data/pathologyRateList';
 import { cleanSettingText, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 import { BrandMark } from '../site/BrandMark';
 
@@ -102,6 +103,17 @@ export const Footer: React.FC = () => {
               </span>
             </li>
           </ul>
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 text-xs leading-relaxed">
+            <p className="font-semibold text-white">{PATHOLOGY_LAB_INFO.fullName}</p>
+            <p className="mt-0.5 text-white/60">Reg. No. {PATHOLOGY_LAB_INFO.registrationNo} · 24×7 Open</p>
+            <p className="mt-1 text-white/75">{PATHOLOGY_LAB_INFO.address}</p>
+            <p className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-white">
+              <span>Home Collection:</span>
+              <a href={PATHOLOGY_LAB_INFO.homeCollectionHref} className="font-semibold underline underline-offset-2">{PATHOLOGY_LAB_INFO.homeCollectionPhone}</a>
+              <span className="text-white/40">·</span>
+              <a href={pathologyWhatsAppHref()} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">WhatsApp {PATHOLOGY_LAB_INFO.whatsappNumber}</a>
+            </p>
+          </div>
         </div>
 
         <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7 lg:col-start-6">
