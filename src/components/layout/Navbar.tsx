@@ -341,7 +341,7 @@ export const Navbar: React.FC = () => {
               <PhoneCall className="w-3.5 h-3.5 text-leaf-400" aria-hidden="true" />
               Reception <span className="font-semibold text-white">{phoneDisplay(settings.phone)}</span>
             </a>
-            <Link to={account.to} className="hidden xl:inline-flex items-center gap-1.5 hover:text-white transition-colors">
+            <Link to={account.to} className="inline-flex items-center gap-1.5 hover:text-white transition-colors">
               {account.icon}
               {account.label}
             </Link>
