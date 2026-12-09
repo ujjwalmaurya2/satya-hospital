@@ -319,15 +319,15 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-50">
       {/* Utility bar */}
-      <div className="desktop-utility hidden lg:block bg-ink-800 text-[12.5px] text-white/70 whitespace-nowrap">
-        <div className="container-page xl:max-w-[1360px] min-[1680px]:max-w-[1660px] flex h-8 items-center justify-between">
+      <div className="desktop-utility hidden md:block bg-ink-800 text-[12.5px] text-white/70 whitespace-nowrap">
+        <div className="container-page xl:max-w-[1360px] min-[1680px]:max-w-[1660px] flex min-h-10 items-center justify-between gap-4">
           <div className="flex items-center gap-5">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-brand-300" aria-hidden="true" />
               OPD from <strong className="font-semibold text-white">{to12h(settings.opdStartTime)}</strong>, Mon–Sat
             </span>
-            <span className="h-3 w-px bg-white/15" aria-hidden="true" />
-            <span>
+            <span className="hidden lg:block h-3 w-px bg-white/15" aria-hidden="true" />
+            <span className="hidden lg:inline">
               Same-day online booking closes <strong className="font-semibold text-white">{to12h(settings.onlineCutoffTime)}</strong>
             </span>
             <span className="hidden xl:block h-3 w-px bg-white/15" aria-hidden="true" />
@@ -336,19 +336,29 @@ export const Navbar: React.FC = () => {
               Teliarganj, Prayagraj
             </span>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-3 xl:gap-5">
             <a href={phoneHref(settings.phone)} className="inline-flex items-center gap-1.5 hover:text-white transition-colors">
               <PhoneCall className="w-3.5 h-3.5 text-leaf-400" aria-hidden="true" />
               Reception <span className="font-semibold text-white">{phoneDisplay(settings.phone)}</span>
             </a>
-            <Link to={account.to} className="inline-flex items-center gap-1.5 hover:text-white transition-colors">
-              {account.icon}
-              {account.label}
-            </Link>
-            <Link to="/staff/login" className="inline-flex items-center gap-1.5 hover:text-white transition-colors">
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              Staff portal
-            </Link>
+            <nav aria-label="Account access" className="flex items-center gap-3">
+              {(!isAuthenticated || role === 'patient') && (
+                <Link
+                  to={account.to}
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white/15 px-3 font-semibold ring-1 ring-inset ring-white/30 transition-colors hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
+                  {isAuthenticated ? 'Patient profile' : 'Patient login'}
+                </Link>
+              )}
+              <Link
+                to={isAuthenticated && role !== 'patient' ? account.to : '/staff/login'}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                {isAuthenticated && role !== 'patient' ? 'Staff workspace' : 'Staff login'}
+              </Link>
+            </nav>
           </div>
         </div>
       </div>
