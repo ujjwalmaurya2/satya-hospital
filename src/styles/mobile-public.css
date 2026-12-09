@@ -37,6 +37,11 @@
   .mobile-photo-frame {
     border-radius: var(--mobile-photo-radius);
   }
+
+  .desktop-gallery-photo[data-tone='sky'] { background: var(--mobile-sky); }
+  .desktop-gallery-photo[data-tone='sage'] { background: var(--mobile-sage); }
+  .desktop-gallery-photo[data-tone='peach'] { background: var(--mobile-peach); }
+  .desktop-gallery-photo[data-tone='rose'] { background: var(--mobile-rose); }
 }
 
 @keyframes mobile-care-wave {

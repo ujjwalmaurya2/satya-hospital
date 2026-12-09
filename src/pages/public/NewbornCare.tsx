@@ -27,6 +27,7 @@ export const NewbornCare: React.FC = () => {
     <>
       <PageHero
         crumbs={[{ label: 'Services', to: '/services' }, { label: 'Newborn care' }]}
+        desktopTone="peach"
         mobileTone="peach"
         eyebrow="Newborn & infant clinic"
         title="Gentle care for your newborn. Peace of mind for you."

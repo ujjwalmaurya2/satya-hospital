@@ -134,6 +134,8 @@ If Supabase is offline or before migrations are run:
 
 ## Online OPD booking & Razorpay payments
 
+For a new Razorpay and R2 rollout, follow the [deployment guide](DEPLOYMENT.md).
+
 Migration: `migrations/20261025000004_opd_online_booking_payments.sql` (apply after `20261024000003_staff_queue_desk.sql`).
 
 ```bash

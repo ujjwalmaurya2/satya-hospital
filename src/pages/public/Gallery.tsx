@@ -418,7 +418,7 @@ const HeroPhotoCarousel: React.FC<{ onOpenItem: (id: string, trigger: HTMLElemen
 
   return (
     <div
-      className="mobile-photo-frame group relative h-[clamp(185px,54vw,290px)] w-full overflow-hidden rounded-3xl bg-ink-900 md:h-[310px] md:rounded-[28px] md:shadow-lift md:ring-1 md:ring-ink-900/10 lg:h-[clamp(290px,calc(100svh-210px),420px)]"
+      className="mobile-photo-frame group relative h-[clamp(185px,54vw,290px)] w-full overflow-hidden rounded-3xl bg-ink-900 md:h-[clamp(240px,39svh,365px)] md:rounded-[28px] md:shadow-lift md:ring-1 md:ring-ink-900/10"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
@@ -536,10 +536,10 @@ const tabs = [
 ];
 
 const photoSurfaces: Record<GalleryItem['category'], string> = {
-  reception: 'max-md:bg-(--mobile-sky)',
-  chambers: 'max-md:bg-(--mobile-peach)',
-  daycare: 'max-md:bg-(--mobile-sage)',
-  pathology: 'max-md:bg-(--mobile-rose)',
+  reception: 'sky',
+  chambers: 'peach',
+  daycare: 'sage',
+  pathology: 'rose',
 };
 
 export const Gallery: React.FC = () => {
@@ -576,6 +576,7 @@ export const Gallery: React.FC = () => {
       <PageHero
         crumbs={[{ label: 'Gallery' }]}
         mobileTone="sage"
+        desktopTone="rose"
         eyebrow="Visual tour"
         title="Inside Satya Hospital"
         description="Explore the reception and waiting areas, outpatient consultation rooms, dental suite, NICU and pathology laboratory at Satya Hospital."
@@ -593,8 +594,8 @@ export const Gallery: React.FC = () => {
         }
       />
 
-      <Section size="md" className="max-md:pt-5">
-        <div role="tablist" aria-label="Gallery areas" className="flex flex-wrap gap-1.5 md:gap-2">
+      <Section size="md" className="max-md:pt-5 md:pt-8">
+        <div role="tablist" aria-label="Gallery areas" className="desktop-filter-bar flex flex-wrap gap-1.5 md:gap-2">
           {tabs.map(t => {
             const on = t.id === category;
             return (
@@ -618,21 +619,22 @@ export const Gallery: React.FC = () => {
           })}
         </div>
 
-        <StaggerContainer key={category} className="mt-4 grid grid-cols-2 gap-3 md:mt-10 md:auto-rows-[240px] md:gap-5 lg:grid-cols-3 lg:auto-rows-[260px]" staggerDelay={0.015} viewportMargin="0px">
+        <StaggerContainer key={category} className="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:auto-rows-[245px] md:gap-5 lg:grid-cols-3 lg:auto-rows-[238px]" staggerDelay={0.015} viewportMargin="0px">
           {items.map((item, i) => {
             const feature = Boolean(item.imageSrc) && i === 0;
             return (
-              <StaggerItem key={item.id} distance={10} className={cn('min-w-0 h-full', feature && 'md:col-span-2 md:row-span-2')}>
+              <StaggerItem key={item.id} distance={10} className={cn('min-w-0 h-full', feature && 'lg:col-span-2 lg:row-span-2')}>
                 <button
                   type="button"
                   onClick={e => {
                     lastTrigger.current = e.currentTarget;
                     setIndex(i);
                   }}
-                  className={cn('mobile-photo-frame group relative block h-full w-full overflow-hidden rounded-3xl text-left cursor-pointer md:ring-1 md:ring-ink-900/5 max-md:flex max-md:flex-col motion-safe:transition-transform motion-safe:active:scale-[0.98]', photoSurfaces[item.category])}
+                  data-tone={photoSurfaces[item.category]}
+                  className="desktop-gallery-photo mobile-photo-frame group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-3xl text-left motion-safe:transition-transform motion-safe:active:scale-[0.98]"
                   aria-label={`View ${item.title}`}
                 >
-                  <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+                  <div className="desktop-gallery-media relative aspect-[4/3] w-full shrink-0 overflow-hidden md:aspect-auto">
                     {item.imageSrc ? (
                       <>
                           <img
@@ -643,7 +645,6 @@ export const Gallery: React.FC = () => {
                             style={{ objectPosition: item.imagePosition }}
                             className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.03]"
                           />
-                          <div aria-hidden="true" className="absolute inset-0 hidden bg-gradient-to-t from-ink-950/80 via-ink-950/5 to-transparent md:block" />
                       </>
                     ) : (
                       <div className="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-leaf-50">
@@ -669,8 +670,8 @@ export const Gallery: React.FC = () => {
                       <Expand className="size-3.5 md:size-4" />
                     </span>
                   </div>
-                  <div className={cn('w-full p-2.5 md:absolute md:inset-x-0 md:bottom-0 md:p-6', item.imageSrc ? 'text-ink-900 md:text-white' : 'text-ink-900')}>
-                    <p className={cn('truncate text-xs font-medium', item.imageSrc ? 'text-ink-700 md:text-white/75' : 'text-leaf-700')}>{item.categoryLabel}</p>
+                  <div className="desktop-gallery-caption w-full p-2.5 text-ink-900">
+                    <p className={cn('truncate text-xs font-medium', item.imageSrc ? 'text-ink-700' : 'text-leaf-700')}>{item.categoryLabel}</p>
                     <p className={cn('mt-1 text-sm font-bold leading-snug tracking-tight md:font-semibold', feature ? 'md:text-2xl' : 'md:text-[17px]')}>{item.title}</p>
                   </div>
                 </button>

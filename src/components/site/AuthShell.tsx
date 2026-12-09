@@ -15,7 +15,7 @@ interface AuthShellProps {
 /** Split-screen sign-in layout: photograph on large screens, form column always. */
 export const AuthShell: React.FC<AuthShellProps> = ({ title, description, image, quote, mobileArt, mobileTone = 'sky', children }) => (
   <div className="container-page py-5 md:py-14 lg:py-16">
-    <div className="mobile-photo-frame grid grid-cols-1 overflow-hidden rounded-[32px] border border-line bg-white md:shadow-card lg:grid-cols-2">
+    <div data-tone={mobileTone} className="desktop-auth-shell mobile-photo-frame grid grid-cols-1 overflow-hidden rounded-[32px] border border-line bg-white md:shadow-card lg:grid-cols-2">
       <div className="relative hidden min-h-[640px] lg:block">
         <img src={image.src} alt={image.alt} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: image.position || 'center' }} />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/20 to-ink-950/10" />
@@ -29,7 +29,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, description, image,
           </div>
         )}
       </div>
-      <div className="flex flex-col justify-center px-5 pb-6 md:px-12 md:py-14 xl:px-16">
+      <div className="desktop-auth-form flex flex-col justify-center px-5 pb-6 md:px-12 md:py-14 xl:px-16">
         <div className="mx-auto w-full max-w-md">
           <div className={cn('max-md:-mx-5 max-md:flex max-md:items-center max-md:gap-2 max-md:rounded-br-[2rem] max-md:px-5 max-md:py-5', mobileTone === 'sage' ? 'max-md:bg-(--mobile-sage)' : 'max-md:bg-(--mobile-sky)')}>
             <div className="min-w-0 flex-1">

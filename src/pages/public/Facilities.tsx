@@ -166,6 +166,7 @@ export const Facilities: React.FC = () => {
     <>
       <PageHero
         crumbs={[{ label: 'Facilities' }]}
+        desktopTone="sage"
         mobileTone="sage"
         eyebrow="Facilities & amenities"
         title="24×7 Emergency, critical care and outpatient facilities"

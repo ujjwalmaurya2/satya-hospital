@@ -2,7 +2,7 @@
 // Signed-in patient submits booking details; the database validates them,
 // fixes the amount from hospital_settings, and this function creates (or
 // reuses) the Razorpay order for that amount. The browser never sends a price.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { authenticate, serverClient } from '../_shared/auth.ts';
 import { corsHeaders, fromDbError, json, requireEnv } from '../_shared/http.ts';
 import { createOrder } from '../_shared/razorpay.ts';
 
@@ -19,8 +19,9 @@ Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
-  const authorization = req.headers.get('Authorization');
-  if (!authorization) return json({ error: 'Please sign in to book an appointment.' }, 401);
+  const session = await authenticate(req);
+  if (!session) return json({ error: 'Please sign in to book an appointment.' }, 401);
+  const { asUser } = session;
 
   let creds;
   try {
@@ -30,13 +31,6 @@ Deno.serve(async req => {
   }
 
   const body = (await req.json().catch(() => ({}))) as Body;
-  const supabaseUrl = requireEnv('SUPABASE_URL');
-
-  // Runs as the patient: auth.uid(), RLS and all booking rules apply.
-  const asUser = createClient(supabaseUrl, requireEnv('SUPABASE_ANON_KEY'), {
-    global: { headers: { Authorization: authorization } },
-    auth: { persistSession: false },
-  });
   const { data: order, error } = await asUser.rpc('prepare_opd_payment', {
     p_date: body.appointmentDate,
     p_patient_name: body.patientName,
@@ -54,7 +48,7 @@ Deno.serve(async req => {
     return json({ error: 'A payment for this booking needs attention. Please contact reception.', bookingReference: order.booking_reference }, 409);
   }
 
-  const asServer = createClient(supabaseUrl, requireEnv('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
+  const asServer = serverClient();
 
   let razorpayOrderId: string = order.razorpay_order_id;
   if (!razorpayOrderId) {

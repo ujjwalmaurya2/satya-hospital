@@ -1,0 +1,21 @@
+project_id = "satya-hospital"
+
+# The gateway's legacy JWT verifier is disabled here. User-facing handlers
+# verify the bearer token with Supabase Auth. Razorpay signs its webhook body.
+[functions.opd-create-order]
+verify_jwt = false
+
+[functions.opd-verify-payment]
+verify_jwt = false
+
+[functions.lab-create-order]
+verify_jwt = false
+
+[functions.lab-verify-payment]
+verify_jwt = false
+
+[functions.razorpay-webhook]
+verify_jwt = false
+
+[functions.private-documents]
+verify_jwt = false

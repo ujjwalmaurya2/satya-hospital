@@ -128,6 +128,7 @@ export const Testimonials: React.FC = () => {
     <>
       <PageHero
         crumbs={[{ label: 'Testimonials' }]}
+        desktopTone="rose"
         eyebrow="Patient experiences"
         title="What families say about Satya Hospital"
         description={`Verified positive reviews copied directly from Google Maps (${GOOGLE_MAPS_RATING_SUMMARY.rating}★ overall from ${GOOGLE_MAPS_RATING_SUMMARY.totalReviews} reviews — ${GOOGLE_MAPS_RATING_SUMMARY.positiveReviews} positive 4★ & 5★ ratings).`}

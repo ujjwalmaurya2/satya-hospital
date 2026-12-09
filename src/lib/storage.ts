@@ -1,12 +1,6 @@
 /**
- * Satya Hospital Secure Document Storage Boundary
- * 
- * Supports Cloudflare R2 / Supabase Storage with:
- * - Private storage keys (never public URLs)
- * - File size enforcement (Max 10MB)
- * - PDF MIME-type & extension validation
- * - Short-lived signed download URL generator (expires in 15 mins)
- * - Role-based authorization guard before signed URL release
+ * In-browser document storage for demo sessions and sample data.
+ * Live uploads and downloads use the reception and lab services.
  */
 
 import { UserRole } from '../types';
@@ -69,7 +63,7 @@ export function generateStorageKey(category: 'reports' | 'prescriptions' | 'cons
 
 /**
  * In-memory document storage cache for local development/offline demonstration
- * When Cloudflare R2 or Supabase credentials are configured, this dispatches to the R2 S3 API.
+ * Live staff sessions upload through the reception and lab services.
  */
 const mockDocumentStore = new Map<string, { dataUrl: string; mimeType: string; fileName: string }>();
 

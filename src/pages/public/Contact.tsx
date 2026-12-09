@@ -86,6 +86,7 @@ export const Contact: React.FC = () => {
     <>
       <PageHero
         crumbs={[{ label: 'Contact' }]}
+        desktopTone="rose"
         mobileTone="peach"
         eyebrow="Contact & location"
         title="We’re here to help"

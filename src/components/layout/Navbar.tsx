@@ -303,14 +303,15 @@ export const Navbar: React.FC = () => {
 
   const navLinkClass = (active: boolean) =>
     cn(
-      'relative px-2 py-2 text-[14px] font-medium rounded-lg transition-colors whitespace-nowrap',
-      active ? 'text-ink-900' : 'text-ink-600 hover:text-ink-900'
+      'desktop-nav-link relative rounded-lg px-2 py-2 text-[14px] font-medium whitespace-nowrap transition-colors',
+      active && 'desktop-nav-link-current'
     );
 
   const Indicator = () => (
     <motion.span
       layoutId="nav-active"
-      className="absolute left-2 right-2 -bottom-[11px] h-[2px] rounded-full bg-brand-500"
+      className="desktop-nav-current absolute inset-x-2.5 bottom-0.5 h-0.5 rounded-full"
+      aria-hidden="true"
       transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
     />
   );
@@ -318,7 +319,7 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-50">
       {/* Utility bar */}
-      <div className="hidden lg:block bg-ink-800 text-[12.5px] text-white/70 whitespace-nowrap">
+      <div className="desktop-utility hidden lg:block bg-ink-800 text-[12.5px] text-white/70 whitespace-nowrap">
         <div className="container-page xl:max-w-[1360px] flex h-8 items-center justify-between">
           <div className="flex items-center gap-5">
             <span className="inline-flex items-center gap-1.5">
@@ -355,13 +356,13 @@ export const Navbar: React.FC = () => {
       {/* Main bar */}
       <div
         className={cn(
-          'border-b transition-[background-color,border-color,box-shadow] duration-200',
+          'desktop-navbar border-b transition-[background-color,border-color,box-shadow] duration-200',
           scrolled ? 'bg-white/92 backdrop-blur-md border-line shadow-[0_6px_20px_-12px_rgba(25,50,71,0.18)]' : 'bg-white border-transparent'
         )}
       >
-        <div className="container-page xl:max-w-[1360px] flex h-16 items-center justify-between gap-4">
-          <BrandMark compact className="lg:hidden" />
-          <BrandMark className="hidden lg:inline-flex" />
+        <div className="container-page xl:max-w-[1360px] flex h-16 items-center justify-between gap-4 lg:max-xl:gap-3">
+          <BrandMark compact className="desktop-navbar-brand xl:hidden" />
+          <BrandMark className="desktop-navbar-brand hidden xl:inline-flex" />
 
           {/* Desktop navigation */}
           <nav aria-label="Primary" className="hidden lg:flex items-center gap-0.5">
@@ -394,8 +395,8 @@ export const Navbar: React.FC = () => {
                     {dropdown && (
                       <ChevronDown
                         className={cn(
-                          'h-3.5 w-3.5 text-ink-400 transition-transform duration-200',
-                          isOpen && 'rotate-180 text-brand-600'
+                          'h-3.5 w-3.5 text-current opacity-75 transition-transform duration-200',
+                          isOpen && 'rotate-180'
                         )}
                         aria-hidden="true"
                       />
@@ -411,7 +412,7 @@ export const Navbar: React.FC = () => {
                         exit={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
                         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                         className={cn(
-                          'absolute top-full z-50 mt-2.5 w-80 overflow-hidden rounded-2xl border border-line bg-white/95 p-2 shadow-float backdrop-blur-xl ring-1 ring-ink-900/5',
+                          'desktop-nav-menu absolute top-full z-50 mt-2.5 w-80 overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-float ring-1 ring-ink-900/5',
                           alignRight ? 'right-0' : 'left-0'
                         )}
                       >
@@ -494,7 +495,7 @@ export const Navbar: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.16 }}
-                    className="absolute right-0 top-full mt-3 w-60 rounded-2xl border border-line bg-white p-2 shadow-float"
+                    className="desktop-nav-menu absolute right-0 top-full mt-3 w-60 rounded-2xl border border-line bg-white p-2 shadow-float"
                   >
                     {primaryNavItems.slice(OVERFLOW_FROM).map(item => (
                       <Link
@@ -523,7 +524,7 @@ export const Navbar: React.FC = () => {
 
           {/* Right actions */}
           <div className="flex items-center gap-2">
-            <LinkButton to="/lab-tests" size="sm" variant="outline" className="hidden md:inline-flex lg:hidden 2xl:inline-flex h-10 px-4" leftIcon={<FlaskConical className="w-4 h-4" />}>
+            <LinkButton to="/lab-tests" size="sm" variant="outline" className="hidden md:inline-flex lg:hidden xl:inline-flex h-10 px-4 xl:bg-(--desktop-sage) xl:border-transparent" leftIcon={<FlaskConical className="w-4 h-4" />}>
               Book lab tests
             </LinkButton>
             <LinkButton to="/book-appointment" size="sm" className="hidden sm:inline-flex h-10 px-4" leftIcon={<CalendarCheck className="w-4 h-4" />}>

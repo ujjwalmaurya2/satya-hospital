@@ -1,0 +1,445 @@
+@media (width >= 48rem) {
+  .public-site {
+    --desktop-paper: #fdfbf5;
+    --desktop-sky: #e0f1f8;
+    --desktop-sage: #e8f2e0;
+    --desktop-peach: #ffedcf;
+    --desktop-rose: #fbe5df;
+    --desktop-blue: #185578;
+    --desktop-green: #245945;
+    --desktop-line: #cedee4;
+    background-color: var(--desktop-paper);
+  }
+
+  .public-site [data-tone='sky'] { --care-surface: var(--desktop-sky); }
+  .public-site [data-tone='sage'] { --care-surface: var(--desktop-sage); }
+  .public-site [data-tone='peach'] { --care-surface: var(--desktop-peach); }
+  .public-site [data-tone='rose'] { --care-surface: var(--desktop-rose); }
+
+  .desktop-navbar {
+    border-color: var(--desktop-line);
+  }
+
+  .desktop-utility {
+    background: var(--desktop-blue);
+    color: #ebf7ff;
+  }
+
+  .desktop-utility strong,
+  .desktop-utility a {
+    color: white;
+  }
+
+  .desktop-primary-action {
+    border-radius: 999px;
+    background: var(--desktop-blue);
+    color: white;
+  }
+
+  .desktop-primary-action:hover:not(:disabled) {
+    background: #123f59;
+  }
+
+  .desktop-emergency {
+    border-radius: 999px;
+    border-color: #efd1c7;
+    background: var(--desktop-rose);
+    color: #852b3d;
+  }
+
+  .desktop-emergency:hover {
+    background: #f7d8d2;
+    border-color: #dbb3aa;
+    color: #702032;
+  }
+
+  .desktop-home-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 0.97fr) minmax(0, 1.03fr);
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.75rem);
+    padding: clamp(1.5rem, 3.5vw, 3rem);
+    border-radius: 1.75rem 1.75rem 5.75rem 1.75rem;
+    background: var(--desktop-sky);
+  }
+
+  .desktop-home-hero::before {
+    position: absolute;
+    z-index: -1;
+    right: 2.25rem;
+    bottom: 1.25rem;
+    width: 36%;
+    height: 82%;
+    border: 2px dashed #86b9cc;
+    border-radius: 12rem 3rem 7rem 4rem;
+    opacity: 0.58;
+    content: '';
+    transform: rotate(-7deg);
+  }
+
+  .desktop-location {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: fit-content;
+    margin-bottom: 1rem;
+    color: var(--desktop-blue);
+    font-size: 0.875rem;
+    font-weight: 750;
+  }
+
+  .desktop-home-intro h1 {
+    color: #14354a;
+    font-size: clamp(3rem, 5.2vw, 4.9rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.064em;
+  }
+
+  .desktop-home-lead {
+    max-width: 35ch;
+    margin-top: 1.1rem;
+    color: #34556a;
+    font-size: clamp(0.98rem, 1.3vw, 1.1rem);
+    line-height: 1.55;
+  }
+
+  .desktop-home-art {
+    position: relative;
+    padding: 0 0.5rem 0.8rem 0;
+  }
+
+  .desktop-home-photo {
+    height: clamp(18rem, min(29vw, 48svh), 25.5rem);
+    overflow: hidden;
+    border: 5px solid white;
+    border-radius: 2rem 5.9rem 2rem 5rem;
+    background: #bdd8e5;
+  }
+
+  .desktop-home-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 51% 42%;
+  }
+
+  .desktop-campus {
+    position: absolute;
+    z-index: 1;
+    bottom: -0.15rem;
+    left: -0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    max-width: 72%;
+    padding: 0.4rem 0.7rem 0.4rem 0.4rem;
+    border-radius: 0.9rem;
+    background: white;
+    color: #24485a;
+    font-size: 0.82rem;
+    font-weight: 750;
+    box-shadow: 0 10px 25px #183e551d;
+  }
+
+  .desktop-campus img {
+    width: 4.1rem;
+    height: 2.95rem;
+    flex: 0 0 auto;
+    border-radius: 0.55rem;
+    object-fit: cover;
+  }
+
+  .desktop-campus svg { flex: 0 0 auto; }
+  .desktop-campus:hover span { text-decoration: underline; }
+
+  .desktop-care-mascot {
+    position: absolute;
+    z-index: 2;
+    right: -0.65rem;
+    bottom: -0.9rem;
+    width: clamp(5.2rem, 9.3vw, 8.4rem);
+    height: auto;
+    pointer-events: none;
+  }
+
+  .desktop-quick-booking {
+    padding: 1.15rem 1.35rem;
+    border: 1px solid #f1dcb8;
+    border-radius: 1.25rem;
+    background: var(--desktop-peach);
+  }
+
+  .desktop-quick-booking-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem 1.25rem;
+  }
+
+  .desktop-book-icon {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 1rem 1rem 1.4rem 1rem;
+    background: #fff9eb;
+    color: #83552d;
+  }
+
+  .desktop-quick-booking-fields {
+    display: flex;
+    align-items: end;
+    gap: 0.65rem;
+  }
+
+  .desktop-quick-booking-fields .field-control {
+    min-width: 10.75rem;
+    min-height: 46px;
+  }
+
+  .desktop-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.65rem, 1.5vw, 1.25rem);
+  }
+
+  .desktop-shortcut {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(0.5rem, 1vw, 0.85rem);
+    padding: clamp(0.65rem, 1.4vw, 1rem);
+    border: 1px solid #213d4912;
+    border-radius: 1rem 1rem 1.8rem 1rem;
+    background: var(--care-surface);
+    color: #1a3e50;
+  }
+
+  .desktop-shortcut strong,
+  .desktop-shortcut small {
+    display: block;
+  }
+
+  .desktop-shortcut strong { font-size: 0.99rem; }
+  .desktop-shortcut small { margin-top: 0.18rem; font-size: 0.8rem; line-height: 1.3; }
+  .desktop-shortcut:hover strong { text-decoration: underline; text-underline-offset: 0.18em; }
+
+  .desktop-shortcut-icon {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border-radius: 0.8rem;
+    background: #ffffffb8;
+  }
+
+  .desktop-care-card {
+    border: 1px solid #1c445014;
+    background: var(--care-surface);
+  }
+
+  .desktop-care-card:hover { border-color: #8eafba; }
+  .desktop-care-card .heading-3 { font-size: 1.14rem; }
+  .desktop-care-card .heading-3 + p { color: #38576a; }
+  .desktop-home-lab { background: var(--desktop-green); }
+
+  .desktop-page-hero {
+    isolation: isolate;
+    max-width: min(1160px, calc(100% - 4rem));
+    margin: 1.75rem auto 0;
+    border: 0;
+    border-radius: 1.6rem 1.6rem 4.8rem 1.6rem;
+    background: var(--care-surface, var(--desktop-sky));
+  }
+
+  .desktop-page-hero::after {
+    position: absolute;
+    z-index: -1;
+    top: -13rem;
+    right: -4.5rem;
+    width: 28rem;
+    height: 28rem;
+    border: 2.7rem solid #ffffff4f;
+    border-radius: 45%;
+    content: '';
+    transform: rotate(27deg);
+  }
+
+  .desktop-page-hero-inner {
+    padding: 1.45rem clamp(1.5rem, 3.7vw, 3.3rem) clamp(1.65rem, 3.2vw, 2.65rem);
+  }
+
+  .desktop-page-hero .eyebrow { color: #31566a; }
+  .desktop-page-hero .lead { color: #354f5e; }
+  .desktop-page-hero .display-1 {
+    max-width: 24ch;
+    color: #14354a;
+    font-weight: 800;
+    letter-spacing: -0.043em;
+    text-wrap: balance;
+  }
+
+  .desktop-page-hero [aria-label='Breadcrumb'] ol { color: #405f6d; }
+
+  .desktop-page-image {
+    height: clamp(12rem, 20vw, 17rem);
+    border: 4px solid #fff;
+    border-radius: 1.45rem 3.85rem 1.45rem 2.5rem;
+    box-shadow: 0 0.55rem 1.6rem #23435813;
+  }
+
+  .desktop-lab-catalogue .desktop-page-image {
+    height: clamp(9rem, 13vw, 12rem);
+  }
+
+  .desktop-lab-art {
+    position: relative;
+    margin: 0;
+  }
+
+  .desktop-lab-art > img {
+    position: absolute;
+    right: -0.5rem;
+    bottom: -0.65rem;
+    width: clamp(4.5rem, 7vw, 6rem);
+    height: auto;
+    pointer-events: none;
+  }
+
+  .desktop-lab-art figcaption {
+    position: absolute;
+    bottom: 0.8rem;
+    left: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.65rem;
+    background: #fff;
+    color: var(--desktop-green);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .desktop-footer { background: #18445b; color: #e0edf3; }
+  .desktop-footer-emergency { background: #173449; }
+  .desktop-cta { background: var(--desktop-blue); }
+  .desktop-auth-form { background: var(--care-surface); }
+  .desktop-auth-shell { border-color: var(--desktop-line); }
+
+  .desktop-doctor-feature {
+    border-color: #cae2ed;
+    background: var(--desktop-sky);
+  }
+
+  .desktop-doctor-feature > picture { overflow: hidden; }
+  .desktop-doctor-feature > div { padding-block: clamp(1.35rem, 2.4vw, 2.1rem); }
+
+  .desktop-roster-card { border-color: #dbe3de; }
+  .desktop-roster-heading { background: var(--care-surface); }
+
+  .desktop-panel {
+    border-color: #1c445020;
+    background: var(--care-surface, #fff);
+  }
+
+  .desktop-panel [role='radio']:not([aria-checked='true']) {
+    background-color: #fffc;
+  }
+
+  .desktop-filter-bar {
+    padding: 0.65rem;
+    border: 1px solid #e5d6be;
+    border-radius: 1.2rem;
+    background-color: var(--desktop-peach);
+  }
+
+  .desktop-gallery-photo {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #1c445020;
+    border-radius: 1.15rem 1.95rem 1.15rem 1.15rem;
+    background: var(--care-surface, var(--desktop-sky));
+  }
+
+  .desktop-gallery-photo > .desktop-gallery-media {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .desktop-gallery-photo > .desktop-gallery-caption {
+    position: relative;
+    flex: 0 0 auto;
+    padding: 0.8rem 1rem;
+    color: #193c4b;
+  }
+
+  .desktop-gallery-caption p:first-child { color: #385969; }
+  .desktop-gallery-photo:hover .desktop-gallery-caption p:last-child { text-decoration: underline; text-underline-offset: 0.16em; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .desktop-care-mascot {
+      transform-origin: 50% 88%;
+      animation: desktop-mascot-hello 720ms 140ms cubic-bezier(0.2, 0.75, 0.26, 1) both;
+    }
+
+    .desktop-shortcut-arrow { transition: transform 180ms ease; }
+    .desktop-shortcut:hover .desktop-shortcut-arrow { transform: translate(2px, -2px); }
+  }
+}
+
+@media (width >= 64rem) {
+  .desktop-navbar {
+    background-color: #e3f0f6;
+    border-color: #bfd8e4;
+  }
+
+  .desktop-navbar-brand .brand-wordmark {
+    color: #14364c;
+    font-size: clamp(1.125rem, 1.65vw, 1.375rem);
+    font-weight: 800;
+    letter-spacing: -0.033em;
+  }
+
+  .desktop-navbar-brand .brand-wordmark-accent {
+    margin-inline-start: 0.12em;
+    color: #195574;
+  }
+  .desktop-navbar-brand .brand-wordmark-subtitle { color: #3b5a6b; }
+
+  .desktop-nav-link {
+    color: #244b60;
+  }
+
+  .desktop-nav-link:hover,
+  .desktop-nav-link:focus-visible,
+  .desktop-nav-link[aria-expanded='true'] {
+    background-color: #d5e8f0;
+    color: #14364c;
+  }
+
+  .desktop-nav-link.desktop-nav-link-current {
+    background-color: #cde5f0;
+    color: #14364c;
+  }
+
+  .desktop-nav-current { background-color: #176586; }
+
+  .desktop-nav-menu {
+    border-color: #c3dbe6;
+    background-color: #f9fcfd;
+  }
+}
+
+@keyframes desktop-mascot-hello {
+  0% { opacity: 0; transform: translateY(13px) rotate(9deg); }
+  55% { opacity: 1; transform: translateY(-3px) rotate(-6deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0); }
+}

@@ -1,11 +1,12 @@
 /**
  * Reception: appointment search across any dates, patient lookup and medical
  * documents. All filtering, permissions and validation happen in Postgres
- * (20261030000009); this module only calls it. Files live in the private
- * `medical-records` bucket and are opened through short-lived signed URLs.
+ * (20261030000009); this module only calls it. Files open through short-lived
+ * signed URLs from private R2 or the legacy Supabase Storage bucket.
  */
 import { supabase } from '../lib/supabase';
 import { preparePdf } from '../lib/preparePdf';
+import { openPrivateDocument, uploadR2Document, useR2Documents } from '../lib/privateDocuments';
 import { mapAppointmentRow } from './queueService';
 import { Appointment, AppointmentStatus } from '../types';
 
@@ -190,9 +191,10 @@ export const receptionService = {
   },
 
   /** Documents visible to the caller (RLS: staff see all; patients their verified, current ones). */
-  async documents(f: { patientProfileId?: string; type?: string; from?: string; to?: string; unverifiedOnly?: boolean; includeReplaced?: boolean; limit?: number } = {}): Promise<MedicalDocumentRow[]> {
+  async documents(f: { patientProfileId?: string; appointmentId?: string; type?: string; from?: string; to?: string; unverifiedOnly?: boolean; includeReplaced?: boolean; limit?: number } = {}): Promise<MedicalDocumentRow[]> {
     let req = client().from('medical_documents').select(DOC_SELECT).order('created_at', { ascending: false }).limit(f.limit ?? 100);
     if (f.patientProfileId) req = req.eq('patient_profile_id', f.patientProfileId);
+    if (f.appointmentId) req = req.eq('appointment_id', f.appointmentId);
     if (f.type) req = req.eq('document_type', f.type);
     if (f.from) req = req.gte('record_date', f.from);
     if (f.to) req = req.lte('record_date', f.to);
@@ -221,27 +223,33 @@ export const receptionService = {
     }
     if (body.size > MAX_RECORD_BYTES) throw new Error('Files must be 10 MB or smaller.');
 
-    const key = `patients/${input.patientProfileId}/${crypto.randomUUID()}.${kind.ext}`;
-    const fileName = input.file.name.replace(/[^\w.\- ]+/g, '_').slice(0, 120) || `record.${kind.ext}`;
-
-    onStage?.('uploading');
-    const { error: upErr } = await client().storage.from('medical-records').upload(key, body, { contentType: kind.mime, upsert: false });
-    if (upErr) throw new Error(`Upload failed: ${upErr.message}`);
-
-    onStage?.('saving');
-    const { error } = await client().rpc('register_medical_document', {
+    const stem = input.file.name.replace(/\.[^.]+$/, '').replace(/[^\w.\- ]+/g, '_').trim();
+    const fileName = `${stem.slice(0, 119 - kind.ext.length) || 'record'}.${kind.ext}`;
+    const metadata = {
       p_patient_profile_id: input.patientProfileId,
       p_appointment_id: input.appointmentId,
       p_document_type: input.type,
       p_title: input.title,
       p_file_name: fileName,
-      p_file_size: body.size,
-      p_mime_type: kind.mime,
-      p_storage_key: key,
       p_record_date: input.recordDate,
       p_notes: input.notes || null,
       p_replaces_id: input.replacesId ?? null,
       p_replace_reason: input.replaceReason || null,
+    };
+
+    onStage?.('uploading');
+    if (useR2Documents) {
+      await uploadR2Document(client(), 'medical-records', body.slice(0, body.size, kind.mime), metadata);
+      return { originalSize, finalSize: body.size };
+    }
+
+    const key = `patients/${input.patientProfileId}/${crypto.randomUUID()}.${kind.ext}`;
+    const { error: upErr } = await client().storage.from('medical-records').upload(key, body, { contentType: kind.mime, upsert: false });
+    if (upErr) throw new Error(`Upload failed: ${upErr.message}`);
+
+    onStage?.('saving');
+    const { error } = await client().rpc('register_medical_document', {
+      ...metadata, p_file_size: body.size, p_mime_type: kind.mime, p_storage_key: key,
     });
     if (error) {
       await client().storage.from('medical-records').remove([key]).catch(() => undefined);
@@ -250,11 +258,9 @@ export const receptionService = {
     return { originalSize, finalSize: body.size };
   },
 
-  /** Opens the file in a new tab through a 2-minute signed URL (storage RLS decides access). */
+  /** Opens the file using its provider and a short-lived, access-checked URL. */
   async openDocument(storageKey: string) {
-    const { data, error } = await client().storage.from('medical-records').createSignedUrl(storageKey, 120);
-    if (error || !data) throw new Error('This document isn’t available to your account.');
-    window.open(data.signedUrl, '_blank', 'noopener');
+    await openPrivateDocument(client(), 'medical-records', storageKey);
   },
 
   async verifyDocument(id: string) {

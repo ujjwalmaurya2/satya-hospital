@@ -8,6 +8,7 @@ import { initialPathologyTests } from '../data/mockData';
 import { sortPathologyTests } from '../data/pathologyRateList';
 import { openRazorpayCheckout } from '../lib/razorpayCheckout';
 import { preparePdf } from '../lib/preparePdf';
+import { openPrivateDocument, uploadR2Document, useR2Documents } from '../lib/privateDocuments';
 import type { PdfCompressResult } from '../lib/pdfCompress';
 import type { CartEntry } from '../lib/labCart';
 
@@ -304,9 +305,7 @@ export const labService = {
 
   /** Short-lived signed link; storage RLS allows it only for authorised readers. */
   async openReport(storageKey: string) {
-    const { data, error } = await client().storage.from('lab-reports').createSignedUrl(storageKey, 120);
-    if (error || !data) throw new Error('This report isn’t available to your account.');
-    window.open(data.signedUrl, '_blank', 'noopener');
+    await openPrivateDocument(client(), 'lab-reports', storageKey);
   },
 
   // ------------------------------------------------------------- staff
@@ -345,25 +344,33 @@ export const labService = {
     onStage?.('preparing');
     const prepared = await preparePdf(file);
     const body = new Blob([prepared.bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
+    const fileName = /\.pdf$/i.test(file.name) ? file.name : `${file.name || 'report'}.pdf`;
+    const metadata = {
+      p_order_id: orderId,
+      p_test_id: testId,
+      p_file_name: fileName,
+      p_correction_reason: correctionReason,
+      p_original_file_size: prepared.originalSize,
+    };
+
+    onStage?.('uploading');
+    if (useR2Documents) {
+      await uploadR2Document(client(), 'lab-reports', body, metadata);
+      return prepared;
+    }
+
     const key = `orders/${orderId}/${crypto.randomUUID()}.pdf`;
     const digest = await crypto.subtle.digest('SHA-256', await body.arrayBuffer());
     const checksum = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
-    const fileName = /\.pdf$/i.test(file.name) ? file.name : `${file.name || 'report'}.pdf`;
-
-    onStage?.('uploading');
     const { error: upErr } = await client().storage.from('lab-reports').upload(key, body, { contentType: 'application/pdf', upsert: false });
     if (upErr) throw new Error(`Upload failed: ${upErr.message}`);
 
     onStage?.('saving');
     const { error } = await client().rpc('register_lab_report', {
-      p_order_id: orderId,
-      p_test_id: testId,
+      ...metadata,
       p_storage_key: key,
-      p_file_name: fileName,
       p_file_size: prepared.finalSize,
       p_checksum: checksum,
-      p_correction_reason: correctionReason,
-      p_original_file_size: prepared.originalSize,
     });
     if (error) {
       await client().storage.from('lab-reports').remove([key]).catch(() => undefined);

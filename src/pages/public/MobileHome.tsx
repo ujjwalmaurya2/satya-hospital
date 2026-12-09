@@ -76,9 +76,8 @@ export const MobileHome: React.FC<{ nextEligibleDate: string }> = ({ nextEligibl
 
             <div className="relative sm:col-start-2 sm:row-span-2 sm:row-start-1">
               <picture className="mobile-home-photo block aspect-[1.75] overflow-hidden bg-brand-100 motion-safe:animate-fade motion-safe:[animation-delay:80ms] sm:aspect-[1.25]">
-                <source media="(max-width: 767px)" srcSet="/images/mobile-home/pediatric-visit.webp" />
                 <img
-                  src="/images/pediatric-hero.jpg"
+                  src="/images/mobile-home/pediatric-visit.webp"
                   alt="A smiling child with a pediatrician"
                   width={800}
                   height={598}

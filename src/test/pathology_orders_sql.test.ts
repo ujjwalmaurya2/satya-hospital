@@ -237,4 +237,23 @@ describe('report visibility', () => {
     expect([await sees('other'), await file('other'), await file('reception')]).toEqual([false, false, true]);
     expect((await db.query<Order>(`SELECT lab_status FROM public.pathology_orders WHERE id = $1`, [o.id])).rows[0].lab_status).toBe('completed');
   });
+
+  it('binds R2 registration to the uploaded checksum and signs only for allowed readers', async () => {
+    const o = await order('patient', [{ type: 'test', id: T.TSH }], 'k-report-r2');
+    await db.query(`UPDATE public.pathology_orders SET status = 'confirmed' WHERE id = $1`, [o.id]);
+    const key = `orders/${o.id}/r2/90000000-0000-0000-0000-000000000001.pdf`;
+    const checksum = 'a'.repeat(64);
+    await rpc('server', `INSERT INTO public.private_document_uploads (bucket, storage_key, uploader_id, file_size, mime_type, checksum)
+                         VALUES ('lab-reports', $1, $2, 1000, 'application/pdf', $3)`, [key, ID.lab1, checksum]);
+    const register = (hash: string) => rpc('lab1', `SELECT (public.register_lab_report($1, $2, $3, 'r.pdf', 1000, $4)).id r`, [o.id, T.TSH, key, hash]);
+    const can = async (who: Who) => (await rpc(who, `SELECT public.can_read_r2_document('lab-reports', $1) r`, [key])).rows[0].r;
+
+    await expect(register('b'.repeat(64))).rejects.toThrow(/uploaded file was not found/);
+    expect(await can('lab2')).toBe(false);
+    const id = (await register(checksum)).rows[0].r;
+    expect([await can('patient'), await can('doctor'), await can('lab2')]).toEqual([false, false, true]);
+    await rpc('lab2', `SELECT public.verify_lab_report($1) r`, [id]);
+    await rpc('lab2', `SELECT public.release_lab_report($1) r`, [id]);
+    expect([await can('patient'), await can('other'), await can('doctor')]).toEqual([true, false, true]);
+  });
 });

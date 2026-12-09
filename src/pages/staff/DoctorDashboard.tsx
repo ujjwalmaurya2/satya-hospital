@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BellRing, CheckCircle2, ClipboardCheck, Eye, FileText, History, PenLine, RefreshCw, Stethoscope, UserRound } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
@@ -14,7 +14,7 @@ import { getAuthorizedSignedDocumentUrl } from '../../lib/storage';
 import { cn } from '../../lib/cn';
 import { VisitSummary } from '../../services/queueService';
 import { MedicalDocumentRow, receptionService } from '../../services/receptionService';
-import { RecordsList } from '../../components/staff/MedicalRecords';
+import { RecordsList, UploadRecordModal } from '../../components/staff/MedicalRecords';
 import { Appointment } from '../../types';
 
 type View = 'active' | 'completed' | 'missed' | 'all';
@@ -49,6 +49,15 @@ export const DoctorDashboard: React.FC = () => {
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [modalError, setModalError] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  const [uploadFor, setUploadFor] = useState<Appointment | null>(null);
+  const uploadPatient = useMemo(() => uploadFor && ({
+    id: uploadFor.patientProfileId,
+    patient_id: uploadFor.patientId,
+    full_name: uploadFor.patientName,
+    phone: uploadFor.patientPhone,
+  }), [uploadFor]);
+  const [consultationDocs, setConsultationDocs] = useState<MedicalDocumentRow[] | null>(null);
+  const [consultationDocsError, setConsultationDocsError] = useState<string | null>(null);
 
   const waiting = appointments.filter(a => a.status === 'checked_in');
   const inRoom = appointments.filter(a => a.status === 'in_consultation');
@@ -67,6 +76,17 @@ export const DoctorDashboard: React.FC = () => {
 
   // Fresh appointment row (Realtime may have updated it while the modal is open).
   const current = open ? appointments.find(a => a.id === open.id) ?? open : null;
+  const completedId = live && current?.status === 'completed' ? current.id : null;
+  useEffect(() => {
+    if (!completedId) return;
+    let active = true;
+    setConsultationDocs(null);
+    setConsultationDocsError(null);
+    receptionService.documents({ appointmentId: completedId })
+      .then(docs => { if (active) setConsultationDocs(docs); })
+      .catch(error => { if (active) setConsultationDocsError(error instanceof Error ? error.message : 'Could not load consultation documents.'); });
+    return () => { active = false; };
+  }, [completedId]);
 
   const openConsultation = async (appt: Appointment) => {
     setModalError(null);
@@ -244,7 +264,7 @@ export const DoctorDashboard: React.FC = () => {
                   </div>
                   <div className="shrink-0">
                     {item.status === 'completed' ? (
-                      <Button variant="ghost" size="sm" onClick={() => openConsultation(item)}>View notes</Button>
+                      <Button variant="ghost" size="sm" onClick={() => openConsultation(item)}>{live ? 'View visit' : 'View notes'}</Button>
                     ) : item.status === 'checked_in' || active ? (
                       <Button
                         variant={active ? 'primary' : 'outline'}
@@ -326,9 +346,30 @@ export const DoctorDashboard: React.FC = () => {
             ) : (
               <p className="text-sm text-ink-500">This consultation is {APPOINTMENT_BADGE[current.status].label.toLowerCase()}. Notes are read-only.</p>
             )}
+            {completedId && (
+              <section className="space-y-3 rounded-2xl bg-ink-50/70 p-4 ring-1 ring-inset ring-line">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-ink-900">Consultation documents</h3>
+                  <Button size="sm" variant="outline" leftIcon={<FileText className="h-4 w-4" />} onClick={() => { setUploadFor(current); setOpen(null); }}>
+                    Upload OPD PDF
+                  </Button>
+                </div>
+                <RecordsList docs={consultationDocs} error={consultationDocsError} empty="No documents attached to this consultation yet." />
+              </section>
+            )}
           </div>
         )}
       </Modal>
+      {uploadFor && (
+        <UploadRecordModal
+          isOpen
+          consultationPdf
+          appointment={uploadFor}
+          patient={uploadPatient}
+          onClose={() => { setOpen(uploadFor); setUploadFor(null); }}
+          onUploaded={() => setNotice({ type: 'success', text: 'The OPD PDF was saved to the patient’s records.' })}
+        />
+      )}
     </div>
   );
 };

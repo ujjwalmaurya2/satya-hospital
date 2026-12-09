@@ -31,27 +31,27 @@ export const Services: React.FC = () => {
     <>
       <PageHero
         crumbs={[{ label: 'Services' }]}
+        desktopTone="peach"
         eyebrow="Departments & services"
         title="Outpatient & inpatient departments under one roof"
         description="Medicine, Pediatrics, Neonatology, Gyne & Obs, TB Chest, Dermatology, Dentistry and 24×7 Pathology Diagnostic Services."
       >
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 md:mt-10 md:gap-4">
           {[
-            { to: '/pediatric-care', title: 'Pediatric care', text: 'Checkups, childhood illness and growth tracking', photo: '/images/pediatric-hero-800.webp', icon: <Baby className="h-5 w-5" />, tone: 'leaf' as const },
-            { to: '/newborn-care', title: 'Newborn & infant care', text: 'Postnatal assessments and baby wellness', photo: '/images/newborn-care-800.webp', icon: <Sparkles className="h-5 w-5" />, tone: 'brand' as const },
+            { to: '/pediatric-care', title: 'Pediatric care', text: 'Checkups, childhood illness and growth tracking', photo: '/images/pediatric-hero-800.webp' },
+            { to: '/newborn-care', title: 'Newborn & infant care', text: 'Postnatal assessments and baby wellness', photo: '/images/newborn-care-800.webp' },
           ].map(c => (
             <Link
               key={c.to}
               to={c.to}
               className="mobile-photo-frame group flex items-center gap-3 rounded-2xl border border-line bg-white p-3 max-md:border-transparent motion-safe:transition-transform motion-safe:active:scale-[0.98] md:gap-4 md:bg-white/80 md:p-4 md:backdrop-blur md:hover:border-brand-200 md:hover:shadow-card"
             >
-              <img src={c.photo} alt="" loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl object-cover object-right md:hidden" />
-              <span className="hidden md:inline-flex"><IconTile tone={c.tone}>{c.icon}</IconTile></span>
+              <img src={c.photo} alt="" loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl object-cover object-right md:h-16 md:w-20" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-ink-900">{c.title}</p>
                 <p className="text-[13px] text-ink-500">{c.text}</p>
               </div>
-              <ArrowRight className="h-4 w-4 text-ink-300 transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-brand-600" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-ink-300 transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-brand-600 md:text-ink-500" aria-hidden="true" />
             </Link>
           ))}
         </div>

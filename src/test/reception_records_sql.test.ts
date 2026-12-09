@@ -185,4 +185,23 @@ describe('medical records', () => {
     const can = (who: Who) => one(who, `SELECT public.can_read_medical_record_file($1) r`, [doc.storage_key]);
     expect([await can('reception'), await can('doctor'), await can('p1'), await can('p2'), await can('lab')]).toEqual([true, true, true, false, false]);
   });
+
+  it('requires a matching R2 upload and restricts the signed link until doctor verification', async () => {
+    const key = `patients/${patient}/r2/90000000-0000-0000-0000-000000000001.pdf`;
+    const can = (who: Who) => one(who, `SELECT public.can_read_r2_document('medical-records', $1) r`, [key]);
+    const stage = `INSERT INTO public.private_document_uploads (bucket, storage_key, uploader_id, file_size, mime_type)
+                   VALUES ('medical-records', $1, $2, 2048, 'application/pdf')`;
+
+    expect(await can('doctor')).toBe(false);
+    await expect(reg('reception', { appt, key })).rejects.toThrow(/uploaded file was not found/);
+    await expect(q('reception', stage, [key, ID.reception])).rejects.toThrow(/row-level security|permission denied/);
+    await as(db, { role: 'service_role' }, stage, [key, ID.reception]);
+    await expect(reg('doctor', { appt, key })).rejects.toThrow(/uploaded file was not found/);
+
+    const doc = await reg('reception', { appt, key });
+    expect((await db.query(`SELECT 1 FROM public.private_document_uploads WHERE storage_key = $1`, [key])).rows).toEqual([]);
+    expect([await can('doctor'), await can('p1')]).toEqual([true, false]);
+    await q('doctor', `SELECT * FROM public.verify_medical_document($1)`, [doc.id]);
+    expect([await can('p1'), await can('p2'), await can('lab')]).toEqual([true, false, false]);
+  });
 });

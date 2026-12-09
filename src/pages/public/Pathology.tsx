@@ -58,11 +58,11 @@ export const Pathology: React.FC = () => {
           crumbs={[{ label: 'Pathology lab' }]}
           mobileTone="sage"
           eyebrow={`${PATHOLOGY_LAB_INFO.fullName} · Reg. No. ${PATHOLOGY_LAB_INFO.registrationNo}`}
-          title="24×7 Diagnostic & Pathology Services"
+          title="24×7 pathology and diagnostics"
           description="Clinical Bio-Chemistry, Clinical Pathology and Hematology processed on our Advanced CBC Analyzer setup — with FREE Home Sample Collection and Consultant Pathologist verification."
           actions={
             <>
-              <LinkButton to="/lab-tests" leftIcon={<FlaskConical className="h-4 w-4" />}>
+              <LinkButton to="/lab-tests" className="desktop-primary-action" leftIcon={<FlaskConical className="h-4 w-4" />}>
                 Book lab tests
               </LinkButton>
               <AnchorButton href={PATHOLOGY_LAB_INFO.homeCollectionHref} variant="outline" leftIcon={<PhoneCall className="h-4 w-4 text-brand-600" />}>
@@ -83,40 +83,13 @@ export const Pathology: React.FC = () => {
             </>
           }
           aside={
-            <div className="rounded-3xl bg-white p-6 shadow-card ring-1 ring-line">
-              <img
-                src={PATHOLOGY_LAB_INFO.logoImageSrc}
-                alt="Satya Pathology — A Unit of Satya Care Foundation"
-                className="h-14 w-auto object-contain"
-                loading="eager"
-              />
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-full bg-leaf-50 px-2.5 py-1 text-xs font-semibold text-leaf-700 ring-1 ring-inset ring-leaf-200">
-                  FREE Home Sample Collection
-                </span>
-                <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-800 ring-1 ring-inset ring-brand-200">
-                  24×7 Open
-                </span>
+            <figure className="desktop-lab-art">
+              <div className="desktop-page-image overflow-hidden">
+                <img src="/images/pathology/analyzer.webp" alt="Analyzers and sample racks at Satya Pathology" width={800} height={600} className="size-full object-cover object-[center_60%]" loading="eager" />
               </div>
-              <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-5 text-sm">
-                <div>
-                  <dt className="text-ink-500">Tests listed</dt>
-                  <dd className="mt-0.5 text-lg font-semibold text-ink-900">{activeTests.length}</dd>
-                </div>
-                <div>
-                  <dt className="text-ink-500">Registration No.</dt>
-                  <dd className="mt-0.5 font-mono text-sm font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.registrationNo}</dd>
-                </div>
-                <div>
-                  <dt className="text-ink-500">Consultant Pathologist</dt>
-                  <dd className="mt-0.5 font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.consultantPathologist}</dd>
-                </div>
-                <div>
-                  <dt className="text-ink-500">Lab Technologist</dt>
-                  <dd className="mt-0.5 font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.laboratoryTechnologist}</dd>
-                </div>
-              </dl>
-            </div>
+              <figcaption><Microscope size={17} aria-hidden="true" /> Satya Pathology laboratory</figcaption>
+              <img src="/images/pathology/microscope.webp" alt="" width={256} height={256} />
+            </figure>
           }
         />
       </div>
@@ -170,7 +143,7 @@ export const Pathology: React.FC = () => {
             </div>
           </div>
 
-          <div className="mobile-photo-frame rounded-3xl border border-line bg-white p-4 max-md:bg-(--mobile-canvas) md:p-6 md:shadow-card lg:col-span-5">
+          <div data-tone="sage" className="desktop-panel mobile-photo-frame rounded-3xl border border-line bg-white p-4 max-md:bg-(--mobile-canvas) md:p-6 lg:col-span-5">
             <p className="eyebrow hidden md:inline-flex">Lab &amp; contact information</p>
             <h2 className="mt-2 text-lg font-semibold text-ink-900">{PATHOLOGY_LAB_INFO.laboratoryName}</h2>
             <p className="text-sm text-ink-500">{PATHOLOGY_LAB_INFO.parentUnit} · Reg. No. {PATHOLOGY_LAB_INFO.registrationNo}</p>
@@ -282,7 +255,7 @@ export const Pathology: React.FC = () => {
         <FreeHomeCollectionStrip className="mt-8 hidden md:block" />
         <TuesdaySugarBanner className="mt-4 hidden md:block" />
 
-        <div role="tablist" aria-label="Test categories" className="mt-8 hidden flex-wrap gap-2 md:flex">
+        <div role="tablist" aria-label="Test categories" className="desktop-filter-bar mt-8 hidden flex-wrap gap-2 md:flex">
           {categories.map(c => {
             const active = c === activeCategory;
             return (

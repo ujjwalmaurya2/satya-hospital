@@ -299,8 +299,8 @@ export const BookAppointment: React.FC = () => {
         title="Sign in to book your appointment"
         description="Sign in with Google to book. You’ll come straight back here."
         mobileArt={<img src="/images/mobile-home/doctor-bear.webp" alt="" width={256} height={256} loading="lazy" className="mobile-care-mascot w-[clamp(3.25rem,19vw,5rem)]" />}
-        image={{ src: '/images/pediatric-hero.jpg', alt: 'A pediatrician with a young patient at Satya Hospital' }}
-        quote={{ heading: 'Your OPD token in under two minutes.', text: 'Sign in, tell us who is visiting, pay securely and get your token number straight away.' }}
+        image={{ src: '/images/mobile-home/pediatric-visit.webp', alt: 'A smiling child with a pediatrician', position: '54% center' }}
+        quote={{ heading: 'Book your child’s next visit', text: 'Sign in to choose a date and add the patient’s details.' }}
       >
         <div className="space-y-5">
           <BookingSteps current={0} />
@@ -344,7 +344,13 @@ export const BookAppointment: React.FC = () => {
 
   return (
     <>
-      <PageHero crumbs={[{ label: 'Book appointment' }]} eyebrow="OPD appointment" title="Book an OPD appointment">
+      <PageHero
+        crumbs={[{ label: 'Book appointment' }]}
+        desktopTone="peach"
+        eyebrow="OPD appointment"
+        title="Book an OPD appointment"
+        image={{ src: '/images/hospital-tour/patient-waiting-room.webp', alt: 'Patient seating in the Satya Hospital waiting room', desktopOnly: true }}
+      >
         <BookingSteps current={phase === 'paying' || phase === 'verifying' ? 2 : 1} className="mt-5 md:mt-7" />
       </PageHero>
       <Section size="md">
@@ -360,7 +366,7 @@ export const BookAppointment: React.FC = () => {
             </div>
 
             {/* 1. Date */}
-            <fieldset className="mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-brand-50 md:p-8" disabled={busy}>
+            <fieldset data-tone="sky" className="desktop-panel mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-brand-50 md:p-8" disabled={busy}>
               <legend className="sr-only">Appointment date</legend>
               <h2 className="text-lg font-semibold tracking-tight text-ink-900">When would you like to visit?</h2>
               <p className="mt-1 text-sm text-ink-500">
@@ -420,7 +426,7 @@ export const BookAppointment: React.FC = () => {
             </fieldset>
 
             {/* 2. Patient */}
-            <fieldset className="mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-leaf-50 md:p-8" disabled={busy}>
+            <fieldset data-tone="sage" className="desktop-panel mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-leaf-50 md:p-8" disabled={busy}>
               <legend className="sr-only">Patient details</legend>
               <h2 className="text-lg font-semibold tracking-tight text-ink-900">Who is visiting?</h2>
               <p className="mt-1 text-sm text-ink-500">Booking for your child? Enter the child’s name — we’ll keep each family member’s record separately.</p>
@@ -487,7 +493,7 @@ export const BookAppointment: React.FC = () => {
             </fieldset>
 
             {/* 3. Reason */}
-            <fieldset className="mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-(--mobile-canvas) md:p-8" disabled={busy}>
+            <fieldset data-tone="peach" className="desktop-panel mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-(--mobile-canvas) md:p-8" disabled={busy}>
               <legend className="sr-only">Reason for visit</legend>
               <h2 className="text-lg font-semibold tracking-tight text-ink-900">What’s the visit for?</h2>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -524,7 +530,7 @@ export const BookAppointment: React.FC = () => {
           {/* Summary + pay */}
           <aside className="lg:col-span-4">
             <div className="space-y-4 lg:sticky lg:top-28">
-              <div className="mobile-photo-frame rounded-3xl border border-line bg-white p-5 max-md:bg-(--mobile-sage) md:p-6 md:shadow-card">
+              <div className="desktop-panel mobile-photo-frame rounded-3xl border border-line bg-white p-5 max-md:bg-(--mobile-sage) md:p-6 md:shadow-card">
                 <h2 className="text-sm font-semibold text-ink-900">Booking summary</h2>
                 <dl className="mt-4 space-y-3 text-sm">
                   <div className="flex justify-between gap-4">

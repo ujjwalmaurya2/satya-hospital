@@ -55,8 +55,8 @@ export const Footer: React.FC = () => {
   const { settings } = useHospital();
 
   return (
-    <footer className="bg-ink-900 text-white/65">
-      <div className="border-b border-white/10 bg-ink-950/40">
+    <footer className="desktop-footer bg-ink-900 text-white/65">
+      <div className="desktop-footer-emergency border-b border-white/10 bg-ink-950/40">
         <div className="container-page flex flex-col gap-2 py-4 text-[13px] md:flex-row md:items-center md:justify-between">
           <p className="flex items-start gap-2.5">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-leaf-400" aria-hidden="true" />

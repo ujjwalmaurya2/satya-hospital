@@ -10,7 +10,10 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "baseUrl": ".",
-    "paths": { "npm:@supabase/supabase-js@2": ["../../node_modules/@supabase/supabase-js"] }
+    "paths": {
+      "npm:@supabase/supabase-js@2": ["../../node_modules/@supabase/supabase-js"],
+      "npm:aws4fetch@1.0.20": ["../../node_modules/aws4fetch"]
+    }
   },
   "include": ["**/*.ts", "deno-shim.d.ts"]
 }

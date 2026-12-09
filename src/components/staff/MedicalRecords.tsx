@@ -146,18 +146,20 @@ export const PatientPicker: React.FC<{ onPick: (p: PatientRow) => void; autoFocu
 };
 
 const STAGE: Record<UploadStage, string> = { checking: 'Checking file…', uploading: 'Uploading…', saving: 'Saving…' };
+type PatientLabel = Pick<PatientRow, 'id' | 'patient_id' | 'full_name' | 'phone'>;
 
 /** Upload a scanned prescription or other record for one patient (optionally one appointment). */
 export const UploadRecordModal: React.FC<{
   isOpen: boolean;
   onClose: () => void;
   onUploaded: () => void;
-  patient?: PatientRow | null;
+  patient?: PatientLabel | null;
   appointment?: Appointment | null;
   replaces?: MedicalDocumentRow | null;
-}> = ({ isOpen, onClose, onUploaded, patient: fixedPatient, appointment, replaces }) => {
+  consultationPdf?: boolean;
+}> = ({ isOpen, onClose, onUploaded, patient: fixedPatient, appointment, replaces, consultationPdf = false }) => {
   const today = getHospitalTodayDate();
-  const [patient, setPatient] = useState<PatientRow | null>(fixedPatient ?? null);
+  const [patient, setPatient] = useState<PatientLabel | null>(fixedPatient ?? null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [appointmentId, setAppointmentId] = useState<string>(appointment?.id ?? '');
   const [type, setType] = useState<RecordType>((replaces?.document_type as RecordType) ?? 'prescription');
@@ -175,19 +177,20 @@ export const UploadRecordModal: React.FC<{
     if (!isOpen) return;
     setPatient(fixedPatient ?? null);
     setAppointmentId(appointment?.id ?? replaces?.appointment_id ?? '');
-    setType((replaces?.document_type as RecordType) ?? 'prescription');
-    setTitle(replaces?.title ?? '');
+    setType((replaces?.document_type as RecordType) ?? (consultationPdf ? 'other' : 'prescription'));
+    setTitle(replaces?.title ?? (consultationPdf ? 'OPD consultation report' : ''));
+    setRecordDate(appointment?.appointmentDate && appointment.appointmentDate <= today ? appointment.appointmentDate : today);
     setNotes('');
     setReason('');
     setFile(null);
     setError(null);
     setDone(null);
-  }, [isOpen, fixedPatient, appointment, replaces]);
+  }, [isOpen, fixedPatient, appointment, replaces, consultationPdf, today]);
 
   useEffect(() => {
-    if (!patient) return setAppointments([]);
+    if (!patient || consultationPdf) return setAppointments([]);
     receptionService.patientAppointments(patient.id).then(setAppointments).catch(() => setAppointments([]));
-  }, [patient]);
+  }, [patient, consultationPdf]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -195,6 +198,7 @@ export const UploadRecordModal: React.FC<{
     setDone(null);
     if (!patient) return setError('Choose the patient first.');
     if (!file) return setError('Choose a PDF, JPG or PNG file.');
+    if (consultationPdf && !/\.pdf$/i.test(file.name)) return setError('Choose a PDF for this consultation.');
     if (!title.trim()) return setError('Give the document a short name, e.g. “OPD prescription”.');
     if (replaces && !reason.trim()) return setError('Say why the earlier file is being replaced.');
     try {
@@ -203,7 +207,9 @@ export const UploadRecordModal: React.FC<{
         setStage
       );
       const size = r.finalSize < r.originalSize ? `${formatBytes(r.originalSize)} → ${formatBytes(r.finalSize)}` : formatBytes(r.finalSize);
-      setDone(`Uploaded for ${patient.full_name} (${size}). ${type === 'prescription' ? 'The doctor verifies it before the patient can see it.' : ''}`);
+      setDone(consultationPdf
+        ? `Uploaded for ${patient.full_name} (${size}). The PDF is available in the patient’s records.`
+        : `Uploaded for ${patient.full_name} (${size}).`);
       setFile(null);
       onUploaded();
     } catch (err) {
@@ -214,7 +220,7 @@ export const UploadRecordModal: React.FC<{
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={replaces ? 'Replace document' : 'Upload record'} description={replaces ? 'The earlier file is kept in the history and marked as replaced.' : 'PDF, JPG or PNG, up to 10 MB. Stored privately.'} maxWidth="xl">
+    <Modal isOpen={isOpen} onClose={onClose} title={replaces ? 'Replace document' : consultationPdf ? 'Upload OPD PDF' : 'Upload record'} description={replaces ? 'The earlier file is kept in the history and marked as replaced.' : consultationPdf ? 'Attach the final PDF for this consultation. Up to 10 MB.' : 'PDF, JPG or PNG, up to 10 MB. Stored privately.'} maxWidth="xl">
       <form onSubmit={submit} className="space-y-4" noValidate>
         {error && <Alert type="error">{error}</Alert>}
         {done && <Alert type="success">{done}</Alert>}
@@ -248,7 +254,9 @@ export const UploadRecordModal: React.FC<{
             <label htmlFor="rec-title" className="field-label">Document name</label>
             <input id="rec-title" value={title} maxLength={200} onChange={e => setTitle(e.target.value)} placeholder="e.g. OPD prescription — Dr Sharma" className="field-control" />
           </div>
-          <div className="sm:col-span-2">
+          {consultationPdf && appointment ? (
+            <p className="text-sm text-ink-600 sm:col-span-2">Linked to token #{appointment.tokenNumber} · {fmtDate(appointment.appointmentDate)}</p>
+          ) : <div className="sm:col-span-2">
             <label htmlFor="rec-appt" className="field-label">Linked appointment <span className="font-normal text-ink-400">(optional)</span></label>
             <select id="rec-appt" value={appointmentId} onChange={e => setAppointmentId(e.target.value)} className="field-control" disabled={!patient}>
               <option value="">Not linked — general medical record</option>
@@ -256,7 +264,7 @@ export const UploadRecordModal: React.FC<{
                 <option key={a.id} value={a.id}>{fmtDate(a.appointmentDate)} · token #{a.tokenNumber}{a.bookingReference ? ` · ${a.bookingReference}` : ''}</option>
               ))}
             </select>
-          </div>
+          </div>}
           {replaces && (
             <div className="sm:col-span-2">
               <label htmlFor="rec-reason" className="field-label">Reason for replacing “{replaces.title}”</label>
@@ -272,7 +280,7 @@ export const UploadRecordModal: React.FC<{
             <input
               id="rec-file"
               type="file"
-              accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+              accept={consultationPdf ? '.pdf,application/pdf' : '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'}
               onChange={e => setFile(e.target.files?.[0] ?? null)}
               className="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-800"
             />

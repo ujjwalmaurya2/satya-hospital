@@ -65,6 +65,7 @@ export const Journey: React.FC = () => (
   <>
     <PageHero
       crumbs={[{ label: 'Journey' }]}
+      desktopTone="peach"
       eyebrow="Our journey"
       title="How Satya Hospital grew, step by step"
       description="From a focused community clinic to a multi-specialty pediatric, critical care and diagnostic centre in Teliarganj, Prayagraj — the milestones that shaped our patient-first model."

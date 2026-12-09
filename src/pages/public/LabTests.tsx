@@ -81,16 +81,17 @@ export const LabTests: React.FC = () => {
   return (
     <>
       <MobileLabHero catalogue />
-      <div className="hidden md:block">
+      <div className="desktop-lab-catalogue hidden md:block">
         <PageHero
           crumbs={[{ label: 'Pathology lab', to: '/pathology-lab' }, { label: 'Book lab tests' }]}
           mobileTone="sage"
           eyebrow="Pathology lab"
           title="Book lab tests"
           description="Tests and health packages — no doctor appointment needed. Verified reports arrive in your account."
+          image={{ src: '/images/pathology/analyzer.webp', alt: 'Analyzers and sample racks at Satya Pathology', position: 'center 60%' }}
         />
       </div>
-      <Section size="md" className="max-md:pt-4 max-md:bg-(--mobile-canvas)">
+      <Section size="md" className="max-md:pt-4 max-md:bg-(--mobile-canvas) md:pt-8">
         <FreeHomeCollectionStrip className="mb-4 hidden md:block" />
         <TuesdaySugarBanner className="mb-6 hidden md:block" />
         {loading ? (
@@ -113,7 +114,7 @@ export const LabTests: React.FC = () => {
                   )}
                 </div>
               </div>
-              <div className="no-scrollbar -mx-1 hidden gap-2 overflow-x-auto px-1 md:flex" role="group" aria-label="Filter by category">
+              <div className="desktop-filter-bar hidden flex-wrap gap-2 md:flex" role="group" aria-label="Filter by category">
                 {categories.map(c => (
                   <button
                     key={c}
@@ -278,7 +279,7 @@ const ItemCard: React.FC<{
 
 /** Itemised cart with package contents, skipped duplicates and conflicts. */
 export const CartPanel: React.FC<{ preview: CartPreview; onRemove?: (e: CartEntry) => void; onClear?: () => void; checkout?: boolean }> = ({ preview, onRemove, onClear, checkout = true }) => (
-  <div className="mobile-photo-frame rounded-3xl border border-line bg-white p-4 md:p-6 md:shadow-card">
+  <div data-tone="sage" className="desktop-panel mobile-photo-frame rounded-3xl border border-line bg-white p-4 md:p-6 md:shadow-card">
     <h2 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
       <ShoppingBag className="h-4 w-4 text-brand-600" aria-hidden="true" /> Your tests
     </h2>

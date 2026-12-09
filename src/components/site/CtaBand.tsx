@@ -21,7 +21,7 @@ export const CtaBand: React.FC<CtaBandProps> = ({
 
   return (
     <section className="container-page py-16 sm:py-20">
-      <div className="relative overflow-hidden rounded-[32px] bg-ink-800 px-6 py-12 sm:px-12 sm:py-14">
+      <div className="desktop-cta relative overflow-hidden rounded-[32px] bg-ink-800 px-6 py-12 sm:px-12 sm:py-14">
         <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-500/25 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-leaf-500/15 blur-3xl" />
         <div aria-hidden="true" className="absolute inset-y-0 right-0 w-1/2 opacity-[0.07] bg-[radial-gradient(circle_at_center,white_1px,transparent_1px)] [background-size:22px_22px]" />

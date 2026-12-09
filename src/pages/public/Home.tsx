@@ -14,6 +14,7 @@ import {
   Clock,
   FileText,
   Heart,
+  Images,
   ListOrdered,
   MapPin,
   Microscope,
@@ -85,6 +86,11 @@ export const Home: React.FC = () => {
 
   const opd = to12h(settings.opdStartTime);
   const cutoffTime = to12h(settings.onlineCutoffTime);
+  const shortcuts = [
+    { title: 'Find a doctor', detail: 'Specialists and consultation hours', to: '/doctors', icon: Stethoscope, tone: 'sky' },
+    { title: 'Book lab tests', detail: 'Browse tests and home collection', to: '/lab-tests', icon: Microscope, tone: 'sage' },
+    { title: 'Explore the hospital', detail: 'See our rooms and facilities', to: '/gallery', icon: Images, tone: 'peach' },
+  ];
 
   const reasons = [
     { title: 'Child-centred care', text: 'Gentle, low-stress examinations designed around young patients.', icon: <Baby className="h-5 w-5" />, tone: 'brand' as const },
@@ -140,118 +146,82 @@ export const Home: React.FC = () => {
 
       <div className="hidden md:block">
       {/* ------------------------------------------------------------------ HERO */}
-      <section className="relative">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-50 via-canvas to-canvas" />
-        <div aria-hidden="true" className="absolute -top-48 right-[-12%] -z-10 h-[560px] w-[760px] rounded-full bg-brand-200/30 blur-3xl" />
-        <div aria-hidden="true" className="absolute top-72 -left-40 -z-10 h-80 w-[420px] rounded-full bg-leaf-100 blur-3xl" />
-
-        <div className="container-page grid grid-cols-1 items-center gap-8 pt-5 pb-14 sm:pt-6 lg:grid-cols-12 lg:gap-10 lg:pt-5 lg:pb-16 xl:pt-6 xl:pb-20">
-          <div className="lg:col-span-6 xl:col-span-6">
-            <p className="eyebrow animate-rise">Pediatric &amp; family care · Teliarganj, Prayagraj</p>
-            <h1 className="display-1 mt-2.5 animate-rise [animation-delay:70ms]">
-              Expert care for your child.{' '}
-              <span className="text-brand-600">Comfort for your family.</span>
-            </h1>
-            <p className="lead mt-3 max-w-xl text-[15px] xl:text-[15.5px] animate-rise [animation-delay:140ms]">
-              24×7 emergency services, pediatrics &amp; neonatology (NICU/PICU), general medicine, gynecology, dentistry and an
-              in-house pathology laboratory — designed to make care reassuring and straightforward.
-            </p>
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row animate-rise [animation-delay:210ms]">
-              <LinkButton to="/book-appointment" size="lg" leftIcon={<CalendarCheck className="h-[18px] w-[18px]" />}>
+      <section className="container-page pt-7 lg:pt-9" aria-labelledby="desktop-home-title">
+        <div className="desktop-home-hero">
+          <div className="desktop-home-intro">
+            <p className="desktop-location"><MapPin size={17} aria-hidden="true" /> Teliarganj, Prayagraj</p>
+            <h1 id="desktop-home-title">Care for<br />little ones</h1>
+            <p className="desktop-home-lead">Pediatric and newborn care, family consultations and in-house pathology at Satya Hospital.</p>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <LinkButton to="/book-appointment" size="lg" className="desktop-primary-action" leftIcon={<CalendarCheck size={19} />}>
                 Book an appointment
               </LinkButton>
-              <AnchorButton href={phoneHref(settings.phone)} size="lg" variant="outline" leftIcon={<PhoneCall className="h-[18px] w-[18px] text-brand-600" />}>
-                Call the hospital
+              <AnchorButton href={phoneHref(settings.emergencyPhone)} size="lg" variant="outline" className="desktop-emergency" leftIcon={<PhoneCall size={17} />}>
+                24×7 Emergency
               </AnchorButton>
             </div>
-            <dl className="mt-5 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-3.5 sm:grid-cols-3 animate-rise [animation-delay:280ms]">
-              <div>
-                <dt className="text-[12.5px] text-ink-500">OPD begins</dt>
-                <dd className="mt-0.5 text-[14.5px] font-semibold text-ink-900">{opd}, Mon–Sat</dd>
-              </div>
-              <div>
-                <dt className="text-[12.5px] text-ink-500">Online booking</dt>
-                <dd className="mt-0.5 text-[14.5px] font-semibold text-ink-900">Closes {cutoffTime}</dd>
-              </div>
-              <div className="col-span-2 sm:col-span-1">
-                <dt className="text-[12.5px] text-ink-500">Emergency &amp; ICU</dt>
-                <dd className="mt-0.5 text-[14.5px] font-semibold text-leaf-700">24×7 Hour Services</dd>
-              </div>
-            </dl>
+            <p className="mt-5 flex items-start gap-2 text-sm font-semibold text-ink-800">
+              <Clock className="mt-0.5 shrink-0 text-brand-800" size={16} aria-hidden="true" />
+              <span>Next OPD {prettyDate(nextEligibleDate)} at {opd}</span>
+            </p>
           </div>
 
-          {/* Visual composition */}
-          <div className="relative lg:col-span-6 animate-rise [animation-delay:120ms]">
-            <div className="relative overflow-hidden rounded-[28px] bg-ink-50 shadow-lift ring-1 ring-ink-900/5 aspect-[4/3] lg:h-[clamp(280px,calc(100svh-220px),410px)] lg:aspect-auto w-full">
+          <div className="desktop-home-art">
+            <div className="desktop-home-photo">
               <img
-                src="/images/pediatric-hero.jpg"
-                alt="A pediatrician listening to a young child's chest while the child sits with his mother"
-                className="h-full w-full object-cover object-[58%_center]"
-                loading="eager"
+                src="/images/mobile-home/pediatric-visit.webp"
+                alt="A smiling child with a pediatrician"
+                width={800}
+                height={598}
                 fetchPriority="high"
               />
-              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink-950/25 to-transparent" />
             </div>
-
-            {/* Authentic campus inset */}
-            <figure className="absolute -bottom-5 -left-3 hidden w-48 overflow-hidden rounded-2xl bg-white p-1.5 shadow-float ring-1 ring-ink-900/5 sm:block lg:-left-6 xl:w-56">
-              <img
-                src="/images/satya-hospital-building.jpg"
-                alt="The Satya Hospital building in Teliarganj, Prayagraj"
-                className="aspect-[16/10] w-full rounded-xl object-cover"
-                loading="eager"
-              />
-              <figcaption className="flex items-center gap-1.5 px-1.5 pt-1.5 pb-0.5 text-[12px] font-medium text-ink-700">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-leaf-600" aria-hidden="true" />
-                <span className="truncate">Rasulabad, Teliarganj</span>
-              </figcaption>
-            </figure>
-
-            {/* Next booking date */}
-            <div className="absolute -top-4 right-4 hidden rounded-2xl bg-white/95 px-3.5 py-2.5 shadow-float ring-1 ring-ink-900/5 backdrop-blur sm:block lg:-right-3">
-              <p className="text-[11px] text-ink-500">Next OPD day</p>
-              <p className="mt-0.5 text-[13.5px] font-semibold text-ink-900">{prettyDate(nextEligibleDate)}</p>
-            </div>
+            <Link to="/gallery" className="desktop-campus">
+              <img src="/images/satya-hospital-building-800.webp" alt="" width={96} height={70} />
+              <span>Inside Satya Hospital</span>
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+            <img src="/images/mobile-home/doctor-bear.webp" alt="" width={256} height={256} className="desktop-care-mascot" />
           </div>
         </div>
       </section>
 
       {/* ----------------------------------------------------- QUICK BOOKING */}
-      <div className="container-page relative z-10 -mt-8 sm:-mt-10">
+      <div className="container-page mt-5 lg:mt-6">
         <ScrollReveal distance={12}>
           <form
             onSubmit={submitQuickBooking}
-            className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-7"
+            className="desktop-quick-booking"
             aria-labelledby="quick-booking-title"
           >
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h2 id="quick-booking-title" className="text-lg font-semibold tracking-tight text-ink-900">
-                  Book an OPD appointment
-                </h2>
-                <p className="text-sm text-ink-500">Choose a date, then sign in with Google to add the patient’s details.</p>
+            <div className="desktop-quick-booking-row">
+              <div className="flex items-center gap-3.5">
+                <span className="desktop-book-icon" aria-hidden="true"><CalendarDays size={24} /></span>
+                <div>
+                  <h2 id="quick-booking-title" className="text-lg font-semibold tracking-tight text-ink-900">
+                    Book an OPD appointment
+                  </h2>
+                  <p className="mt-0.5 text-sm text-ink-700">Same-day online booking closes at {cutoffTime}.</p>
+                </div>
               </div>
-            </div>
-            <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end">
-              <div className="sm:w-64">
-                <label htmlFor="qb-date" className="field-label">Appointment date</label>
-                <input
-                  id="qb-date"
-                  type="date"
-                  className="field-control"
-                  min={getHospitalTodayDate()}
-                  max={getHospitalDateWithOffset(maxDays)}
-                  value={date}
-                  onChange={e => setDate(e.target.value)}
-                  required
-                />
+              <div className="desktop-quick-booking-fields">
+                <div>
+                  <label htmlFor="qb-date" className="field-label">Appointment date</label>
+                  <input
+                    id="qb-date"
+                    type="date"
+                    className="field-control"
+                    min={getHospitalTodayDate()}
+                    max={getHospitalDateWithOffset(maxDays)}
+                    value={date}
+                    onChange={e => setDate(e.target.value)}
+                    required
+                  />
+                </div>
+                <Button type="submit" size="md" className="desktop-primary-action h-[46px] shrink-0" disabled={!cutoff.allowed} rightIcon={<ArrowRight className="h-4 w-4" />}>
+                  Book OPD
+                </Button>
               </div>
-              <Button type="submit" size="md" className="h-[46px] w-full sm:w-auto" disabled={!cutoff.allowed} rightIcon={<ArrowRight className="h-4 w-4" />}>
-                Book OPD
-              </Button>
-              <p className="text-[13px] text-ink-500 sm:ml-auto sm:max-w-xs sm:text-right">
-                Book up to {maxDays} days ahead. Same-day online booking closes at {cutoffTime}.
-              </p>
             </div>
             <AnimatePresence initial={false}>
               {!cutoff.allowed && (
@@ -278,6 +248,21 @@ export const Home: React.FC = () => {
           </form>
         </ScrollReveal>
       </div>
+
+      <nav className="container-page mt-5 lg:mt-6" aria-label="Explore care at Satya">
+        <div className="desktop-shortcuts">
+          {shortcuts.map(({ title, detail, to, icon: Icon, tone }) => (
+            <Link key={to} to={to} data-tone={tone} className="desktop-shortcut">
+              <span className="desktop-shortcut-icon"><Icon size={21} aria-hidden="true" /></span>
+              <span>
+                <strong>{title}</strong>
+                <small>{detail}</small>
+              </span>
+              <ArrowUpRight size={18} className="desktop-shortcut-arrow" aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </nav>
 
       {/* ----------------------------------------------------- WHY SATYA */}
       <Section size="md" className="pt-16 sm:pt-20">
@@ -340,7 +325,8 @@ export const Home: React.FC = () => {
               <StaggerItem key={s.title} distance={12} className={cn(i === services.length - 1 && 'sm:col-span-2')}>
                 <Link
                   to={s.to}
-                  className="group flex h-full flex-col rounded-3xl border border-line bg-white p-6 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift"
+                  data-tone={['sky', 'sage', 'peach', 'rose', 'sage'][i]}
+                  className="desktop-care-card group flex h-full flex-col rounded-3xl p-6"
                 >
                   <div className="flex items-start justify-between">
                     <IconTile tone={i % 2 ? 'leaf' : 'brand'}>{s.icon}</IconTile>
@@ -489,7 +475,7 @@ export const Home: React.FC = () => {
       </Section>
 
       {/* ----------------------------------------------------- PATHOLOGY */}
-      <Section size="lg" tone="navy" className="relative overflow-hidden">
+      <Section size="lg" tone="navy" className="desktop-home-lab relative overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-0 h-[480px] w-[480px] rounded-full bg-brand-500/20 blur-3xl" />
         <div className="relative grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
           <ScrollReveal className="lg:col-span-5" distance={14}>
