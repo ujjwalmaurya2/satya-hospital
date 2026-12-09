@@ -292,6 +292,17 @@ export const labService = {
     return withReports(data as LabOrder[]);
   },
 
+  async publishedReports(patientProfileId: string) {
+    const { data, error } = await client()
+      .from('pathology_reports')
+      .select('id, test_name, lab_accession_number, report_date, storage_key, version_number, correction_reason')
+      .eq('patient_profile_id', patientProfileId)
+      .eq('status', 'published')
+      .order('report_date', { ascending: false });
+    if (error) fail(error);
+    return data ?? [];
+  },
+
   async order(orderNumber: string): Promise<LabOrder | null> {
     const { data, error } = await client().from('pathology_orders').select(ORDER_SELECT).eq('order_number', orderNumber).maybeSingle();
     if (error) fail(error);
