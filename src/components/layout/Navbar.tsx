@@ -184,7 +184,7 @@ const navDropdowns: Record<string, NavDropdownConfig> = {
   },
 };
 
-/** On lg (1024–1279px) these four move into the "More" menu; on xl all 10 show. */
+/** The last four links move into "More" on narrower desktop headers. */
 const OVERFLOW_FROM = 6;
 
 function isActive(pathname: string, path: string) {
@@ -320,7 +320,7 @@ export const Navbar: React.FC = () => {
     <header className="sticky top-0 z-50">
       {/* Utility bar */}
       <div className="desktop-utility hidden lg:block bg-ink-800 text-[12.5px] text-white/70 whitespace-nowrap">
-        <div className="container-page xl:max-w-[1360px] flex h-8 items-center justify-between">
+        <div className="container-page xl:max-w-[1360px] min-[1680px]:max-w-[1660px] flex h-8 items-center justify-between">
           <div className="flex items-center gap-5">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-brand-300" aria-hidden="true" />
@@ -360,7 +360,7 @@ export const Navbar: React.FC = () => {
           scrolled ? 'bg-white/92 backdrop-blur-md border-line shadow-[0_6px_20px_-12px_rgba(25,50,71,0.18)]' : 'bg-white border-transparent'
         )}
       >
-        <div className="container-page xl:max-w-[1360px] flex h-16 items-center justify-between gap-4 lg:max-xl:gap-3">
+        <div className="container-page xl:max-w-[1360px] min-[1680px]:max-w-[1660px] flex h-16 items-center justify-between gap-4 lg:max-xl:gap-3">
           <BrandMark compact className="desktop-navbar-brand xl:hidden" />
           <BrandMark className="desktop-navbar-brand hidden xl:inline-flex" />
 
@@ -374,7 +374,7 @@ export const Navbar: React.FC = () => {
               return (
                 <div
                   key={item.path}
-                  className={cn('relative', i >= OVERFLOW_FROM && 'hidden 2xl:block')}
+                  className={cn('relative', i >= OVERFLOW_FROM && 'hidden min-[1680px]:block')}
                   onMouseEnter={() => openNavMenu(item.path)}
                   onMouseLeave={scheduleCloseNavMenu}
                   onFocusCapture={() => openNavMenu(item.path)}
@@ -470,10 +470,9 @@ export const Navbar: React.FC = () => {
               );
             })}
 
-            {/* "More" shown up to xl so all 6 + More + CTA fit cleanly on laptops without horizontal overflow; 2xl shows all 10 */}
             <div
               ref={moreRef}
-              className="relative 2xl:hidden"
+              className="relative min-[1680px]:hidden"
               onMouseEnter={openMoreMenu}
               onMouseLeave={scheduleCloseMoreMenu}
             >
