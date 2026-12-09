@@ -33,7 +33,7 @@ export const PediatricCare: React.FC = () => {
         eyebrow="Pediatric & adolescent care"
         title="Child-centred care, with empathy and medical rigour"
         description="Led by Dr. Ajit Singh (M.B.B.S., DNB Pediatrics SDMH Jaipur, PGPN, MIAP), with dedicated Pediatrics OPD, NICU, PICU and 24×7 child emergency care."
-        image={{ src: '/images/dr-ajit-singh.jpg', alt: 'Dr. Ajit Singh, Consultant Pediatrician and Neonatologist, smiling with a young child at Satya Hospital', position: '50% 18%' }}
+        image={{ src: '/images/dr-ajit-singh.jpg', mobileSrc: '/images/mobile-home/pediatric-visit.webp', alt: 'Dr. Ajit Singh, Consultant Pediatrician and Neonatologist, smiling with a young child at Satya Hospital', position: '50% 18%' }}
         actions={
           <>
             <LinkButton to="/book-appointment" leftIcon={<CalendarCheck className="h-4 w-4" />}>

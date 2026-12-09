@@ -106,23 +106,45 @@ export const LabCheckout: React.FC = () => {
     );
   }
 
+  if (!busy && !catalogueError && (preview.lines.length === 0 || preview.conflicts.length > 0)) {
+    return (
+      <>
+        <PageHero crumbs={[{ label: 'Book lab tests', to: '/lab-tests' }, { label: 'Checkout' }]} mobileTone="sage" eyebrow="Pathology lab" title={cart.length ? 'Review your lab cart' : 'Choose your lab tests'} />
+        <Section size="sm">
+          <div className="mobile-photo-frame max-w-lg rounded-3xl bg-brand-50 p-5">
+            <p className="text-sm leading-relaxed text-ink-800">
+              {cart.length ? preview.conflicts[0] ?? 'No available tests are selected.' : 'Your cart is empty. Add tests or a package to continue.'}
+            </p>
+            <LinkButton to="/lab-tests" className="mt-4 bg-leaf-900">Back to tests</LinkButton>
+          </div>
+        </Section>
+      </>
+    );
+  }
+
   if (!signedIn) {
     return (
       <AuthShell
         title="Sign in to book lab tests"
         description="Sign in with Google to place your order. Your cart is saved."
+        mobileTone="sage"
+        mobileArt={<img src="/images/pathology/microscope.webp" alt="" width={256} height={256} loading="lazy" className="mobile-care-mascot w-[clamp(3.25rem,19vw,5rem)]" />}
         image={{ src: '/images/satya-hospital-building.jpg', alt: 'Satya Hospital building, Teliarganj, Prayagraj', position: '58% center' }}
         quote={{ heading: 'Verified reports, privately in your account.', text: 'Reports are released only after the lab has checked them.' }}
       >
         <div className="space-y-5">
+          <p className="flex flex-wrap justify-between gap-2 rounded-2xl bg-(--mobile-sage) px-3 py-2.5 text-sm font-semibold text-leaf-900 md:hidden">
+            <span>{preview.lines.length} selected {preview.lines.length === 1 ? 'item' : 'items'}</span><span>{formatPaise(preview.totalPaise)}</span>
+          </p>
           {authError && <Alert type="error">{authError}</Alert>}
           {formError && <Alert type="error">{formError}</Alert>}
+          {catalogueError && <Alert type="error">{catalogueError}</Alert>}
           {!isSupabaseConfigured && <Alert type="info" className="text-xs">Supabase is not configured, so lab orders can’t be placed in this preview.</Alert>}
           <Button
             size="lg"
             variant="outline"
-            className="w-full gap-3"
-            disabled={!isSupabaseConfigured}
+            className="w-full gap-3 max-md:bg-brand-50"
+            disabled={!isSupabaseConfigured || Boolean(catalogueError)}
             onClick={() => loginWithGoogle('/lab-tests/checkout').catch(err => setFormError(err instanceof Error ? err.message : 'Google sign-in could not start.'))}
           >
             <GoogleIcon />
@@ -153,14 +175,14 @@ export const LabCheckout: React.FC = () => {
 
   return (
     <>
-      <PageHero crumbs={[{ label: 'Book lab tests', to: '/lab-tests' }, { label: 'Checkout' }]} eyebrow="Pathology lab" title="Lab test checkout" />
+      <PageHero crumbs={[{ label: 'Book lab tests', to: '/lab-tests' }, { label: 'Checkout' }]} mobileTone="sage" eyebrow="Pathology lab" title="Lab test checkout" />
       <Section size="md">
         {catalogueError && <Alert type="error" className="mb-6">{catalogueError}</Alert>}
-        <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
+        <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-4 md:gap-8 lg:grid-cols-12">
+          <div className="min-w-0 space-y-4 md:space-y-6 lg:col-span-7">
             {formError && <Alert type="error" title="We couldn’t continue">{formError}</Alert>}
 
-            <fieldset className="rounded-3xl border border-line bg-white p-6 sm:p-8" disabled={Boolean(busy)}>
+            <fieldset className="mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-brand-50 md:p-8" disabled={Boolean(busy)}>
               <legend className="sr-only">Patient details</legend>
               <h2 className="text-lg font-semibold tracking-tight text-ink-900">Who are the tests for?</h2>
               <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -200,7 +222,7 @@ export const LabCheckout: React.FC = () => {
               </div>
             </fieldset>
 
-            <fieldset className="rounded-3xl border border-line bg-white p-6 sm:p-8" disabled={Boolean(busy)}>
+            <fieldset className="mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-leaf-50 md:p-8" disabled={Boolean(busy)}>
               <legend className="text-lg font-semibold tracking-tight text-ink-900">Sample collection</legend>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {([
@@ -293,12 +315,12 @@ export const LabCheckout: React.FC = () => {
             <div className="lg:sticky lg:top-28 space-y-4">
               <CartPanel preview={preview} onRemove={busy ? undefined : remove} checkout={false} />
               {home && (
-                <div className="rounded-3xl border border-line bg-white p-5 text-sm">
+                <div className="mobile-photo-frame rounded-3xl border border-line bg-white p-5 text-sm max-md:bg-(--mobile-sage)">
                   <p className="flex justify-between"><span className="text-ink-600">Home collection fee</span><span className="tabular-nums">{formatPaise(feePaise)}</span></p>
                   <p className="mt-2 flex justify-between border-t border-line pt-2 font-semibold text-ink-900"><span>Order total</span><span className="tabular-nums">{formatPaise(totalPaise)}</span></p>
                 </div>
               )}
-              <div className="rounded-3xl border border-line bg-white p-6">
+              <div className="mobile-photo-frame rounded-3xl border border-line bg-white p-4 md:p-6">
                 <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-relaxed text-ink-600">
                   <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-brand-700" disabled={Boolean(busy)} />
                   <span>
@@ -309,7 +331,7 @@ export const LabCheckout: React.FC = () => {
                 <Button
                   type="submit"
                   size="lg"
-                  className="mt-5 w-full"
+                  className="mt-5 h-auto min-h-12 w-full whitespace-normal bg-leaf-900 py-2.5"
                   isLoading={Boolean(busy)}
                   loadingText={busy === 'pay' ? 'Waiting for payment…' : 'Placing order…'}
                   disabled={!preview.lines.length || preview.conflicts.length > 0}

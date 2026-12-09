@@ -44,21 +44,21 @@ const STEPS = ['Sign in', 'Details', 'Payment', 'Confirmed'];
 
 /** Progress through the booking flow; shared with the confirmation page. */
 export const BookingSteps: React.FC<{ current: number; className?: string }> = ({ current, className }) => (
-  <ol className={cn('flex flex-wrap items-center gap-x-2 gap-y-2 text-[13px] font-medium', className)} aria-label="Booking progress">
+  <ol className={cn('grid grid-cols-4 items-start gap-1 text-center text-xs font-semibold md:flex md:flex-wrap md:items-center md:gap-2 md:text-left md:text-[13px] md:font-medium', className)} aria-label="Booking progress">
     {STEPS.map((label, i) => (
-      <li key={label} className="flex items-center gap-2" aria-current={i === current ? 'step' : undefined}>
+      <li key={label} className="flex min-w-0 flex-col items-center gap-1.5 md:flex-row md:gap-2" aria-current={i === current ? 'step' : undefined}>
         <span
           className={cn(
             'flex h-6 w-6 items-center justify-center rounded-full text-xs ring-1 ring-inset',
-            i < current && 'bg-leaf-600 text-white ring-leaf-600',
+            i < current && 'bg-leaf-800 text-white ring-leaf-800 md:bg-leaf-600 md:ring-leaf-600',
             i === current && 'bg-brand-700 text-white ring-brand-700',
-            i > current && 'bg-white text-ink-400 ring-line-strong'
+            i > current && 'bg-white text-ink-600 ring-line-strong md:text-ink-400'
           )}
         >
           {i < current ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : i + 1}
         </span>
         <span className={i === current ? 'text-ink-900' : 'text-ink-500'}>{label}</span>
-        {i < STEPS.length - 1 && <span aria-hidden="true" className="mx-1 h-px w-5 bg-line-strong sm:w-8" />}
+        {i < STEPS.length - 1 && <span aria-hidden="true" className="mx-1 hidden h-px w-8 bg-line-strong md:block" />}
       </li>
     ))}
   </ol>
@@ -298,6 +298,7 @@ export const BookAppointment: React.FC = () => {
       <AuthShell
         title="Sign in to book your appointment"
         description="Sign in with Google to book. You’ll come straight back here."
+        mobileArt={<img src="/images/mobile-home/doctor-bear.webp" alt="" width={256} height={256} loading="lazy" className="mobile-care-mascot w-[clamp(3.25rem,19vw,5rem)]" />}
         image={{ src: '/images/pediatric-hero.jpg', alt: 'A pediatrician with a young patient at Satya Hospital' }}
         quote={{ heading: 'Your OPD token in under two minutes.', text: 'Sign in, tell us who is visiting, pay securely and get your token number straight away.' }}
       >
@@ -309,7 +310,7 @@ export const BookAppointment: React.FC = () => {
               Supabase is not configured, so this continues with a demo patient and no real payment.
             </Alert>
           )}
-          <Button size="lg" variant="outline" className="w-full gap-3" onClick={startGoogle}>
+          <Button size="lg" variant="outline" className="w-full gap-3 max-md:rounded-full max-md:bg-brand-50" onClick={startGoogle}>
             <GoogleIcon />
             Continue with Google
           </Button>
@@ -344,11 +345,11 @@ export const BookAppointment: React.FC = () => {
   return (
     <>
       <PageHero crumbs={[{ label: 'Book appointment' }]} eyebrow="OPD appointment" title="Book an OPD appointment">
-        <BookingSteps current={phase === 'paying' || phase === 'verifying' ? 2 : 1} className="mt-7" />
+        <BookingSteps current={phase === 'paying' || phase === 'verifying' ? 2 : 1} className="mt-5 md:mt-7" />
       </PageHero>
       <Section size="md">
-        <form id="booking-form" onSubmit={handleSubmit} noValidate className="grid grid-cols-1 gap-8 lg:grid-cols-12" aria-describedby={formError ? 'booking-error' : undefined}>
-          <div className="space-y-6 lg:col-span-8">
+        <form id="booking-form" onSubmit={handleSubmit} noValidate className="grid grid-cols-1 gap-5 md:gap-8 lg:grid-cols-12" aria-describedby={formError ? 'booking-error' : undefined}>
+          <div className="min-w-0 space-y-4 md:space-y-6 lg:col-span-8">
             <div aria-live="polite" className="space-y-3 empty:hidden">
               {formError && (
                 <Alert type="error" title="We couldn’t continue">
@@ -359,7 +360,7 @@ export const BookAppointment: React.FC = () => {
             </div>
 
             {/* 1. Date */}
-            <fieldset className="rounded-3xl border border-line bg-white p-6 sm:p-8" disabled={busy}>
+            <fieldset className="mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-brand-50 md:p-8" disabled={busy}>
               <legend className="sr-only">Appointment date</legend>
               <h2 className="text-lg font-semibold tracking-tight text-ink-900">When would you like to visit?</h2>
               <p className="mt-1 text-sm text-ink-500">
@@ -378,10 +379,10 @@ export const BookAppointment: React.FC = () => {
                       onClick={() => set('appointmentDate', d)}
                       className={cn(
                         'flex cursor-pointer flex-col items-center rounded-2xl border px-2 py-3 text-center transition-colors',
-                        selected ? 'border-brand-600 bg-brand-50 text-brand-900 ring-1 ring-brand-600' : 'border-line bg-white text-ink-700 hover:border-brand-300'
+                        selected ? 'border-brand-800 bg-brand-800 text-white ring-1 ring-brand-800 md:border-brand-600 md:bg-brand-50 md:text-brand-900 md:ring-brand-600' : 'border-line bg-white text-ink-700 hover:border-brand-300'
                       )}
                     >
-                      <span className="text-xs font-medium text-ink-500">{top}</span>
+                      <span className={cn('text-xs font-medium', selected ? 'text-white md:text-ink-500' : 'text-ink-500')}>{top}</span>
                       <span className="mt-0.5 text-[15px] font-semibold">{bottom}</span>
                     </button>
                   );
@@ -419,7 +420,7 @@ export const BookAppointment: React.FC = () => {
             </fieldset>
 
             {/* 2. Patient */}
-            <fieldset className="rounded-3xl border border-line bg-white p-6 sm:p-8" disabled={busy}>
+            <fieldset className="mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-leaf-50 md:p-8" disabled={busy}>
               <legend className="sr-only">Patient details</legend>
               <h2 className="text-lg font-semibold tracking-tight text-ink-900">Who is visiting?</h2>
               <p className="mt-1 text-sm text-ink-500">Booking for your child? Enter the child’s name — we’ll keep each family member’s record separately.</p>
@@ -486,7 +487,7 @@ export const BookAppointment: React.FC = () => {
             </fieldset>
 
             {/* 3. Reason */}
-            <fieldset className="rounded-3xl border border-line bg-white p-6 sm:p-8" disabled={busy}>
+            <fieldset className="mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-(--mobile-canvas) md:p-8" disabled={busy}>
               <legend className="sr-only">Reason for visit</legend>
               <h2 className="text-lg font-semibold tracking-tight text-ink-900">What’s the visit for?</h2>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -523,7 +524,7 @@ export const BookAppointment: React.FC = () => {
           {/* Summary + pay */}
           <aside className="lg:col-span-4">
             <div className="space-y-4 lg:sticky lg:top-28">
-              <div className="rounded-3xl border border-line bg-white p-6 shadow-card">
+              <div className="mobile-photo-frame rounded-3xl border border-line bg-white p-5 max-md:bg-(--mobile-sage) md:p-6 md:shadow-card">
                 <h2 className="text-sm font-semibold text-ink-900">Booking summary</h2>
                 <dl className="mt-4 space-y-3 text-sm">
                   <div className="flex justify-between gap-4">

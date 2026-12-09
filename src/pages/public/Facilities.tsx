@@ -4,6 +4,7 @@ import { Activity, Baby, Bed, CheckCircle2, Clock, HeartPulse, MapPin, Microscop
 import { StaggerContainer, StaggerItem } from '../../components/motion';
 import { PageHero, Section } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
+import { hospitalPhotos } from '../../data/hospitalPhotos';
 import { HOSPITAL_PROFILE_INFO } from '../../data/hospitalProfile';
 import { cn } from '../../lib/cn';
 
@@ -17,6 +18,7 @@ export interface HospitalFacility {
   description: string;
   features: string[];
   icon: React.ReactNode;
+  photo?: { src: string; alt: string; position?: string };
 }
 
 export const hospitalFacilities: HospitalFacility[] = [
@@ -49,6 +51,7 @@ export const hospitalFacilities: HospitalFacility[] = [
       '24×7 vital monitoring and pediatric emergency preparedness'
     ],
     icon: <Baby className="h-5 w-5" />,
+    photo: hospitalPhotos.nicuWard,
   },
   {
     id: 'fac-ipd-ot',
@@ -79,6 +82,7 @@ export const hospitalFacilities: HospitalFacility[] = [
       'Synchronized online & walk-in daily token queue at reception'
     ],
     icon: <Stethoscope className="h-5 w-5" />,
+    photo: hospitalPhotos.consultationRoom,
   },
   {
     id: 'fac-dentistry',
@@ -94,6 +98,7 @@ export const hospitalFacilities: HospitalFacility[] = [
       'Autoclave-sterilized dental handpieces and examination instruments'
     ],
     icon: <Smile className="h-5 w-5" />,
+    photo: { ...hospitalPhotos.dentalSuite, position: '70% center' },
   },
   {
     id: 'fac-path-lab',
@@ -130,7 +135,7 @@ export const hospitalFacilities: HospitalFacility[] = [
     category: 'tech',
     title: 'Central Reception & Unified Token Kiosk',
     badge: 'Single Sequential Queue',
-    location: 'B130/138/1, Mehendauri Colony, Teliarganj',
+    location: 'B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj',
     timing: '08:30 AM – 08:00 PM Daily',
     description: 'Central reception desk synchronizing online appointment tokens with walk-in registrations onto the single sequential daily token queue.',
     features: [
@@ -139,6 +144,7 @@ export const hospitalFacilities: HospitalFacility[] = [
       'Clear helpdesk guidance for OPD, IPD admissions, and lab tests'
     ],
     icon: <Activity className="h-5 w-5" />,
+    photo: hospitalPhotos.waitingRoom,
   },
 ];
 
@@ -160,10 +166,11 @@ export const Facilities: React.FC = () => {
     <>
       <PageHero
         crumbs={[{ label: 'Facilities' }]}
+        mobileTone="sage"
         eyebrow="Facilities & amenities"
         title="24×7 Emergency, critical care and outpatient facilities"
-        description="OPD, IPD, O.T., NICU, ICU, PICU, CPAP, BiPAP, Ventilator, 24×7 Pathology Lab, Pharmacy and Dentistry at B130/138/1, Mehendauri Colony, Teliarganj, Prayagraj."
-        image={{ src: '/images/satya-hospital-building.jpg', alt: 'Satya Hospital building and entrance, Teliarganj, Prayagraj', position: '55% 45%' }}
+        description="OPD, IPD, O.T., NICU, ICU, PICU, CPAP, BiPAP, Ventilator, 24×7 Pathology Lab, Pharmacy and Dentistry at B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj."
+        image={{ src: '/images/satya-hospital-building.jpg', mobileSrc: '/images/satya-hospital-building-800.webp', alt: 'Satya Hospital building and entrance, Teliarganj, Prayagraj', position: '55% 45%' }}
       />
 
       <Section size="md">
@@ -238,7 +245,19 @@ export const Facilities: React.FC = () => {
                     <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink-900">{f.title}</h2>
                   </div>
                 </div>
-                <p className="mt-5 text-[15px] leading-relaxed text-ink-600">{f.description}</p>
+                <div className="mt-5 flex items-start gap-4">
+                  <p className="text-[15px] leading-relaxed text-ink-600">{f.description}</p>
+                  {f.photo && (
+                    <img
+                      src={f.photo.src}
+                      alt={f.photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ objectPosition: f.photo.position }}
+                      className="aspect-[4/3] w-24 shrink-0 rounded-xl bg-ink-100 object-cover sm:w-32"
+                    />
+                  )}
+                </div>
                 <ul className="mt-5 space-y-2.5">
                   {f.features.map(ft => (
                     <li key={ft} className="flex items-start gap-2.5 text-sm text-ink-700">

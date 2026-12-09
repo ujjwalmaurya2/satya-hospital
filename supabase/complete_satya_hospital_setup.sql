@@ -538,7 +538,7 @@ INSERT INTO public.hospital_settings (
 )
 VALUES (
   'Satya Hospital & Pathology',
-  'Civil Lines Road, Near Medical Crossing, Prayagraj, UP - 211001',
+  'B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj, Uttar Pradesh 211004',
   '+91 532 2900000',
   '+91 98380 00000',
   'contact@satyahospital.com',

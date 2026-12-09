@@ -29,9 +29,11 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/mo
 import { IconTile, Section, SectionHeading } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
 import { useHospital } from '../../context/HospitalContext';
+import { HOSPITAL_PROFILE_INFO } from '../../data/hospitalProfile';
 import { formatInr, PATHOLOGY_LAB_INFO } from '../../data/pathologyRateList';
 import { checkOnlineBookingCutoff, getHospitalDateWithOffset, getHospitalTodayDate, getNextEligibleOpdDate } from '../../lib/tokens';
 import { cleanSettingText, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
+import { hospitalPhotos } from '../../data/hospitalPhotos';
 import { cn } from '../../lib/cn';
 import { MobileHome } from './MobileHome';
 
@@ -143,18 +145,18 @@ export const Home: React.FC = () => {
         <div aria-hidden="true" className="absolute -top-48 right-[-12%] -z-10 h-[560px] w-[760px] rounded-full bg-brand-200/30 blur-3xl" />
         <div aria-hidden="true" className="absolute top-72 -left-40 -z-10 h-80 w-[420px] rounded-full bg-leaf-100 blur-3xl" />
 
-        <div className="container-page grid grid-cols-1 items-center gap-12 pt-10 pb-24 sm:pt-14 lg:grid-cols-12 lg:gap-10 lg:pt-16 lg:pb-32">
+        <div className="container-page grid grid-cols-1 items-center gap-8 pt-5 pb-14 sm:pt-6 lg:grid-cols-12 lg:gap-10 lg:pt-5 lg:pb-16 xl:pt-6 xl:pb-20">
           <div className="lg:col-span-6 xl:col-span-6">
             <p className="eyebrow animate-rise">Pediatric &amp; family care · Teliarganj, Prayagraj</p>
-            <h1 className="display-1 mt-5 animate-rise [animation-delay:70ms]">
+            <h1 className="display-1 mt-2.5 animate-rise [animation-delay:70ms]">
               Expert care for your child.{' '}
               <span className="text-brand-600">Comfort for your family.</span>
             </h1>
-            <p className="lead mt-6 max-w-xl animate-rise [animation-delay:140ms]">
+            <p className="lead mt-3 max-w-xl text-[15px] xl:text-[15.5px] animate-rise [animation-delay:140ms]">
               24×7 emergency services, pediatrics &amp; neonatology (NICU/PICU), general medicine, gynecology, dentistry and an
               in-house pathology laboratory — designed to make care reassuring and straightforward.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row animate-rise [animation-delay:210ms]">
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row animate-rise [animation-delay:210ms]">
               <LinkButton to="/book-appointment" size="lg" leftIcon={<CalendarCheck className="h-[18px] w-[18px]" />}>
                 Book an appointment
               </LinkButton>
@@ -162,25 +164,25 @@ export const Home: React.FC = () => {
                 Call the hospital
               </AnchorButton>
             </div>
-            <dl className="mt-10 grid max-w-xl grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 sm:grid-cols-3 animate-rise [animation-delay:280ms]">
+            <dl className="mt-5 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-3.5 sm:grid-cols-3 animate-rise [animation-delay:280ms]">
               <div>
-                <dt className="text-[13px] text-ink-500">OPD begins</dt>
-                <dd className="mt-1 text-[15px] font-semibold text-ink-900">{opd}, Mon–Sat</dd>
+                <dt className="text-[12.5px] text-ink-500">OPD begins</dt>
+                <dd className="mt-0.5 text-[14.5px] font-semibold text-ink-900">{opd}, Mon–Sat</dd>
               </div>
               <div>
-                <dt className="text-[13px] text-ink-500">Online booking</dt>
-                <dd className="mt-1 text-[15px] font-semibold text-ink-900">Closes {cutoffTime}</dd>
+                <dt className="text-[12.5px] text-ink-500">Online booking</dt>
+                <dd className="mt-0.5 text-[14.5px] font-semibold text-ink-900">Closes {cutoffTime}</dd>
               </div>
               <div className="col-span-2 sm:col-span-1">
-                <dt className="text-[13px] text-ink-500">Emergency &amp; ICU</dt>
-                <dd className="mt-1 text-[15px] font-semibold text-leaf-700">24×7 Hour Services</dd>
+                <dt className="text-[12.5px] text-ink-500">Emergency &amp; ICU</dt>
+                <dd className="mt-0.5 text-[14.5px] font-semibold text-leaf-700">24×7 Hour Services</dd>
               </div>
             </dl>
           </div>
 
           {/* Visual composition */}
           <div className="relative lg:col-span-6 animate-rise [animation-delay:120ms]">
-            <div className="relative overflow-hidden rounded-[32px] bg-ink-50 shadow-lift ring-1 ring-ink-900/5 aspect-[6/5] sm:aspect-[5/4] lg:aspect-[6/5]">
+            <div className="relative overflow-hidden rounded-[28px] bg-ink-50 shadow-lift ring-1 ring-ink-900/5 aspect-[4/3] lg:h-[clamp(280px,calc(100svh-220px),410px)] lg:aspect-auto w-full">
               <img
                 src="/images/pediatric-hero.jpg"
                 alt="A pediatrician listening to a young child's chest while the child sits with his mother"
@@ -192,30 +194,30 @@ export const Home: React.FC = () => {
             </div>
 
             {/* Authentic campus inset */}
-            <figure className="absolute -bottom-10 -left-4 hidden w-56 overflow-hidden rounded-2xl bg-white p-2 shadow-float ring-1 ring-ink-900/5 sm:block lg:-left-10 xl:w-64">
+            <figure className="absolute -bottom-5 -left-3 hidden w-48 overflow-hidden rounded-2xl bg-white p-1.5 shadow-float ring-1 ring-ink-900/5 sm:block lg:-left-6 xl:w-56">
               <img
                 src="/images/satya-hospital-building.jpg"
                 alt="The Satya Hospital building in Teliarganj, Prayagraj"
                 className="aspect-[16/10] w-full rounded-xl object-cover"
                 loading="eager"
               />
-              <figcaption className="flex items-center gap-1.5 px-1.5 pt-2 pb-0.5 text-[12.5px] font-medium text-ink-700">
-                <MapPin className="h-3.5 w-3.5 text-leaf-600" aria-hidden="true" />
-                Mehendauri Colony, Teliarganj
+              <figcaption className="flex items-center gap-1.5 px-1.5 pt-1.5 pb-0.5 text-[12px] font-medium text-ink-700">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-leaf-600" aria-hidden="true" />
+                <span className="truncate">Rasulabad, Teliarganj</span>
               </figcaption>
             </figure>
 
             {/* Next booking date */}
-            <div className="absolute -top-5 right-4 hidden rounded-2xl bg-white/95 px-4 py-3 shadow-float ring-1 ring-ink-900/5 backdrop-blur sm:block lg:-right-4">
-              <p className="text-xs text-ink-500">Next OPD day</p>
-              <p className="mt-0.5 text-sm font-semibold text-ink-900">{prettyDate(nextEligibleDate)}</p>
+            <div className="absolute -top-4 right-4 hidden rounded-2xl bg-white/95 px-3.5 py-2.5 shadow-float ring-1 ring-ink-900/5 backdrop-blur sm:block lg:-right-3">
+              <p className="text-[11px] text-ink-500">Next OPD day</p>
+              <p className="mt-0.5 text-[13.5px] font-semibold text-ink-900">{prettyDate(nextEligibleDate)}</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* ----------------------------------------------------- QUICK BOOKING */}
-      <div className="container-page relative z-10 -mt-12 sm:-mt-16">
+      <div className="container-page relative z-10 -mt-8 sm:-mt-10">
         <ScrollReveal distance={12}>
           <form
             onSubmit={submitQuickBooking}
@@ -360,8 +362,8 @@ export const Home: React.FC = () => {
             <div className="relative">
               <div className="overflow-hidden rounded-[28px] shadow-lift ring-1 ring-ink-900/5">
                 <img
-                  src="/images/satya-hospital-building.jpg"
-                  alt="Front of Satya Hospital, Teliarganj, Prayagraj"
+                  src={hospitalPhotos.waitingRoom.src}
+                  alt={hospitalPhotos.waitingRoom.alt}
                   className="aspect-[16/10] w-full object-cover"
                   loading="lazy"
                 />
@@ -396,6 +398,9 @@ export const Home: React.FC = () => {
               </LinkButton>
               <LinkButton to="/facilities" variant="ghost">
                 View facilities
+              </LinkButton>
+              <LinkButton to="/gallery" variant="ghost">
+                View gallery
               </LinkButton>
             </div>
           </ScrollReveal>
@@ -687,6 +692,36 @@ export const Home: React.FC = () => {
               )}
             </div>
           ))}
+        </div>
+
+        <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+          <div className="flex flex-col gap-3 border-b border-line px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-ink-900">How to reach Satya Hospital</h3>
+                <p className="text-xs text-ink-500">{cleanSettingText(settings.address)}</p>
+              </div>
+            </div>
+            <a
+              href={HOSPITAL_PROFILE_INFO.mapDirectionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link inline-flex shrink-0 items-center gap-1 text-sm font-medium"
+            >
+              Open in Google Maps <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+          <iframe
+            title="Satya Hospital location map — B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj"
+            src={HOSPITAL_PROFILE_INFO.mapEmbedUrl}
+            className="h-[260px] w-full border-0"
+            loading="lazy"
+            allowFullScreen
+            referrerPolicy="no-referrer-when-downgrade"
+          />
         </div>
       </Section>
 

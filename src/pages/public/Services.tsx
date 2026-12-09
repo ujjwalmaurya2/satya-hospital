@@ -35,17 +35,18 @@ export const Services: React.FC = () => {
         title="Outpatient & inpatient departments under one roof"
         description="Medicine, Pediatrics, Neonatology, Gyne & Obs, TB Chest, Dermatology, Dentistry and 24×7 Pathology Diagnostic Services."
       >
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 md:mt-10 md:gap-4">
           {[
-            { to: '/pediatric-care', title: 'Pediatric care', text: 'Checkups, childhood illness and growth tracking', icon: <Baby className="h-5 w-5" />, tone: 'leaf' as const },
-            { to: '/newborn-care', title: 'Newborn & infant care', text: 'Postnatal assessments and baby wellness', icon: <Sparkles className="h-5 w-5" />, tone: 'brand' as const },
+            { to: '/pediatric-care', title: 'Pediatric care', text: 'Checkups, childhood illness and growth tracking', photo: '/images/pediatric-hero-800.webp', icon: <Baby className="h-5 w-5" />, tone: 'leaf' as const },
+            { to: '/newborn-care', title: 'Newborn & infant care', text: 'Postnatal assessments and baby wellness', photo: '/images/newborn-care-800.webp', icon: <Sparkles className="h-5 w-5" />, tone: 'brand' as const },
           ].map(c => (
             <Link
               key={c.to}
               to={c.to}
-              className="group flex items-center gap-4 rounded-2xl border border-line bg-white/80 p-4 backdrop-blur transition-[border-color,box-shadow] hover:border-brand-200 hover:shadow-card"
+              className="mobile-photo-frame group flex items-center gap-3 rounded-2xl border border-line bg-white p-3 max-md:border-transparent motion-safe:transition-transform motion-safe:active:scale-[0.98] md:gap-4 md:bg-white/80 md:p-4 md:backdrop-blur md:hover:border-brand-200 md:hover:shadow-card"
             >
-              <IconTile tone={c.tone}>{c.icon}</IconTile>
+              <img src={c.photo} alt="" loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl object-cover object-right md:hidden" />
+              <span className="hidden md:inline-flex"><IconTile tone={c.tone}>{c.icon}</IconTile></span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-ink-900">{c.title}</p>
                 <p className="text-[13px] text-ink-500">{c.text}</p>

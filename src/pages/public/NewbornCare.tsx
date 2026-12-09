@@ -1,10 +1,12 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { AlertTriangle, Baby, CalendarCheck, CheckCircle2, Heart, PhoneCall, Scale, ShieldCheck, Sparkles, Thermometer } from 'lucide-react';
 import { AnchorButton, LinkButton } from '../../components/common/Button';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/motion';
 import { IconTile, PageHero, Section, SectionHeading } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
 import { useHospital } from '../../context/HospitalContext';
+import { hospitalPhotos } from '../../data/hospitalPhotos';
 import { phoneDisplay, phoneHref } from '../../lib/contact';
 
 const services = [
@@ -25,10 +27,11 @@ export const NewbornCare: React.FC = () => {
     <>
       <PageHero
         crumbs={[{ label: 'Services', to: '/services' }, { label: 'Newborn care' }]}
+        mobileTone="peach"
         eyebrow="Newborn & infant clinic"
         title="Gentle care for your newborn. Peace of mind for you."
         description="The first months need a gentle touch, careful observation and reassurance for parents. Our consultations are tailored for babies up to 12 months."
-        image={{ src: '/images/newborn-care.jpg', alt: 'A doctor gently examining a newborn while the mother watches', position: '62% center' }}
+        image={{ src: '/images/newborn-care.jpg', mobileSrc: '/images/newborn-care-800.webp', alt: 'A doctor gently examining a newborn while the mother watches', position: '62% center' }}
         actions={
           <>
             <LinkButton to="/book-appointment" leftIcon={<CalendarCheck className="h-4 w-4" />}>
@@ -74,7 +77,7 @@ export const NewbornCare: React.FC = () => {
       </Section>
 
       <section className="container-page">
-        <ScrollReveal distance={12}>
+        <ScrollReveal distance={12} className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div role="note" className="flex flex-col gap-5 rounded-3xl border border-danger-200 bg-danger-50 p-7 sm:flex-row sm:p-8">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-danger-600 ring-1 ring-danger-200" aria-hidden="true">
               <AlertTriangle className="h-5 w-5" />
@@ -91,6 +94,18 @@ export const NewbornCare: React.FC = () => {
               </a>
             </div>
           </div>
+          <Link to="/facilities" className="group overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+            <img
+              src={hospitalPhotos.nicuWarmers.src}
+              alt={hospitalPhotos.nicuWarmers.alt}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[16/8] w-full object-cover"
+            />
+            <span className="block px-5 py-4 text-sm font-semibold text-brand-700 group-hover:underline">
+              See our neonatal intensive care facilities
+            </span>
+          </Link>
         </ScrollReveal>
       </section>
 

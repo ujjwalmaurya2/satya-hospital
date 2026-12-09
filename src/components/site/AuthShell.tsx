@@ -1,18 +1,21 @@
 import React from 'react';
 import { BrandMark } from './BrandMark';
+import { cn } from '../../lib/cn';
 
 interface AuthShellProps {
   title: string;
   description: string;
   image: { src: string; alt: string; position?: string };
   quote?: { heading: string; text: string };
+  mobileArt?: React.ReactNode;
+  mobileTone?: 'sky' | 'sage';
   children: React.ReactNode;
 }
 
 /** Split-screen sign-in layout: photograph on large screens, form column always. */
-export const AuthShell: React.FC<AuthShellProps> = ({ title, description, image, quote, children }) => (
-  <div className="container-page py-10 sm:py-14 lg:py-16">
-    <div className="grid grid-cols-1 overflow-hidden rounded-[32px] border border-line bg-white shadow-card lg:grid-cols-2">
+export const AuthShell: React.FC<AuthShellProps> = ({ title, description, image, quote, mobileArt, mobileTone = 'sky', children }) => (
+  <div className="container-page py-5 md:py-14 lg:py-16">
+    <div className="mobile-photo-frame grid grid-cols-1 overflow-hidden rounded-[32px] border border-line bg-white md:shadow-card lg:grid-cols-2">
       <div className="relative hidden min-h-[640px] lg:block">
         <img src={image.src} alt={image.alt} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: image.position || 'center' }} />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/20 to-ink-950/10" />
@@ -26,11 +29,16 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, description, image,
           </div>
         )}
       </div>
-      <div className="flex flex-col justify-center px-6 py-10 sm:px-12 sm:py-14 xl:px-16">
+      <div className="flex flex-col justify-center px-5 pb-6 md:px-12 md:py-14 xl:px-16">
         <div className="mx-auto w-full max-w-md">
-          <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-ink-900">{title}</h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-500">{description}</p>
-          <div className="mt-8">{children}</div>
+          <div className={cn('max-md:-mx-5 max-md:flex max-md:items-center max-md:gap-2 max-md:rounded-br-[2rem] max-md:px-5 max-md:py-5', mobileTone === 'sage' ? 'max-md:bg-(--mobile-sage)' : 'max-md:bg-(--mobile-sky)')}>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-ink-900 max-md:text-[clamp(1.5rem,6.4vw,1.875rem)] max-md:font-extrabold">{title}</h1>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-600 md:text-ink-500">{description}</p>
+            </div>
+            {mobileArt && <div className="shrink-0 md:hidden" aria-hidden="true">{mobileArt}</div>}
+          </div>
+          <div className="mt-5 md:mt-8">{children}</div>
         </div>
       </div>
     </div>

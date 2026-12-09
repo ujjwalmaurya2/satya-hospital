@@ -8,7 +8,7 @@ import { cn } from '../../lib/cn';
 export const FreeHomeCollectionStrip: React.FC<{ className?: string }> = ({ className }) => (
   <div
     className={cn(
-      'rounded-3xl border border-leaf-200 bg-leaf-50 px-5 py-4 shadow-soft sm:px-6 sm:py-5',
+      'mobile-photo-frame rounded-3xl border border-leaf-200 bg-leaf-50 px-4 py-3.5 max-md:border-transparent max-md:bg-(--mobile-sage) md:px-6 md:py-5 md:shadow-soft',
       className
     )}
   >
@@ -22,18 +22,19 @@ export const FreeHomeCollectionStrip: React.FC<{ className?: string }> = ({ clas
         </span>
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-full bg-leaf-700 px-2.5 py-0.5 text-xs font-semibold text-white">
+            <span className="inline-flex items-center text-sm font-bold text-leaf-900 md:rounded-full md:bg-leaf-800 md:px-2.5 md:py-0.5 md:text-xs md:text-white">
               FREE Home Sample Collection
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-ink-800 ring-1 ring-inset ring-leaf-200">
+            <span className="hidden items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-ink-800 ring-1 ring-inset ring-leaf-200 md:inline-flex">
               <Clock className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
               24×7 Services Open
             </span>
           </div>
-          <p className="mt-1.5 text-sm font-medium text-ink-900">
+          <p className="mt-1 text-[13px] leading-snug text-leaf-900 md:hidden">Call or message the lab to arrange a pickup.</p>
+          <p className="mt-1.5 hidden text-sm font-medium text-ink-900 md:block">
             {PATHOLOGY_LAB_INFO.fullName} · Reg. No. {PATHOLOGY_LAB_INFO.registrationNo}
           </p>
-          <p className="mt-0.5 text-[13px] text-ink-600">
+          <p className="mt-0.5 hidden text-[13px] text-ink-600 md:block">
             {PATHOLOGY_LAB_INFO.address} · Email: {PATHOLOGY_LAB_INFO.email}
           </p>
         </div>
@@ -43,9 +44,11 @@ export const FreeHomeCollectionStrip: React.FC<{ className?: string }> = ({ clas
         <AnchorButton
           href={PATHOLOGY_LAB_INFO.homeCollectionHref}
           size="sm"
+          className="max-md:h-11 max-md:border-transparent max-md:bg-leaf-900 max-md:text-white max-md:hover:bg-leaf-800 max-md:hover:text-white"
           leftIcon={<PhoneCall className="h-4 w-4" />}
         >
-          Free Home Collection: {PATHOLOGY_LAB_INFO.homeCollectionPhone}
+          <span className="md:hidden">Call for pickup</span>
+          <span className="hidden md:inline">Free Home Collection: {PATHOLOGY_LAB_INFO.homeCollectionPhone}</span>
         </AnchorButton>
         <AnchorButton
           href={pathologyWhatsAppHref()}
@@ -53,9 +56,11 @@ export const FreeHomeCollectionStrip: React.FC<{ className?: string }> = ({ clas
           rel="noopener noreferrer"
           size="sm"
           variant="outline"
+          className="max-md:h-11"
           leftIcon={<MessageCircle className="h-4 w-4 text-leaf-700" />}
         >
-          WhatsApp: {PATHOLOGY_LAB_INFO.whatsappNumber}
+          <span className="md:hidden">WhatsApp</span>
+          <span className="hidden md:inline">WhatsApp: {PATHOLOGY_LAB_INFO.whatsappNumber}</span>
         </AnchorButton>
       </div>
     </div>

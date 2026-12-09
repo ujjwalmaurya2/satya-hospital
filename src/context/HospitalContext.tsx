@@ -145,7 +145,7 @@ function upgradeLegacyPlaceholderSettings(s: HospitalSettings): HospitalSettings
   return {
     ...s,
     address:
-      !s.address || /civil lines|placeholder/i.test(s.address)
+      !s.address || /civil lines|placeholder|B130\/138\/1/i.test(s.address)
         ? initialHospitalSettings.address
         : s.address,
     phone:

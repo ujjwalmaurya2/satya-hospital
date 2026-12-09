@@ -103,35 +103,48 @@ interface PageHeroProps {
   crumbs: Crumb[];
   actions?: React.ReactNode;
   /** Optional image shown on the right (desktop) / below (mobile). */
-  image?: { src: string; alt: string; position?: string };
+  image?: { src: string; mobileSrc?: string; alt: string; position?: string };
   /** Optional aside content instead of an image (e.g. an info card). */
   aside?: React.ReactNode;
+  /** Give the aside 70% of the desktop hero width instead of the default 5/12 split. */
+  asideWide?: boolean;
+  mobileTone?: 'sky' | 'sage' | 'peach';
   children?: React.ReactNode;
 }
 
 /** Consistent header for inner pages. */
-export const PageHero: React.FC<PageHeroProps> = ({ eyebrow, title, description, crumbs, actions, image, aside, children }) => {
+export const PageHero: React.FC<PageHeroProps> = ({ eyebrow, title, description, crumbs, actions, image, aside, asideWide, mobileTone = 'sky', children }) => {
   const hasVisual = Boolean(image || aside);
   return (
-    <header className="relative overflow-hidden border-b border-line bg-gradient-to-b from-brand-50/70 via-canvas to-canvas">
+    <header data-mobile-tone={mobileTone} className="mobile-public-hero relative overflow-hidden border-b border-line bg-gradient-to-b from-brand-50/70 via-canvas to-canvas">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 right-[-10%] h-[420px] w-[620px] rounded-full bg-brand-200/25 blur-3xl"
+        className="pointer-events-none absolute -top-40 right-[-10%] hidden h-[420px] w-[620px] rounded-full bg-brand-200/25 blur-3xl md:block"
       />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-[-8%] h-72 w-96 rounded-full bg-leaf-100/70 blur-3xl" />
-      <div className="container-page relative pt-5 pb-7 sm:pt-10 sm:pb-20">
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-[-8%] hidden h-72 w-96 rounded-full bg-leaf-100/70 blur-3xl md:block" />
+      <div className="container-page relative pt-5 pb-7 sm:pt-6 sm:pb-10 lg:pt-7 lg:pb-12">
         <Breadcrumbs items={crumbs} className="hidden animate-fade sm:block" />
-        <div className={cn('grid gap-6 items-center sm:mt-8 sm:gap-10', hasVisual && 'lg:grid-cols-12 lg:gap-14')}>
-          <div className={cn(hasVisual ? 'lg:col-span-7' : 'max-w-3xl')}>
-            {eyebrow && <p className="eyebrow mb-4 hidden animate-rise sm:inline-flex">{eyebrow}</p>}
-            <h1 className="display-1 animate-rise [animation-delay:60ms]">{title}</h1>
-            {description && <p className="lead mt-2 max-w-2xl animate-rise text-[15px] [animation-delay:120ms] sm:mt-5 sm:text-base">{description}</p>}
-            {actions && <div className="mt-5 flex flex-wrap items-center gap-3 animate-rise [animation-delay:180ms] sm:mt-8">{actions}</div>}
+        <div
+          className={cn(
+            'grid gap-4 items-center sm:mt-4 lg:mt-5 md:gap-8',
+            hasVisual && (asideWide ? 'lg:grid-cols-10 lg:gap-8' : 'lg:grid-cols-12 lg:gap-12')
+          )}
+        >
+          <div className={cn(hasVisual ? (asideWide ? 'lg:col-span-3' : 'lg:col-span-7') : 'max-w-3xl')}>
+            {eyebrow && <p className="eyebrow mb-2.5 hidden animate-rise sm:inline-flex">{eyebrow}</p>}
+            <h1 className={cn('display-1 animate-rise [animation-delay:60ms]', asideWide && 'lg:text-[2.25rem] xl:text-[2.65rem]')}>{title}</h1>
+            {description && (
+              <p className="lead mt-2 max-w-2xl animate-rise text-[15px] [animation-delay:120ms] sm:mt-3 sm:text-[15.5px]">
+                {description}
+              </p>
+            )}
+            {actions && <div className="mt-4 flex flex-wrap items-center gap-3 animate-rise [animation-delay:180ms] sm:mt-5">{actions}</div>}
             {children}
           </div>
           {image && (
             <div className="lg:col-span-5 animate-rise [animation-delay:160ms]">
-              <div className="relative overflow-hidden rounded-3xl ring-1 ring-ink-900/5 shadow-lift aspect-[16/9] bg-ink-50 sm:aspect-[4/3] sm:rounded-[28px]">
+              <picture className="mobile-photo-frame relative block overflow-hidden rounded-3xl md:ring-1 md:ring-ink-900/5 md:shadow-lift aspect-[16/9] bg-ink-50 sm:aspect-[4/3] lg:max-h-[clamp(260px,calc(100svh-220px),380px)] sm:rounded-[28px]">
+                {image.mobileSrc && <source media="(max-width: 767px)" srcSet={image.mobileSrc} />}
                 <img
                   src={image.src}
                   alt={image.alt}
@@ -139,10 +152,14 @@ export const PageHero: React.FC<PageHeroProps> = ({ eyebrow, title, description,
                   style={{ objectPosition: image.position || 'center' }}
                   loading="eager"
                 />
-              </div>
+              </picture>
             </div>
           )}
-          {!image && aside && <div className="lg:col-span-5 animate-rise [animation-delay:160ms]">{aside}</div>}
+          {!image && aside && (
+            <div className={cn('animate-rise [animation-delay:160ms]', asideWide ? 'lg:col-span-7' : 'lg:col-span-5')}>
+              {aside}
+            </div>
+          )}
         </div>
       </div>
     </header>

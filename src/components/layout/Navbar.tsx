@@ -2,17 +2,29 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  Activity,
+  Baby,
+  Building2,
   CalendarCheck,
   ChevronDown,
   ChevronRight,
   Clock,
+  FlaskConical,
+  HeartHandshake,
+  Home,
+  Images,
   LayoutDashboard,
   MapPin,
   Menu,
+  MessageSquareQuote,
+  Newspaper,
   PhoneCall,
   ShieldCheck,
+  Sparkles,
+  Stethoscope,
   UserRound,
-  X, FlaskConical } from 'lucide-react';
+  X,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useHospital } from '../../context/HospitalContext';
 import { homePathForRole } from '../../lib/access';
@@ -52,6 +64,126 @@ const patientLinks = [
   { label: 'Prescriptions', path: '/patient/prescriptions' },
 ];
 
+interface NavDropdownEntry {
+  label: string;
+  description: string;
+  path: string;
+  icon: React.ReactNode;
+  tone?: 'brand' | 'leaf';
+}
+
+interface NavDropdownConfig {
+  heading: string;
+  items: NavDropdownEntry[];
+  footerLabel: string;
+  footerPath: string;
+}
+
+const navDropdowns: Record<string, NavDropdownConfig> = {
+  '/': {
+    heading: 'Satya Hospital & Pathology',
+    items: [
+      { label: 'Hospital overview', description: 'Live OPD token desk & 24×7 care', path: '/', icon: <Home className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Book OPD appointment', description: 'Reserve your same-day or advance slot', path: '/book-appointment', icon: <CalendarCheck className="w-4 h-4" />, tone: 'leaf' },
+      { label: 'News & advisories', description: 'Hospital updates & seasonal notices', path: '/news', icon: <Newspaper className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Patient portal', description: 'Appointments, reports & prescriptions', path: '/patient/login', icon: <UserRound className="w-4 h-4" />, tone: 'leaf' },
+    ],
+    footerLabel: 'Book appointment now',
+    footerPath: '/book-appointment',
+  },
+  '/about': {
+    heading: 'About Satya Hospital',
+    items: [
+      { label: 'Our mission & leadership', description: 'Ethical, family-first care in Prayagraj', path: '/about', icon: <Building2 className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Our journey', description: 'Milestones & community trust', path: '/journey', icon: <Sparkles className="w-4 h-4" />, tone: 'leaf' },
+      { label: 'Patient testimonials', description: 'Stories from Prayagraj families', path: '/testimonials', icon: <MessageSquareQuote className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Contact & Google Map', description: 'B113, Bishanpur, Teliarganj', path: '/contact', icon: <MapPin className="w-4 h-4" />, tone: 'leaf' },
+    ],
+    footerLabel: 'Explore our story',
+    footerPath: '/about',
+  },
+  '/doctors': {
+    heading: 'Specialist Medical Team',
+    items: [
+      { label: 'All consultant doctors', description: 'View qualifications & OPD schedules', path: '/doctors', icon: <Stethoscope className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Pediatrics & Neonatology', description: 'Dr. Ajit Singh · MBBS, DNB, PGPN', path: '/doctors', icon: <Baby className="w-4 h-4" />, tone: 'leaf' },
+      { label: 'Gynecology & Obstetrics', description: 'Dr. Deepika Notiyal & Dr. Shivagni Yadav', path: '/doctors', icon: <HeartHandshake className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Medicine & Dentistry', description: 'Dr. C. S. Singh & Dr. Malvika Singh', path: '/doctors', icon: <UserRound className="w-4 h-4" />, tone: 'leaf' },
+    ],
+    footerLabel: 'Meet all doctors',
+    footerPath: '/doctors',
+  },
+  '/services': {
+    heading: 'Clinical Departments & Care',
+    items: [
+      { label: 'All medical departments', description: 'Medicine, Gyne, TB Chest, Skin & Dental', path: '/services', icon: <Activity className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Pediatric care', description: 'Infant, child & adolescent OPD', path: '/pediatric-care', icon: <Baby className="w-4 h-4" />, tone: 'leaf' },
+      { label: 'Newborn & infant care', description: 'NICU, radiant warmers & monitoring', path: '/newborn-care', icon: <Sparkles className="w-4 h-4" />, tone: 'brand' },
+      { label: '24×7 Pathology lab', description: '33 verified tests & Tuesday free sugar test', path: '/pathology-lab', icon: <FlaskConical className="w-4 h-4" />, tone: 'leaf' },
+    ],
+    footerLabel: 'View all services',
+    footerPath: '/services',
+  },
+  '/journey': {
+    heading: 'Growth & Milestones',
+    items: [
+      { label: 'Hospital timeline', description: 'Building trusted care in Teliarganj', path: '/journey', icon: <Sparkles className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Inside Satya gallery', description: 'Visual tour of wards, OPD & lab', path: '/gallery', icon: <Images className="w-4 h-4" />, tone: 'leaf' },
+      { label: 'Family testimonials', description: 'Real experiences from our patients', path: '/testimonials', icon: <MessageSquareQuote className="w-4 h-4" />, tone: 'brand' },
+    ],
+    footerLabel: 'Read our journey',
+    footerPath: '/journey',
+  },
+  '/facilities': {
+    heading: '24×7 Hospital Facilities',
+    items: [
+      { label: 'Emergency, ICU, NICU & PICU', description: 'Ventilator, CPAP & BiPAP readiness', path: '/facilities', icon: <Activity className="w-4 h-4" />, tone: 'brand' },
+      { label: 'O.T., IPD & Dentistry', description: 'Operation theatre, wards & dental suite', path: '/facilities', icon: <Building2 className="w-4 h-4" />, tone: 'leaf' },
+      { label: '24×7 Lab & Pharmacy', description: 'In-house diagnostics & medicines', path: '/pathology-lab', icon: <FlaskConical className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Photo tour', description: 'See every clinical wing up close', path: '/gallery', icon: <Images className="w-4 h-4" />, tone: 'leaf' },
+    ],
+    footerLabel: 'Explore all facilities',
+    footerPath: '/facilities',
+  },
+  '/gallery': {
+    heading: 'Visual Tour',
+    items: [
+      { label: 'Full photo gallery', description: 'Campus, reception, OPD, NICU & lab', path: '/gallery', icon: <Images className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Hospital facilities', description: '12 clinical & emergency amenities', path: '/facilities', icon: <Building2 className="w-4 h-4" />, tone: 'leaf' },
+    ],
+    footerLabel: 'Open visual tour',
+    footerPath: '/gallery',
+  },
+  '/testimonials': {
+    heading: 'Patient Trust',
+    items: [
+      { label: 'Verified reviews', description: 'Feedback from families we serve', path: '/testimonials', icon: <MessageSquareQuote className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Send an enquiry', description: 'Connect with our reception desk', path: '/contact', icon: <PhoneCall className="w-4 h-4" />, tone: 'leaf' },
+    ],
+    footerLabel: 'Read all testimonials',
+    footerPath: '/testimonials',
+  },
+  '/contact': {
+    heading: 'Reach Satya Hospital',
+    items: [
+      { label: 'Location & Google Map', description: 'B113, Bishanpur, Mehdauri Colony', path: '/contact', icon: <MapPin className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Book OPD token', description: 'Schedule your visit online', path: '/book-appointment', icon: <CalendarCheck className="w-4 h-4" />, tone: 'leaf' },
+      { label: 'Pathology home collection', description: '24×7 lab & sample pickup', path: '/pathology-lab', icon: <FlaskConical className="w-4 h-4" />, tone: 'brand' },
+    ],
+    footerLabel: 'Get directions & contact',
+    footerPath: '/contact',
+  },
+  '/pathology-lab': {
+    heading: 'Satya Pathology',
+    items: [
+      { label: '33-test official rate list', description: 'Transparent INR pricing & Tuesday offer', path: '/pathology-lab', icon: <FlaskConical className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Download lab reports', description: 'Access verified reports in patient portal', path: '/patient/reports', icon: <UserRound className="w-4 h-4" />, tone: 'leaf' },
+    ],
+    footerLabel: 'Explore pathology lab',
+    footerPath: '/pathology-lab',
+  },
+};
+
 /** On lg (1024–1279px) these four move into the "More" menu; on xl all 10 show. */
 const OVERFLOW_FROM = 6;
 
@@ -65,14 +197,45 @@ function isActive(pathname: string, path: string) {
 export const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const reduce = useReducedMotion();
   const { isAuthenticated, role, user } = useAuth();
   const { settings } = useHospital();
   const moreRef = useRef<HTMLDivElement>(null);
+  const closeNavTimer = useRef<number | null>(null);
+  const closeMoreTimer = useRef<number | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  const openNavMenu = (path: string) => {
+    if (closeNavTimer.current) {
+      window.clearTimeout(closeNavTimer.current);
+      closeNavTimer.current = null;
+    }
+    setMoreOpen(false);
+    setHoveredNav(path);
+  };
+
+  const scheduleCloseNavMenu = () => {
+    if (closeNavTimer.current) window.clearTimeout(closeNavTimer.current);
+    closeNavTimer.current = window.setTimeout(() => setHoveredNav(null), 130);
+  };
+
+  const openMoreMenu = () => {
+    if (closeMoreTimer.current) {
+      window.clearTimeout(closeMoreTimer.current);
+      closeMoreTimer.current = null;
+    }
+    setHoveredNav(null);
+    setMoreOpen(true);
+  };
+
+  const scheduleCloseMoreMenu = () => {
+    if (closeMoreTimer.current) window.clearTimeout(closeMoreTimer.current);
+    closeMoreTimer.current = window.setTimeout(() => setMoreOpen(false), 130);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -84,7 +247,15 @@ export const Navbar: React.FC = () => {
   useEffect(() => {
     setMobileOpen(false);
     setMoreOpen(false);
+    setHoveredNav(null);
   }, [location.pathname]);
+
+  useEffect(() => {
+    return () => {
+      if (closeNavTimer.current) window.clearTimeout(closeNavTimer.current);
+      if (closeMoreTimer.current) window.clearTimeout(closeMoreTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
@@ -139,7 +310,7 @@ export const Navbar: React.FC = () => {
   const Indicator = () => (
     <motion.span
       layoutId="nav-active"
-      className="absolute left-2 right-2 -bottom-[15px] h-[2px] rounded-full bg-brand-500"
+      className="absolute left-2 right-2 -bottom-[11px] h-[2px] rounded-full bg-brand-500"
       transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
     />
   );
@@ -148,7 +319,7 @@ export const Navbar: React.FC = () => {
     <header className="sticky top-0 z-50">
       {/* Utility bar */}
       <div className="hidden lg:block bg-ink-800 text-[12.5px] text-white/70 whitespace-nowrap">
-        <div className="container-page xl:max-w-[1360px] flex h-9 items-center justify-between">
+        <div className="container-page xl:max-w-[1360px] flex h-8 items-center justify-between">
           <div className="flex items-center gap-5">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-brand-300" aria-hidden="true" />
@@ -188,7 +359,7 @@ export const Navbar: React.FC = () => {
           scrolled ? 'bg-white/92 backdrop-blur-md border-line shadow-[0_6px_20px_-12px_rgba(25,50,71,0.18)]' : 'bg-white border-transparent'
         )}
       >
-        <div className="container-page xl:max-w-[1360px] flex h-16 lg:h-[72px] items-center justify-between gap-4">
+        <div className="container-page xl:max-w-[1360px] flex h-16 items-center justify-between gap-4">
           <BrandMark compact className="lg:hidden" />
           <BrandMark className="hidden lg:inline-flex" />
 
@@ -196,21 +367,115 @@ export const Navbar: React.FC = () => {
           <nav aria-label="Primary" className="hidden lg:flex items-center gap-0.5">
             {primaryNavItems.map((item, i) => {
               const active = isActive(location.pathname, item.path);
+              const dropdown = navDropdowns[item.path];
+              const isOpen = hoveredNav === item.path;
+              const alignRight = i >= 5;
               return (
-                <NavLink
+                <div
                   key={item.path}
-                  to={item.path}
-                  className={cn(navLinkClass(active), i >= OVERFLOW_FROM && 'hidden xl:inline-flex')}
-                  aria-current={active ? 'page' : undefined}
+                  className={cn('relative', i >= OVERFLOW_FROM && 'hidden 2xl:block')}
+                  onMouseEnter={() => openNavMenu(item.path)}
+                  onMouseLeave={scheduleCloseNavMenu}
+                  onFocusCapture={() => openNavMenu(item.path)}
+                  onBlurCapture={e => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                      scheduleCloseNavMenu();
+                    }
+                  }}
                 >
-                  {item.label}
-                  {active && <Indicator />}
-                </NavLink>
+                  <NavLink
+                    to={item.path}
+                    className={cn(navLinkClass(active), 'inline-flex items-center gap-1')}
+                    aria-current={active ? 'page' : undefined}
+                    aria-haspopup={dropdown ? 'true' : undefined}
+                    aria-expanded={dropdown ? isOpen : undefined}
+                  >
+                    {item.label}
+                    {dropdown && (
+                      <ChevronDown
+                        className={cn(
+                          'h-3.5 w-3.5 text-ink-400 transition-transform duration-200',
+                          isOpen && 'rotate-180 text-brand-600'
+                        )}
+                        aria-hidden="true"
+                      />
+                    )}
+                    {active && <Indicator />}
+                  </NavLink>
+
+                  <AnimatePresence>
+                    {dropdown && isOpen && (
+                      <motion.div
+                        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        className={cn(
+                          'absolute top-full z-50 mt-2.5 w-80 overflow-hidden rounded-2xl border border-line bg-white/95 p-2 shadow-float backdrop-blur-xl ring-1 ring-ink-900/5',
+                          alignRight ? 'right-0' : 'left-0'
+                        )}
+                      >
+                        <p className="px-3 pt-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-400">
+                          {dropdown.heading}
+                        </p>
+                        <div className="space-y-0.5">
+                          {dropdown.items.map(sub => (
+                            <Link
+                              key={`${sub.path}-${sub.label}`}
+                              to={sub.path}
+                              onClick={() => setHoveredNav(null)}
+                              className="group/item flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-brand-50/70"
+                            >
+                              <span
+                                className={cn(
+                                  'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset transition-colors',
+                                  sub.tone === 'leaf'
+                                    ? 'bg-leaf-50 text-leaf-700 ring-leaf-200/70 group-hover/item:bg-leaf-100'
+                                    : 'bg-brand-50 text-brand-700 ring-brand-100 group-hover/item:bg-brand-100'
+                                )}
+                                aria-hidden="true"
+                              >
+                                {sub.icon}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-[13.5px] font-semibold text-ink-900 group-hover/item:text-brand-800">
+                                  {sub.label}
+                                </span>
+                                <span className="mt-0.5 block text-[12px] leading-snug text-ink-500">
+                                  {sub.description}
+                                </span>
+                              </span>
+                              <ChevronRight
+                                className="mt-2 h-3.5 w-3.5 shrink-0 text-ink-300 opacity-0 transition-all group-hover/item:translate-x-0.5 group-hover/item:text-brand-600 group-hover/item:opacity-100"
+                                aria-hidden="true"
+                              />
+                            </Link>
+                          ))}
+                        </div>
+                        <div className="mt-1.5 border-t border-line/80 bg-ink-50/50 px-3 py-2">
+                          <Link
+                            to={dropdown.footerPath}
+                            onClick={() => setHoveredNav(null)}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-800"
+                          >
+                            {dropdown.footerLabel}
+                            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Link>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               );
             })}
 
-            {/* "More" only on lg; on xl every item is already visible */}
-            <div ref={moreRef} className="relative xl:hidden">
+            {/* "More" shown up to xl so all 6 + More + CTA fit cleanly on laptops without horizontal overflow; 2xl shows all 10 */}
+            <div
+              ref={moreRef}
+              className="relative 2xl:hidden"
+              onMouseEnter={openMoreMenu}
+              onMouseLeave={scheduleCloseMoreMenu}
+            >
               <button
                 type="button"
                 onClick={() => setMoreOpen(o => !o)}

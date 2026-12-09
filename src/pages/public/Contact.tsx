@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Microscope, Phone, PhoneCall, Send, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Clock, ExternalLink, Mail, MapPin, MessageCircle, Microscope, Phone, PhoneCall, Send, ShieldAlert } from 'lucide-react';
 import { AnchorButton, Button } from '../../components/common/Button';
 import { Alert } from '../../components/common/Alert';
 import { PageHero, Section } from '../../components/site/Section';
 import { useHospital } from '../../context/HospitalContext';
+import { hospitalPhotos } from '../../data/hospitalPhotos';
+import { HOSPITAL_PROFILE_INFO } from '../../data/hospitalProfile';
 import { PATHOLOGY_LAB_INFO, pathologyWhatsAppHref } from '../../data/pathologyRateList';
 import { cleanSettingText, isPlaceholder, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 import { isValidIndianPhone } from '../../lib/tokens';
@@ -49,7 +51,7 @@ export const Contact: React.FC = () => {
     {
       icon: <MapPin className="h-5 w-5" />,
       title: 'Hospital location',
-      lines: [cleanSettingText(settings.address), 'Mehendauri Colony, Teliarganj · Prayagraj'],
+      lines: [cleanSettingText(settings.address), 'Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj · Prayagraj'],
       pending: isPlaceholder(settings.address),
     },
     {
@@ -84,9 +86,11 @@ export const Contact: React.FC = () => {
     <>
       <PageHero
         crumbs={[{ label: 'Contact' }]}
+        mobileTone="peach"
         eyebrow="Contact & location"
         title="We’re here to help"
         description="Reach the outpatient reception, pediatric enquiry line or pathology laboratory. In a life-threatening emergency, come directly to the hospital."
+        image={{ ...hospitalPhotos.waitingRoomStairway, position: '68% center' }}
       />
 
       <Section size="md">
@@ -327,6 +331,37 @@ export const Contact: React.FC = () => {
               )}
             </div>
           </div>
+        </div>
+      </Section>
+
+      <Section size="md" className="pt-0">
+        <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+          <div className="flex flex-col gap-4 border-b border-line p-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">Visit Satya Hospital</p>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink-900">Find us on Google Maps</h2>
+              <p className="mt-1 text-sm text-ink-600">{cleanSettingText(settings.address)}</p>
+            </div>
+            <AnchorButton
+              href={HOSPITAL_PROFILE_INFO.mapDirectionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="outline"
+              size="md"
+              className="shrink-0"
+              rightIcon={<ExternalLink className="h-4 w-4" />}
+            >
+              Open in Google Maps
+            </AnchorButton>
+          </div>
+          <iframe
+            title="Satya Hospital location map — B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj"
+            src={HOSPITAL_PROFILE_INFO.mapEmbedUrl}
+            className="h-[340px] w-full border-0 sm:h-[400px]"
+            loading="lazy"
+            allowFullScreen
+            referrerPolicy="no-referrer-when-downgrade"
+          />
         </div>
       </Section>
     </>

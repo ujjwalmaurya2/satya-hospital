@@ -9,7 +9,7 @@
 --   Synchronises verified details from the official Satya Hospital brochure and
 --   English doctor nameplates:
 --     1. Updates placeholder Civil Lines address/phones to verified Teliarganj details:
---        B130/138/1, Mehendauri Colony, Teliarganj, Prayagraj, 211004 (UP) · +91 75258 63035
+--        B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj, Uttar Pradesh 211004 · +91 75258 63035
 --     2. Replaces unverified placeholder departments with the 7 brochure specialties
 --        (Medicine, Pediatrics, Neonatology, Gyne & Obs, TB Chest, Dermatology, Dentistry)
 --        plus Pathology & Diagnostic Laboratory.
@@ -30,8 +30,8 @@ ALTER TABLE public.doctor_profiles
 -- 2. Replace placeholder address, phones, and notice in hospital_settings
 UPDATE public.hospital_settings
    SET address = CASE
-         WHEN address ILIKE '%Civil Lines%' OR address ILIKE '%Placeholder%'
-           THEN 'B130/138/1, Mehendauri Colony, Teliarganj, Prayagraj, 211004 (UP)'
+         WHEN address ILIKE '%Civil Lines%' OR address ILIKE '%Placeholder%' OR address ILIKE '%B130/138/1%'
+           THEN 'B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj, Uttar Pradesh 211004'
          ELSE address
        END,
        phone = CASE
@@ -149,7 +149,7 @@ END $$;
 
 -- 5. Update gallery items with Teliarganj campus info and real brochure photos
 UPDATE public.gallery_items
-   SET room_info = 'B130/138/1, Mehendauri Colony, Teliarganj, Prayagraj',
+   SET room_info = 'B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj',
        description = 'Exterior of Satya Hospital & Pathology: multi-storey hospital facility offering 24x7 emergency services, OPD & IPD care, NICU/PICU, ICU, O.T., Dentistry, and Pathology Laboratory.',
        equipment = ARRAY['24x7 Emergency & Ambulance Drop-off', 'Step-free Ramp Access', 'OPD, IPD & Critical Care Campus'],
        updated_at = NOW()
@@ -188,7 +188,7 @@ SELECT
   'Central reception & outpatient corridor',
   'reception',
   'Reception & waiting',
-  'B130/138/1, Mehendauri Colony, Teliarganj',
+  'B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj',
   'Main hospital reception counter, outpatient consultation corridor, staircase access and patient registration desk for unified daily OPD tokens.',
   ARRAY['Unified queue terminal', '24x7 emergency enquiry desk', 'Ground-floor reception & pharmacy access'],
   '/images/satya-reception-corridor.jpg',

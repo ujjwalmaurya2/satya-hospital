@@ -1,0 +1,12 @@
+@keyframes mobile-home-photo-settle {
+  from { transform: scale(1.055); }
+  to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-home-hero-image {
+    transform-origin: 50% 40%;
+    animation: mobile-home-photo-settle 2.8s ease-out both;
+  }
+
+}

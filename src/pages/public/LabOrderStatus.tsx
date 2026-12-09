@@ -71,7 +71,12 @@ export const LabOrderStatus: React.FC = () => {
 
   let body: React.ReactNode;
   if (isLoading || (!order && !missing && isLiveSession)) body = <MedicalLoader label="Loading your order…" />;
-  else if (!isLiveSession) body = <Alert type="info">Please sign in with the Google account you used to book to see this order.</Alert>;
+  else if (!isLiveSession) body = (
+    <div className="mobile-photo-frame mx-auto max-w-lg rounded-3xl bg-(--mobile-sage) p-5">
+      <p className="text-sm leading-relaxed text-ink-800">Sign in with the Google account you used to book to see your pathology orders and reports.</p>
+      <LinkButton to="/patient/lab-orders" className="mt-4 bg-leaf-900">View my orders</LinkButton>
+    </div>
+  );
   else if (missing || !order) body = <Alert type="warning">We couldn’t find this order in your account.</Alert>;
   else
     body = (
@@ -82,7 +87,7 @@ export const LabOrderStatus: React.FC = () => {
           </div>
         ) : (
           order.status !== 'cancelled' && (
-            <div className="flex items-start gap-3 rounded-2xl bg-leaf-50 p-4 text-sm text-ink-800 ring-1 ring-leaf-200" role="status">
+            <div className="mobile-photo-frame flex items-start gap-3 rounded-2xl bg-(--mobile-sage) p-4 text-sm text-ink-800 ring-1 ring-leaf-200" role="status">
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-leaf-700" aria-hidden="true" />
               <p>
                 <strong>Order placed.</strong> Show order number <span className="font-mono">{order.order_number}</span> at the lab counter. Reports appear here and in your patient portal once the lab has verified them.
@@ -101,8 +106,8 @@ export const LabOrderStatus: React.FC = () => {
 
   return (
     <>
-      <PageHero crumbs={[{ label: 'Book lab tests', to: '/lab-tests' }, { label: 'Order status' }]} eyebrow="Pathology lab" title="Your lab order" />
-      <Section size="md">{body}</Section>
+      <PageHero crumbs={[{ label: 'Book lab tests', to: '/lab-tests' }, { label: 'Order status' }]} mobileTone="sage" eyebrow="Pathology lab" title="Your lab order" />
+      <Section size="md" className="max-md:pt-5">{body}</Section>
     </>
   );
 };

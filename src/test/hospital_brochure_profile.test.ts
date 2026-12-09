@@ -68,7 +68,7 @@ describe('Satya Hospital brochure doctors, departments, facilities, and contact 
       'Dentistry',
     ]);
     expect(HOSPITAL_PROFILE_INFO.emergencyBanner).toContain('24×7 Hour Emergency Services');
-    expect(initialHospitalSettings.address).toBe('B130/138/1, Mehendauri Colony, Teliarganj, Prayagraj, 211004 (UP)');
+    expect(initialHospitalSettings.address).toBe('B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj, Uttar Pradesh 211004');
     expect(initialHospitalSettings.phone).toBe('+91 75258 63035');
     expect(initialHospitalSettings.emergencyPhone).toBe('+91 75258 63035');
     expect(initialHospitalSettings.email).toBe('satya.hospital23@gmail.com');
@@ -96,7 +96,7 @@ describe('Satya Hospital brochure doctors, departments, facilities, and contact 
         `SELECT address, phone, emergency_phone, email FROM public.hospital_settings LIMIT 1`
       )
     ).rows[0];
-    expect(settings.address).toBe('B130/138/1, Mehendauri Colony, Teliarganj, Prayagraj, 211004 (UP)');
+    expect(settings.address).toBe('B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj, Uttar Pradesh 211004');
     expect(settings.phone).toBe('+91 75258 63035');
     expect(settings.emergency_phone).toBe('+91 75258 63035');
     expect(settings.email).toBe('satya.hospital23@gmail.com');
