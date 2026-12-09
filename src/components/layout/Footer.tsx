@@ -46,7 +46,7 @@ const legal = [
   { label: 'Privacy (DPDP)', to: '/privacy-policy' },
   { label: 'Terms', to: '/terms-and-conditions' },
   { label: 'Cancellation', to: '/cancellation-policy' },
-  { label: 'Refunds', to: '/refund-policy' },
+  { label: 'Refund information', to: '/refund-policy' },
   { label: 'Medical disclaimer', to: '/disclaimer' },
   { label: 'Accessibility', to: '/accessibility' },
 ];

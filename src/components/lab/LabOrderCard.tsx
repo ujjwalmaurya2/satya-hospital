@@ -16,7 +16,7 @@ export const ORDER_STATUS: Record<LabOrder['status'], { label: string; variant: 
 export const PAYMENT_STATUS: Record<LabOrder['payment_status'], { label: string; variant: BadgeVariant }> = {
   unpaid: { label: 'Unpaid', variant: 'warning' },
   paid: { label: 'Paid', variant: 'success' },
-  refund_due: { label: 'Refund due', variant: 'peach' },
+  refund_due: { label: 'Payment under review', variant: 'peach' },
   refunded: { label: 'Refunded', variant: 'neutral' },
   needs_reconciliation: { label: 'Payment under review', variant: 'danger' },
 };
@@ -129,7 +129,7 @@ export const LabOrderCard: React.FC<{
       {order.payment_status === 'needs_reconciliation' && (
         <Alert type="warning" className="mt-4 text-sm">We received a payment that needs checking. The hospital will contact you; please keep your order number.</Alert>
       )}
-      {order.payment_status === 'refund_due' && <Alert type="info" className="mt-4 text-sm">This order was cancelled after payment. Your refund is being processed by the hospital.</Alert>}
+      {order.payment_status === 'refund_due' && <Alert type="info" className="mt-4 text-sm">This order was cancelled after payment. Contact hospital reception with your order number to check the payment status.</Alert>}
       {error && <Alert type="error" className="mt-4 text-sm">{error}</Alert>}
 
       <footer className="mt-4 flex flex-wrap items-center gap-2">

@@ -155,7 +155,7 @@ export const BookingStatus: React.FC = () => {
         icon={<AlertTriangle className="h-6 w-6" />}
         tone="warning"
         title="We received your payment but couldn’t confirm the slot"
-        text={`This can happen if the booking window closed while you were paying. Your payment is safe and recorded against reference ${booking.bookingReference}. The hospital will arrange a refund or another appointment — please contact reception with this reference.`}
+        text={`Your payment was recorded under reference ${booking.bookingReference}. Contact hospital reception with this reference for help with your payment and booking.`}
         actions={callReception}
       />
     );

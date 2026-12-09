@@ -324,8 +324,8 @@ export const LabCheckout: React.FC = () => {
                 <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-relaxed text-ink-600">
                   <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-brand-700" disabled={Boolean(busy)} />
                   <span>
-                    These details are correct and I agree to the <Link to="/terms-and-conditions" className="link">terms</Link>,{' '}
-                    <Link to="/refund-policy" className="link">refund</Link> and <Link to="/privacy-policy" className="link">privacy</Link> policies.
+                    These details are correct and I agree to the <Link to="/terms-and-conditions" className="link">terms</Link> and{' '}
+                    <Link to="/privacy-policy" className="link">privacy policy</Link>.
                   </span>
                 </label>
                 <Button
