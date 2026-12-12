@@ -278,3 +278,13 @@
   font-weight: 600;
   text-underline-offset: 3px;
 }
+
+@media (display-mode: standalone) and (pointer: coarse) {
+  a, button, [role='button'], label, input, select, textarea {
+    touch-action: manipulation;
+  }
+
+  input:not([type='checkbox']):not([type='radio']), select, textarea {
+    font-size: max(1rem, 16px);
+  }
+}

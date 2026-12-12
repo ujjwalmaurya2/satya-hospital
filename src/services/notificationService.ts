@@ -1,0 +1,128 @@
+import { FunctionsHttpError } from '@supabase/supabase-js';
+import { supabase } from '../lib/supabase';
+
+export const announcementDestinations = [
+  ['/', 'Hospital home'], ['/contact', 'Contact the hospital'], ['/book-appointment', 'Book an appointment'],
+  ['/pathology-lab', 'Pathology services'], ['/patient/dashboard', 'Patient portal'],
+  ['/patient/appointments', 'My appointments'], ['/patient/reports', 'Lab reports'],
+] as const;
+
+export type Announcement = {
+  id: string; title: string; body: string; destination: string; created_at: string;
+  reads: { read_at: string }[];
+};
+
+export type SendHistory = {
+  id: string; title: string; channel: 'inbox' | 'push'; created_at: string; created_by_name: string;
+  queued: number; sending: number; accepted: number; failed: number; expired: number; unknown: number; skipped: number;
+};
+
+const deviceOwner = 'satya_push_account';
+
+function client() {
+  if (!supabase) throw new Error('Notifications require a connection to the hospital database.');
+  return supabase;
+}
+
+async function request<T>(body: Record<string, unknown>, timeout = 12000): Promise<T> {
+  const { data, error } = await client().functions.invoke<T>('patient-notifications', { body, timeout });
+  if (error) {
+    const details = error instanceof FunctionsHttpError ? await error.context.json().catch(() => null) : null;
+    throw new Error(details?.error || 'Could not connect to notifications. Try again.');
+  }
+  return data as T;
+}
+
+export const notificationService = {
+  async inbox(page: number): Promise<Announcement[]> {
+    const { data, error } = await client().from('patient_announcements').select('id, title, body, destination, created_at, reads:patient_announcement_reads(read_at)')
+      .order('created_at', { ascending: false }).order('id').range(page * 20, page * 20 + 20);
+    if (error) throw new Error('Could not load notifications. Please try again.');
+    return (data ?? []) as Announcement[];
+  },
+  async markRead(id: string) {
+    const { error } = await client().rpc('mark_patient_announcement_read', { p_id: id });
+    if (error) throw new Error('Could not mark this notification as read.');
+  },
+  history: (page: number) => request<{ history: SendHistory[]; pushConfigured: boolean }>({ action: 'history', page }),
+  publish: (input: { id: string; title: string; body: string; channel: 'inbox' | 'push'; destination: string }) =>
+    request<{ id: string }>({ action: 'publish', ...input }),
+  dispatch: (id: string) => request<{ batch: number; incomplete: boolean }>({ action: 'dispatch', id }, 16000),
+  config: () => request<{ publicKey: string | null }>({ action: 'config' }),
+};
+
+export function pushSupported() {
+  return Boolean(window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
+}
+
+export function pushInstalled() {
+  return matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
+function readOwner() {
+  try { return localStorage.getItem(deviceOwner); }
+  catch { return null; }
+}
+
+async function currentSubscription() {
+  if (!pushSupported()) return null;
+  const registration = await navigator.serviceWorker.getRegistration('/');
+  return await registration?.pushManager.getSubscription() ?? null;
+}
+
+export async function disableDevicePush() {
+  const sub = await currentSubscription();
+  if (!sub) { localStorage.removeItem(deviceOwner); return; }
+  const remote = request({ action: 'unsubscribe', endpoint: sub.endpoint }, 3500);
+  const [saved, local] = await Promise.allSettled([remote, sub.unsubscribe()]);
+  if (saved.status === 'fulfilled' || local.status === 'fulfilled') localStorage.removeItem(deviceOwner);
+  if (saved.status === 'rejected' && local.status === 'rejected') {
+    throw new Error('Could not turn off notifications on this device. Try again when online.');
+  }
+}
+
+export async function reconcileDevicePush(userId: string) {
+  const owner = readOwner();
+  if (!owner || !pushSupported()) return false;
+  const sub = await currentSubscription();
+  if (owner !== userId || Notification.permission !== 'granted' || !sub) {
+    if (sub) await sub.unsubscribe();
+    localStorage.removeItem(deviceOwner);
+    return false;
+  }
+  if (navigator.onLine) await request({ action: 'subscribe', ...sub.toJSON() });
+  return true;
+}
+
+export async function enableDevicePush(userId: string, publicKey: string) {
+  if (!pushSupported() || !pushInstalled()) throw new Error('Open the installed app to enable push notifications.');
+  const permission = await Notification.requestPermission();
+  if (permission !== 'granted') return false;
+  const registration = await navigator.serviceWorker.getRegistration('/');
+  if (!registration?.active) throw new Error('The installed app is still getting ready. Try again after reloading.');
+  let subscription = await registration.pushManager.getSubscription();
+  if (subscription && readOwner() !== userId) {
+    await subscription.unsubscribe();
+    subscription = null;
+  }
+  const padded = publicKey.replaceAll('-', '+').replaceAll('_', '/');
+  const raw = atob(padded.padEnd(Math.ceil(padded.length / 4) * 4, '='));
+  const key = Uint8Array.from(raw, char => char.charCodeAt(0));
+  if (subscription && subscription.options.applicationServerKey) {
+    const previous = new Uint8Array(subscription.options.applicationServerKey);
+    if (previous.length !== key.length || previous.some((value, index) => value !== key[index])) {
+      await disableDevicePush();
+      subscription = null;
+    }
+  }
+  const selected = subscription ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  try {
+    await request({ action: 'subscribe', ...selected.toJSON() });
+    localStorage.setItem(deviceOwner, userId);
+  } catch (error) {
+    if (!subscription) await selected.unsubscribe().catch(() => {});
+    throw error;
+  }
+  return true;
+}

@@ -1,20 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { 
-  ShieldAlert, 
-  Settings, 
-  Users, 
-  ClipboardList, 
-  Clock, 
-  Activity, 
-  CheckCircle2, 
-  AlertCircle,
   Database,
   Cloud,
   Save,
   UserPlus
 } from 'lucide-react';
-import { Avatar, PageHeader, Panel, StatCard, Tabs } from '../../components/dashboard/Dashboard';
-import { to12h } from '../../lib/contact';
+import { Avatar, PageHeader, Panel, Tabs } from '../../components/dashboard/Dashboard';
 import { cn } from '../../lib/cn';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
@@ -24,16 +16,17 @@ import { useHospital } from '../../context/HospitalContext';
 import { useAuth } from '../../context/AuthContext';
 import { auditLogger } from '../../lib/audit';
 import { getSupabaseStatus, checkSupabaseHealth, SupabaseHealthStatus } from '../../lib/supabase';
-import { demoAccounts } from '../../data/mockData';
+import { adminService, type ActivityEntry, type StaffAccount } from '../../services/adminService';
+import { AdminOverview } from '../../components/staff/AdminOverview';
+import { MedicalLoader } from '../../components/common/MedicalLoader';
 import { UserRole } from '../../types';
 import { ROLE_LABEL } from '../../lib/access';
 
 type AdminTab = 'overview' | 'settings' | 'staff' | 'audit' | 'system';
 
 export const AdminDashboard: React.FC = () => {
-  const { user } = useAuth();
-  const { settings, updateSettings, patientProfiles, appointments, pathologyReports, getTodayQueueStats } = useHospital();
-  const queueStats = getTodayQueueStats();
+  const { isLiveSession } = useAuth();
+  const { settings, updateSettings } = useHospital();
   const supabaseStatus = getSupabaseStatus();
 
   // Settings form
@@ -55,9 +48,71 @@ export const AdminDashboard: React.FC = () => {
   const [emergencyPhone, setEmergencyPhone] = useState(settings.emergencyPhone);
   const [noticeBanner, setNoticeBanner] = useState(settings.noticeBanner || '');
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editingReady, setEditingReady] = useState(false);
+  const [settingsError, setSettingsError] = useState('');
+  const savedPayments = useRef('');
+  const savingLock = useRef(false);
 
   // Active sub-tab
-  const [adminTab, setAdminTab] = useState<AdminTab>('overview');
+  const [params, setParams] = useSearchParams();
+  const adminTab: AdminTab = (['settings', 'staff', 'audit', 'system'] as const).find(tab => tab === params.get('tab')) ?? 'overview';
+  const setAdminTab = (tab: AdminTab) => setParams(tab === 'overview' ? {} : { tab });
+  const [staff, setStaff] = useState<StaffAccount[] | null>(null);
+  const [audit, setAudit] = useState<ActivityEntry[] | null>(null);
+  const [listError, setListError] = useState('');
+  const [actor, setActor] = useState('');
+  const [search, setSearch] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [auditPage, setAuditPage] = useState(0);
+
+  useEffect(() => {
+    if (adminTab !== 'settings' || !isLiveSession) return;
+    let active = true;
+    setEditingReady(false);
+    setSettingsError('');
+    void adminService.settings().then(row => {
+      if (!active) return;
+      setOpdStartTime(String(row.opd_start_time).slice(0, 5));
+      setOnlineCutoffTime(String(row.online_cutoff_time).slice(0, 5));
+      setMaxDailyCapacity(row.max_daily_capacity == null ? '' : String(row.max_daily_capacity));
+      setOperatingDays(row.opd_days ?? []);
+      setHolidaysText((row.holidays ?? []).join(', '));
+      setMaxAdvanceBookingDays(String(row.max_advance_booking_days ?? 30));
+      setConsultationFee(row.consultation_fee == null ? '' : String(row.consultation_fee));
+      setIsOnlinePaymentEnabled(Boolean(row.is_online_payment_enabled));
+      setIsPolicyApprovedByHospital(Boolean(row.is_policy_approved_by_hospital));
+      setEmergencyPhone(row.emergency_phone ?? '');
+      setNoticeBanner(row.notice_banner ?? '');
+      savedPayments.current = JSON.stringify([row.consultation_fee == null ? null : Number(row.consultation_fee), Boolean(row.is_online_payment_enabled), Boolean(row.is_policy_approved_by_hospital)]);
+      setEditingReady(true);
+    }).catch(error => { if (active) setSettingsError(error.message); });
+    return () => { active = false; };
+  }, [adminTab, isLiveSession]);
+
+  useEffect(() => {
+    if (adminTab !== 'staff' || !isLiveSession) return;
+    let active = true;
+    setStaff(null);
+    setListError('');
+    void adminService.staff().then(rows => { if (active) setStaff(rows); })
+      .catch(error => { if (active) setListError(error.message); });
+    return () => { active = false; };
+  }, [adminTab, isLiveSession]);
+
+  useEffect(() => {
+    if (adminTab !== 'audit' || !isLiveSession) return;
+    let active = true;
+    setAudit(null);
+    setListError('');
+    const timer = window.setTimeout(() => {
+      void adminService.audit(from, to, actor, search, auditPage * 50)
+        .then(rows => { if (active) setAudit(rows); })
+        .catch(error => { if (active) setListError(error.message); });
+    }, 250);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [adminTab, isLiveSession, from, to, actor, search, auditPage]);
   
   // Supabase live health state
   const [supabaseHealth, setSupabaseHealth] = useState<SupabaseHealthStatus | null>(null);
@@ -76,33 +131,50 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  // Audit Logs
-  const auditLogs = auditLogger.getLogs();
+  const auditLogs = isLiveSession ? (audit ?? []).slice(0, 50) : auditLogger.getLogs().filter(row =>
+    (!actor || row.actorName.toLowerCase().includes(actor.toLowerCase())) &&
+    (!search || row.description.toLowerCase().includes(search.toLowerCase())) &&
+    (!from || row.createdAt.slice(0, 10) >= from) && (!to || row.createdAt.slice(0, 10) <= to));
 
-  const handleSaveSettings = (e: React.FormEvent) => {
+  const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsedCapacity = maxDailyCapacity.trim() ? parseInt(maxDailyCapacity, 10) : null;
-    const parsedFee = consultationFee.trim() ? parseFloat(consultationFee) : null;
-    const holidaysList = holidaysText.split(',').map(s => s.trim()).filter(Boolean);
-
-    updateSettings(
-      {
-        opdStartTime,
-        onlineCutoffTime,
-        maxDailyCapacity: parsedCapacity,
-        operatingDays,
-        holidays: holidaysList,
-        maxAdvanceBookingDays: Math.min(180, Math.max(1, parseInt(maxAdvanceBookingDays, 10) || 30)),
-        consultationFee: parsedFee,
-        isOnlinePaymentEnabled,
-        isPolicyApprovedByHospital,
-        emergencyPhone,
-        noticeBanner,
-      },
-      'admin'
-    );
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 3000);
+    if (!editingReady || savingLock.current) return;
+    setSaveSuccess(false);
+    setSettingsError('');
+    const parsedCapacity = maxDailyCapacity.trim() ? Number(maxDailyCapacity) : null;
+    const parsedFee = consultationFee.trim() ? Number(consultationFee) : null;
+    const advance = Number(maxAdvanceBookingDays);
+    const holidaysList = [...new Set(holidaysText.split(',').map(s => s.trim()).filter(Boolean))];
+    const badDate = holidaysList.some(date => {
+      const parsed = new Date(date + 'T00:00:00Z');
+      return !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== date;
+    });
+    if (onlineCutoffTime > opdStartTime || !operatingDays.length || !Number.isInteger(advance) || advance < 1 || advance > 180 ||
+        (parsedCapacity !== null && (!Number.isInteger(parsedCapacity) || parsedCapacity < 1)) ||
+        (parsedFee !== null && (!Number.isFinite(parsedFee) || parsedFee < 0)) || badDate) {
+      setSettingsError('Check the cutoff, operating days, booking window, capacity, fee and holiday dates before saving.');
+      return;
+    }
+    const paymentConfig = JSON.stringify([parsedFee, isOnlinePaymentEnabled, isPolicyApprovedByHospital]);
+    if (paymentConfig !== savedPayments.current && !window.confirm('Save changes to the OPD fee or payment settings? These affect future patient bookings.')) return;
+    savingLock.current = true;
+    setSaving(true);
+    try {
+      const values = {
+        opdStartTime, onlineCutoffTime, maxDailyCapacity: parsedCapacity, operatingDays,
+        opdDays: operatingDays, holidays: holidaysList, maxAdvanceBookingDays: advance, consultationFee: parsedFee,
+        isOnlinePaymentEnabled, isPolicyApprovedByHospital, emergencyPhone: emergencyPhone.trim(), noticeBanner: noticeBanner.trim(),
+      };
+      await adminService.saveSettings(values);
+      updateSettings(values, 'admin');
+      savedPayments.current = paymentConfig;
+      setSaveSuccess(true);
+    } catch (error) {
+      setSettingsError(error instanceof Error ? error.message : 'Could not save settings.');
+    } finally {
+      setSaving(false);
+      savingLock.current = false;
+    }
   };
 
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -116,7 +188,7 @@ export const AdminDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Administration" title="Hospital overview" description="Operational rules, staff access, audit trail and integrations." />
+      <PageHeader eyebrow="Administration" title="Hospital overview" description="Review hospital activity and open the desks that need attention." />
 
       <Panel flush>
         <Tabs
@@ -127,53 +199,22 @@ export const AdminDashboard: React.FC = () => {
           className="px-3 sm:px-4"
           items={[
             { id: 'overview', label: 'Overview' },
-            { id: 'settings', label: 'OPD rules' },
-            { id: 'staff', label: 'Staff & roles' },
-            { id: 'audit', label: 'Audit log', count: auditLogs.length },
+            { id: 'settings', label: 'OPD & booking' },
+            { id: 'staff', label: 'Staff & access' },
+            { id: 'audit', label: 'Audit & activity' },
             { id: 'system', label: 'Integrations' },
           ]}
         />
 
-        {adminTab === 'overview' && (
-          <div className="space-y-6 p-5 sm:p-6">
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <StatCard label="Registered patients" value={patientProfiles.length} hint="Unique patient IDs" icon={<Users className="h-4 w-4" />} tone="brand" />
-              <StatCard
-                label="Today’s OPD"
-                value={queueStats.totalBooked}
-                hint={settings.maxDailyCapacity ? `Cap ${settings.maxDailyCapacity} per day` : 'No daily cap'}
-                icon={<Activity className="h-4 w-4" />}
-                tone="leaf"
-              />
-              <StatCard
-                label="Lab reports"
-                value={pathologyReports.length}
-                hint={`${pathologyReports.filter(r => r.status === 'published').length} published`}
-                icon={<ClipboardList className="h-4 w-4" />}
-              />
-              <StatCard label="Audit entries" value={auditLogs.length} hint="This browser session" icon={<ShieldAlert className="h-4 w-4" />} />
-            </div>
-
-            <div>
-              <h2 className="text-[15px] font-semibold text-ink-900">Active rules</h2>
-              <dl className="mt-3 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
-                {[
-                  ['OPD begins', `${to12h(settings.opdStartTime)} daily`],
-                  ['Same-day online cutoff', `${to12h(settings.onlineCutoffTime)} IST`],
-                  ['Daily capacity', settings.maxDailyCapacity ? `${settings.maxDailyCapacity} patients` : 'Unlimited'],
-                ].map(([k, v]) => (
-                  <div key={k} className="bg-white p-5">
-                    <dt className="text-[13px] text-ink-500">{k}</dt>
-                    <dd className="mt-1 text-lg font-semibold text-ink-900">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
-        )}
+        {adminTab === 'overview' && <AdminOverview />}
 
         {adminTab === 'settings' && (
           <form onSubmit={handleSaveSettings} className="max-w-3xl space-y-6 p-5 sm:p-6">
+            {settingsError && <Alert type="error">{settingsError}</Alert>}
+            {!editingReady && !settingsError && (isLiveSession
+              ? <MedicalLoader label="Loading hospital settings…" />
+              : <Alert type="warning">Sign in with a live Super Admin account to edit settings.</Alert>)}
+            <fieldset disabled={!editingReady || saving} className="space-y-6 disabled:opacity-75">
             {saveSuccess && (
               <Alert type="success" title="Settings saved">
                 Hospital settings are updated across the portals.
@@ -181,7 +222,7 @@ export const AdminDashboard: React.FC = () => {
             )}
 
             <fieldset className="space-y-4">
-              <legend className="text-[15px] font-semibold text-ink-900">Timings</legend>
+              <legend className="text-[15px] font-semibold text-ink-900">OPD & booking</legend>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="s-opd" className="field-label">OPD start time</label>
@@ -209,7 +250,7 @@ export const AdminDashboard: React.FC = () => {
                 </div>
                 <div>
                   <label htmlFor="s-cap" className="field-label">Maximum daily capacity</label>
-                  <input id="s-cap" placeholder="Leave blank for unlimited" value={maxDailyCapacity} onChange={e => setMaxDailyCapacity(e.target.value)} className="field-control" />
+                  <input id="s-cap" type="number" min={1} step={1} placeholder="Leave blank for unlimited" value={maxDailyCapacity} onChange={e => setMaxDailyCapacity(e.target.value)} className="field-control" />
                   <p className="field-hint">Default is unlimited</p>
                 </div>
               </div>
@@ -252,14 +293,14 @@ export const AdminDashboard: React.FC = () => {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="s-fee" className="field-label">OPD consultation fee (₹)</label>
-                  <input id="s-fee" type="number" placeholder="Leave blank until approved" value={consultationFee} onChange={e => setConsultationFee(e.target.value)} className="field-control" />
+                  <input id="s-fee" type="number" min={0} step="0.01" placeholder="Leave blank until approved" value={consultationFee} onChange={e => setConsultationFee(e.target.value)} className="field-control" />
                   <p className="field-hint">Keep blank until the hospital board approves.</p>
                 </div>
                 <div className="space-y-3 sm:pt-7">
                   <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink-800">
                     <input type="checkbox" checked={isOnlinePaymentEnabled} onChange={e => setIsOnlinePaymentEnabled(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand-700" />
                     <span>
-                      Enable live Razorpay payments
+                      Enable OPD Razorpay payments
                       <span className="block text-xs text-warning-700">Keep off until the fee and refund policy are approved.</span>
                     </span>
                   </label>
@@ -271,7 +312,8 @@ export const AdminDashboard: React.FC = () => {
               </div>
             </fieldset>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <fieldset className="grid grid-cols-1 gap-4 border-t border-line pt-4 sm:grid-cols-2">
+              <legend className="text-sm font-semibold text-ink-900">Hospital information</legend>
               <div>
                 <label htmlFor="s-emergency" className="field-label">Emergency hotline</label>
                 <input id="s-emergency" value={emergencyPhone} onChange={e => setEmergencyPhone(e.target.value)} className="field-control" required />
@@ -280,11 +322,13 @@ export const AdminDashboard: React.FC = () => {
                 <label htmlFor="s-notice" className="field-label">Public notice banner</label>
                 <textarea id="s-notice" rows={2} value={noticeBanner} onChange={e => setNoticeBanner(e.target.value)} className="field-control resize-y" />
               </div>
+            </fieldset>
+            <div className="sticky bottom-0 border-t border-line bg-white py-3">
+              <Button type="submit" isLoading={saving} loadingText="Saving…" disabled={!editingReady || saving} leftIcon={<Save className="h-4 w-4" />}>
+                Save settings
+              </Button>
             </div>
-
-            <Button type="submit" leftIcon={<Save className="h-4 w-4" />}>
-              Save settings
-            </Button>
+            </fieldset>
           </form>
         )}
 
@@ -294,12 +338,16 @@ export const AdminDashboard: React.FC = () => {
               <p className="text-[13px] text-ink-500">Access is enforced by database row-level security.</p>
               <p className="inline-flex items-center gap-2 text-[13px] text-ink-600">
                 <UserPlus className="h-4 w-4 text-brand-600" aria-hidden="true" />
-                New staff sign in once with Google, then the Super Admin assigns their role with set_user_role (see supabase/README.md).
+                New staff sign in once with Google. An authorized Super Admin can then assign the role using the existing set_user_role procedure.
               </p>
             </div>
+            {listError && <Alert type="error" className="m-4">{listError}</Alert>}
+            {isLiveSession && staff === null && !listError && <MedicalLoader label="Loading staff accounts…" />}
             <Table
               caption="Staff accounts"
-              data={demoAccounts}
+              emptyMessage={!isLiveSession ? 'Live Super Admin sign-in required' : staff === null ? 'Staff list unavailable' : 'No staff accounts'}
+              emptyHint=""
+              data={staff ?? []}
               keyExtractor={item => item.id}
               columns={[
                 {
@@ -324,11 +372,7 @@ export const AdminDashboard: React.FC = () => {
                 },
                 {
                   header: 'Status',
-                  cell: () => (
-                    <span className="inline-flex items-center gap-1.5 text-[13px] text-leaf-700">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Active
-                    </span>
-                  ),
+                  cell: item => <Badge size="sm" variant={item.active ? 'success' : 'neutral'}>{item.active ? 'Active' : 'Inactive'}</Badge>,
                 },
                 { header: 'Access', cell: item => <span className="text-[13px] text-ink-500">{scope[item.role]}</span> },
               ]}
@@ -337,7 +381,15 @@ export const AdminDashboard: React.FC = () => {
         )}
 
         {adminTab === 'audit' && (
-          <Table
+          <>
+          <div className="grid gap-3 p-4 sm:grid-cols-4">
+            <label className="text-sm">Actor<input className="field-control" value={actor} onChange={e => { setActor(e.target.value); setAuditPage(0); }} /></label>
+            <label className="text-sm">Search activity<input className="field-control" value={search} onChange={e => { setSearch(e.target.value); setAuditPage(0); }} /></label>
+            <label className="text-sm">From date<input type="date" className="field-control" value={from} onChange={e => { setFrom(e.target.value); setAuditPage(0); }} /></label>
+            <label className="text-sm">To date<input type="date" min={from || undefined} className="field-control" value={to} onChange={e => { setTo(e.target.value); setAuditPage(0); }} /></label>
+          </div>
+          {listError && <Alert type="error" className="m-4">{listError}</Alert>}
+          {isLiveSession && audit === null && !listError ? <MedicalLoader label="Loading audit trail…" /> : <Table
             caption="Audit log"
             data={auditLogs}
             keyExtractor={item => item.id}
@@ -361,10 +413,16 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 ),
               },
-              { header: 'Action', cell: item => <span className="font-mono text-xs font-medium text-brand-700">{item.actionType}</span> },
+              { header: 'Action', cell: item => <span className="font-mono text-xs font-medium text-brand-700">{item.actionType.replace(/[._]/g, ' ')}</span> },
               { header: 'Details', className: 'whitespace-normal', cell: item => <span className="block max-w-md text-[13px] text-ink-700">{item.description}</span> },
             ]}
-          />
+          />}
+          {isLiveSession && <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
+            <Button size="sm" variant="outline" disabled={auditPage === 0} onClick={() => setAuditPage(page => page - 1)}>Previous</Button>
+            <p className="text-xs text-ink-600">Page {auditPage + 1}</p>
+            <Button size="sm" variant="outline" disabled={(audit?.length ?? 0) <= 50} onClick={() => setAuditPage(page => page + 1)}>Next</Button>
+          </div>}
+          </>
         )}
 
         {adminTab === 'system' && (
@@ -426,10 +484,10 @@ export const AdminDashboard: React.FC = () => {
                 <h2 className="flex items-center gap-2 font-semibold text-ink-900">
                   <Cloud className="h-4 w-4 text-leaf-600" aria-hidden="true" /> PDF storage boundary
                 </h2>
-                <Badge variant="lime-green" size="sm">Private bucket guard</Badge>
+                <Badge variant="lime-green" size="sm">{import.meta.env.VITE_DOCUMENT_STORAGE === 'r2' ? 'Cloudflare R2 selected' : 'Supabase Storage selected'}</Badge>
               </div>
               <p className="mt-3 text-[13px] leading-relaxed text-ink-600">
-                Short-lived signed URLs, a 10 MB file limit, PDF type checks and role guards are in place for report access.
+                PDF access uses short-lived signed links and role checks. Uploads enforce PDF file signatures and the configured size limit. Storage connectivity is checked during actual uploads.
               </p>
             </section>
           </div>

@@ -118,6 +118,7 @@ export interface LabOrder {
   id: string;
   order_number: string;
   patient_profile_id: string;
+  patient_profile?: { patient_id: string } | null;
   patient_name: string;
   contact_phone: string;
   source: 'online' | 'walk_in';
@@ -177,13 +178,15 @@ async function withReports(orders: LabOrder[], includeSamples = false): Promise<
   if (!orders.length) return orders;
   const ids = orders.map(o => o.id);
   // RLS decides what comes back: patients only ever receive released reports.
-  const [{ data: reports }, samples] = await Promise.all([
+  const [reports, samples] = await Promise.all([
     client().from('pathology_reports').select('*').in('order_id', ids).order('version_number', { ascending: false }),
     includeSamples ? client().from('pathology_samples').select('*').in('order_id', ids).order('collected_at') : Promise.resolve({ data: [] }),
   ]);
+  if (reports.error) fail(reports.error);
+  if ('error' in samples && samples.error) fail(samples.error);
   return orders.map(o => ({
     ...o,
-    reports: (reports ?? []).filter(r => r.order_id === o.id),
+    reports: (reports.data ?? []).filter(r => r.order_id === o.id),
     samples: ((samples.data ?? []) as (LabSample & { order_id: string })[]).filter(s => s.order_id === o.id),
   }));
 }
@@ -322,7 +325,7 @@ export const labService = {
   // ------------------------------------------------------------- staff
   async staffOrders(): Promise<LabOrder[]> {
     // shortcut: latest 200 orders, filtered in the browser; add server-side paging when volume grows.
-    const { data, error } = await client().from('pathology_orders').select(ORDER_SELECT).order('created_at', { ascending: false }).limit(200);
+    const { data, error } = await client().from('pathology_orders').select(`${ORDER_SELECT}, patient_profile:patient_profiles(patient_id)`).order('created_at', { ascending: false }).limit(200);
     if (error) fail(error);
     return withReports(data as LabOrder[], true);
   },
@@ -392,24 +395,18 @@ export const labService = {
 
   async saveTest(test: Partial<LabTest> & { id?: string }) {
     const { id, ...row } = test;
-    const { error } = id
-      ? await client().from('pathology_tests').update({ ...row, updated_at: new Date().toISOString() }).eq('id', id)
-      : await client().from('pathology_tests').insert(row);
+    const { data, error } = id
+      ? await client().from('pathology_tests').update({ ...row, updated_at: new Date().toISOString() }).eq('id', id).select('id').maybeSingle()
+      : await client().from('pathology_tests').insert(row).select('id').maybeSingle();
+    if (error?.code === '23505') throw new Error('This test code is already in use.');
     if (error) fail(error);
+    if (!data) throw new Error('The test was not saved. Refresh to check your access.');
   },
 
   async savePackage(pkg: Partial<Omit<LabPackage, 'tests'>> & { id?: string }, testIds?: string[]) {
     const { id, ...row } = pkg;
-    const { data, error } = id
-      ? await client().from('pathology_packages').update({ ...row, updated_at: new Date().toISOString() }).eq('id', id).select('id').maybeSingle()
-      : await client().from('pathology_packages').insert(row).select('id').maybeSingle();
+    const { error } = await client().rpc('save_staff_lab_package', { p_id: id ?? null, p_package: row, p_tests: testIds ?? null });
+    if (error?.code === '23505') throw new Error('This package code is already in use.');
     if (error) fail(error);
-    if (!data) throw new Error('You don’t have permission to change this package.');
-    if (testIds) {
-      const { error: delErr } = await client().from('pathology_package_tests').delete().eq('package_id', data.id);
-      if (delErr) fail(delErr);
-      const { error: insErr } = await client().from('pathology_package_tests').insert(testIds.map(test_id => ({ package_id: data.id, test_id })));
-      if (insErr) fail(insErr);
-    }
   },
 };

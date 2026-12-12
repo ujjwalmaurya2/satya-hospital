@@ -32,6 +32,7 @@ import { phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 import { cn } from '../../lib/cn';
 import { LinkButton } from '../common/Button';
 import { BrandMark } from '../site/BrandMark';
+import { InstallAppButton } from '../../pwa/Pwa';
 
 export interface PrimaryNavItem {
   label: string;
@@ -341,6 +342,7 @@ export const Navbar: React.FC = () => {
               <PhoneCall className="w-3.5 h-3.5 text-leaf-400" aria-hidden="true" />
               Reception <span className="font-semibold text-white">{phoneDisplay(settings.phone)}</span>
             </a>
+            <span className="inline-flex [&_button]:h-8"><InstallAppButton /></span>
             <nav aria-label="Account access" className="flex items-center gap-3">
               {(!isAuthenticated || role === 'patient') && (
                 <Link
@@ -539,6 +541,7 @@ export const Navbar: React.FC = () => {
             <LinkButton to="/book-appointment" size="sm" className="hidden sm:inline-flex h-10 px-4" leftIcon={<CalendarCheck className="w-4 h-4" />}>
               Book appointment
             </LinkButton>
+            <span className="inline-flex md:hidden"><InstallAppButton compact /></span>
             <a
               href={phoneHref(settings.phone)}
               className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 hover:bg-brand-100 transition-colors"

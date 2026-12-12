@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, FileText, RefreshCw, Search, Upload } from 'lucide-react';
 import { Alert } from '../../components/common/Alert';
 import { Badge } from '../../components/common/Badge';
-import { Button } from '../../components/common/Button';
+import { Button, LinkButton } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
 import { MedicalLoader } from '../../components/common/MedicalLoader';
 import { PageHeader, Panel, Segmented } from '../../components/dashboard/Dashboard';
@@ -12,29 +13,23 @@ import { useAuth } from '../../context/AuthContext';
 import { cn } from '../../lib/cn';
 import { CartEntry, formatPaise, previewCart } from '../../lib/labCart';
 import { newBookingKey } from '../../lib/opdForm';
-import { isValidIndianPhone } from '../../lib/tokens';
+import { getHospitalTodayDate, isValidIndianPhone } from '../../lib/tokens';
+import { labFilterKeys, labFilters, nextLabStep, type LabFilter } from '../../lib/labWorklist';
+import { financeService, inr, totalsOf } from '../../services/financeService';
 import { formatBytes } from '../../lib/preparePdf';
 import { LabConfig, LabOrder, LabPackage, LabReport, LabTest, labService } from '../../services/labService';
 import { UserRole } from '../../types';
 
 type View = 'orders' | 'walkin' | 'catalogue';
-type Filter = 'active' | 'payment' | 'lab' | 'completed' | 'cancelled' | 'all';
-
-const FILTERS: Record<Filter, (o: LabOrder) => boolean> = {
-  active: o => o.status !== 'cancelled' && o.lab_status !== 'completed',
-  payment: o => o.status !== 'cancelled' && o.payment_status === 'unpaid',
-  lab: o => o.status === 'confirmed' && (o.lab_status === 'sample_collected' || o.lab_status === 'processing'),
-  completed: o => o.lab_status === 'completed',
-  cancelled: o => o.status === 'cancelled',
-  all: () => true,
-};
-
 /** Pathology orders: one desk, actions shown by role. The database enforces the same rules. */
 export const LabOrdersDesk: React.FC = () => {
   const { role } = useAuth();
   const isDesk = role === 'reception' || role === 'admin';
   const isLab = role === 'pathology' || role === 'admin';
-  const [view, setView] = useState<View>('orders');
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('view');
+  const view: View = requested === 'walkin' && isDesk ? 'walkin' : requested === 'catalogue' && isLab ? 'catalogue' : 'orders';
+  const setView = (next: View) => setParams(next === 'orders' ? {} : { view: next });
 
   const views: { id: View; label: string }[] = [
     { id: 'orders', label: 'Orders' },
@@ -47,7 +42,7 @@ export const LabOrdersDesk: React.FC = () => {
       <PageHeader
         eyebrow="Pathology"
         title="Pathology orders"
-        description="Lab test orders, payments, samples and reports. OPD appointments and tokens stay on the queue desk."
+        description="Confirm orders, track samples and release verified reports."
       />
       <Segmented value={view} onChange={setView} items={views} layoutId="lab-desk-view" label="Pathology desk sections" />
       {view === 'orders' && <OrdersView role={role} />}
@@ -59,56 +54,92 @@ export const LabOrdersDesk: React.FC = () => {
 
 // ---------------------------------------------------------------- orders
 const OrdersView: React.FC<{ role: UserRole }> = ({ role }) => {
+  const { user } = useAuth();
   const [orders, setOrders] = useState<LabOrder[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<Filter>(role === 'pathology' ? 'lab' : 'active');
+  const [params, setParams] = useSearchParams();
+  const filter = labFilterKeys.find(key => key === params.get('filter')) ?? 'active';
+  const setFilter = (next: LabFilter) => {
+    setOpen(null);
+    setPage(0);
+    setParams({ filter: next });
+  };
+  const [page, setPage] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const [collections, setCollections] = useState<number | null>(null);
+  const today = getHospitalTodayDate();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | null>(null);
 
   const [requireIndependent, setRequireIndependent] = useState(false);
-  const load = useCallback(() => {
+  const load = useCallback(async () => {
     setError(null);
-    labService.config().then(c => setRequireIndependent(c.require_independent_verification));
-    return labService.staffOrders().then(setOrders).catch(e => setError(e instanceof Error ? e.message : 'Could not load orders.'));
+    setRefreshing(true);
+    try {
+      const [newOrders, config] = await Promise.all([labService.staffOrders(), labService.config()]);
+      setOrders(newOrders);
+      setRequireIndependent(config.require_independent_verification);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load orders.');
+    } finally {
+      setRefreshing(false);
+    }
   }, []);
+  useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    load();
-  }, [load]);
+    if (role === 'reception') return;
+    let active = true;
+    void financeService.summary(today, today, 'pathology', null)
+      .then(result => { if (active) setCollections(totalsOf(result.cells).net); })
+      .catch(() => { if (active) setCollections(null); });
+    return () => { active = false; };
+  }, [role, today, orders]);
 
   const q = query.trim().toLowerCase();
-  const list = (orders ?? []).filter(FILTERS[filter]).filter(o => !q || [o.order_number, o.patient_name, o.contact_phone].some(f => f.toLowerCase().includes(q)));
-  const counts = useMemo(() => Object.fromEntries((Object.keys(FILTERS) as Filter[]).map(f => [f, (orders ?? []).filter(FILTERS[f]).length])), [orders]);
+  const list = (orders ?? []).filter(labFilters[filter].matches).filter(o =>
+    !q || [o.order_number, o.patient_name, o.contact_phone, o.patient_profile?.patient_id ?? ''].some(f => f.toLowerCase().includes(q)));
+  const counts = useMemo(() => Object.fromEntries(labFilterKeys.map(f => [f, (orders ?? []).filter(labFilters[f].matches).length])), [orders]);
+  const next = list.find(o => labFilters.active.matches(o) || labFilters.exceptions.matches(o));
+  const lastPage = Math.max(0, Math.ceil(list.length / 20) - 1);
+  const currentPage = Math.min(page, lastPage);
+  const visibleOrders = list.slice(currentPage * 20, (currentPage + 1) * 20);
 
   return (
     <Panel
       flush
       title="Orders"
-      description="Newest first. Online orders and walk-ins share this list."
+      description="Latest 200 orders, newest first. Stage counts may overlap."
       actions={
-        <Button size="sm" variant="ghost" onClick={load} leftIcon={<RefreshCw className="h-4 w-4" />}>
-          Refresh
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {next && <Button size="sm" variant="outline" onClick={() => {
+            setPage(Math.floor(list.indexOf(next) / 20));
+            setOpen(next.id);
+          }}>Open next order</Button>}
+          <Button size="sm" variant="ghost" isLoading={refreshing} loadingText="Refreshing…" onClick={load} leftIcon={<RefreshCw className="h-4 w-4" />}>Refresh</Button>
+        </div>
       }
     >
-      <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-        <Segmented
-          value={filter}
-          onChange={setFilter}
-          layoutId="lab-filter"
-          label="Filter orders"
-          items={[
-            { id: 'active', label: 'Active', count: counts.active },
-            { id: 'payment', label: 'Unpaid', count: counts.payment },
-            { id: 'lab', label: 'In the lab', count: counts.lab },
-            { id: 'completed', label: 'Completed', count: counts.completed },
-            { id: 'cancelled', label: 'Cancelled', count: counts.cancelled },
-            { id: 'all', label: 'All', count: counts.all },
-          ]}
-        />
+      {orders && <div className="grid grid-cols-2 gap-2 border-b border-line p-4 sm:grid-cols-4 xl:grid-cols-6">
+        {labFilterKeys.filter(key => key !== 'all' && key !== 'cancelled').map(key => (
+          <button type="button" key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}
+            className={cn('rounded-lg border border-line p-2.5 text-left text-xs font-medium hover:bg-brand-50 focus-visible:outline-brand-700', filter === key && 'border-brand-500 bg-brand-50')}>
+            <span className="block text-lg font-semibold text-ink-900">{counts[key]}</span>{labFilters[key].label}
+          </button>
+        ))}
+        {role !== 'reception' && <LinkButton to="/sales?service=pathology" variant="outline" className="h-auto flex-col items-start justify-center rounded-lg p-2.5">
+          <span className="text-lg font-semibold">{collections === null ? '—' : inr(collections)}</span><span className="text-xs">Today’s net collections</span>
+        </LinkButton>}
+      </div>}
+      <div className="flex flex-col gap-3 border-b border-line bg-white px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <label className="flex items-center gap-2 text-sm">Worklist
+          <select className="field-control w-auto py-2" value={filter} onChange={e => setFilter(e.target.value as LabFilter)}>
+            {labFilterKeys.map(key => <option key={key} value={key}>{labFilters[key].label}</option>)}
+          </select>
+        </label>
         <div className="relative lg:w-72">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
           <label htmlFor="lab-desk-search" className="sr-only">Search orders</label>
-          <input id="lab-desk-search" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Order no., name or phone" className="field-control py-2 pl-10" />
+          <input id="lab-desk-search" type="search" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} placeholder="Order no., name or phone" className="field-control py-2 pl-10" />
         </div>
       </div>
       {error && <Alert type="error" className="m-5">{error}</Alert>}
@@ -118,7 +149,7 @@ const OrdersView: React.FC<{ role: UserRole }> = ({ role }) => {
         <div className="p-6"><EmptyState title="No orders here" description="Nothing matches this filter right now." /></div>
       ) : (
         <ul className="divide-y divide-line">
-          {list.map(o => (
+          {visibleOrders.map(o => (
             <li key={o.id}>
               <button
                 type="button"
@@ -131,7 +162,10 @@ const OrdersView: React.FC<{ role: UserRole }> = ({ role }) => {
                     {o.patient_name} <span className="ml-1 font-mono text-xs font-normal text-ink-500">{o.order_number}</span>
                   </p>
                   <p className="text-[13px] text-ink-500">
-                    {o.source === 'online' ? 'Online' : 'Walk-in'} · {prettyDate(o.created_at)} · {o.items.length} item{o.items.length === 1 ? '' : 's'} · {formatPaise(o.total_paise)}
+                    <span className="block truncate">{o.items.map(item => item.name).join(', ')}</span>
+                    {o.collection_method === 'home' ? 'Home collection' : 'Hospital lab'} · {prettyDate(o.created_at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {o.contact_phone}
+                    {o.patient_profile?.patient_id && <span> · {o.patient_profile.patient_id}</span>}
+                    <span className="block font-semibold text-brand-800">{nextLabStep(o, role, requireIndependent, user?.id)}</span>
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -146,6 +180,11 @@ const OrdersView: React.FC<{ role: UserRole }> = ({ role }) => {
           ))}
         </ul>
       )}
+      {lastPage > 0 && <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
+        <Button size="sm" variant="outline" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</Button>
+        <p className="text-xs text-ink-600">Page {currentPage + 1} of {lastPage + 1}</p>
+        <Button size="sm" variant="outline" disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>Next</Button>
+      </div>}
     </Panel>
   );
 };
@@ -157,28 +196,37 @@ const OrderDetail: React.FC<{ order: LabOrder; role: UserRole; reload: () => Pro
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [specimen, setSpecimen] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const lock = useRef(false);
 
   const act = async (fn: () => Promise<unknown>) => {
+    if (lock.current) return;
+    lock.current = true;
     setBusy(true);
     setError(null);
+    setConfirmation('');
     try {
       await fn();
+      setConfirmation('Order updated.');
       await reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Action failed.');
     } finally {
+      lock.current = false;
       setBusy(false);
     }
   };
   const ask = (msg: string) => window.prompt(msg)?.trim() || null;
 
   // Every test the order covers, with package tests expanded.
-  const tests = o.items.flatMap(i => i.test_ids.map((id, n) => ({ id, name: i.test_names[n] })));
+  const tests = [...new Map(o.items.flatMap(item => item.test_ids.map((id, i) => [id, { id, name: item.test_names[i] }] as const))).values()];
   const active = o.status !== 'cancelled';
 
   return (
     <div className="space-y-5 bg-ink-50/40 px-5 pb-6 pt-2 sm:px-6">
       {error && <Alert type="error">{error}</Alert>}
+      {confirmation && <Alert type="success">{confirmation}</Alert>}
+      <p className="rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-900">Next step · {nextLabStep(o, role, requireIndependent, user?.id)}</p>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
         <Info label="Phone" value={o.contact_phone} />
         <Info label="Collection" value={o.collection_method === 'home' ? 'Home visit' : 'Hospital lab'} />
@@ -240,7 +288,7 @@ const OrderDetail: React.FC<{ order: LabOrder; role: UserRole; reload: () => Pro
                 <span className="text-ink-700">{s.specimen_type}</span>
                 <Badge size="sm" variant={s.status === 'received' ? 'success' : s.status === 'rejected' ? 'danger' : 'info'}>{s.status}</Badge>
                 {s.rejection_reason && <span className="text-[13px] text-ink-500">{s.rejection_reason}</span>}
-                {isLab && s.status === 'collected' && (
+                {isLab && active && s.status === 'collected' && (
                   <>
                     <Button size="sm" variant="soft" disabled={busy} onClick={() => act(() => labService.rpc('update_lab_sample', { p_sample_id: s.id, p_status: 'received', p_reason: null }))}>Mark received</Button>
                     <Button size="sm" variant="ghost" disabled={busy} onClick={() => { const r = ask('Why is the sample rejected?'); if (r) act(() => labService.rpc('update_lab_sample', { p_sample_id: s.id, p_status: 'rejected', p_reason: r })); }}>Reject</Button>
@@ -301,6 +349,14 @@ const TestReports: React.FC<{
 }> = ({ order, test, reports, canUpload, canReview, canOpen, requireIndependent, myId, reload }) => {
   const [file, setFile] = useState<File | null>(null);
   const [inputKey, setInputKey] = useState(0);
+  const [previewUrl, setPreviewUrl] = useState('');
+  const lock = useRef(false);
+  useEffect(() => {
+    if (!file) { setPreviewUrl(''); return; }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
   const [reason, setReason] = useState('');
   const [stage, setStage] = useState<Stage>('idle');
   const [busy, setBusy] = useState<string | null>(null);
@@ -309,6 +365,8 @@ const TestReports: React.FC<{
 
   // Every mutation waits for the server; the UI only changes after a confirmed success and a refetch.
   const run = async (key: string, fn: () => Promise<string | void>) => {
+    if (lock.current) return;
+    lock.current = true;
     setBusy(key);
     setMsg(null);
     try {
@@ -318,14 +376,26 @@ const TestReports: React.FC<{
     } catch (e) {
       setMsg({ type: 'error', text: e instanceof Error ? e.message : 'Action failed.' });
     } finally {
+      lock.current = false;
       setBusy(null);
       setStage('idle');
     }
   };
 
-  const upload = () =>
-    run('upload', async () => {
-      const r = await labService.uploadReport(order.id, test.id, file!, reason.trim() || null, setStage);
+  const selectFile = (candidate: File | null) => {
+    setMsg(null);
+    if (candidate && (candidate.size === 0 || !/\.pdf$/i.test(candidate.name))) {
+      setFile(null);
+      setMsg({ type: 'error', text: 'Choose a non-empty PDF file.' });
+      return;
+    }
+    setFile(candidate);
+  };
+
+  const upload = () => {
+    if (!file || (hasCurrent && !window.confirm('Upload a corrected version for this test? Check the patient, order and reason before continuing.'))) return;
+    void run('upload', async () => {
+      const r = await labService.uploadReport(order.id, test.id, file, reason.trim() || null, setStage);
       setFile(null);
       setReason('');
       setInputKey(k => k + 1);
@@ -334,9 +404,10 @@ const TestReports: React.FC<{
         : `${formatBytes(r.finalSize)}${r.note ? ` · ${r.note}` : ''}`;
       return `Report uploaded for ${test.name}. ${sizes}. It stays hidden from the patient until verified and released.`;
     });
+  };
 
   return (
-    <li className="rounded-2xl border border-line bg-white p-4">
+    <li className="rounded-xl border border-line bg-white p-4">
       <p className="text-sm font-medium text-ink-900">{test.name}</p>
       {reports.length === 0 && <p className="mt-1 text-[13px] text-ink-500">No report uploaded.</p>}
       <ul className="mt-2 space-y-2">
@@ -348,7 +419,9 @@ const TestReports: React.FC<{
               <span className="text-ink-700">v{r.version_number}</span>
               <Badge size="sm" variant={badge.variant}>{r.status === 'pending_verification' && r.verified_at ? 'Verified · not released' : badge.label}</Badge>
               <span className="text-ink-500">{r.file_name}</span>
-              {r.correction_reason && <span className="text-ink-500">· {r.correction_reason}</span>}
+              {r.correction_reason && <span className="text-ink-600">{r.status === 'rejected' ? 'Rejection reason' : 'Correction reason'} · {r.correction_reason}</span>}
+              {r.published_at && <span className="text-ink-600">Released {prettyDate(r.published_at)}</span>}
+              {!r.published_at && r.verified_at && <span className="text-ink-600">Verified {prettyDate(r.verified_at)}</span>}
               {canOpen && (
                 <Button size="sm" variant="ghost" leftIcon={<FileText className="h-3.5 w-3.5" />} disabled={busy !== null} onClick={() => run(`open-${r.id}`, async () => labService.openReport(r.storage_key))}>
                   View
@@ -389,11 +462,15 @@ const TestReports: React.FC<{
         })}
       </ul>
       {canUpload && (
-        <div className="mt-3 flex flex-wrap items-end gap-2">
+        <div className="mt-3 flex flex-wrap items-end gap-2 rounded-lg border border-dashed border-line p-3"
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); if (busy === null) selectFile(e.dataTransfer.files[0] ?? null); }}>
+          <p className="w-full text-xs text-ink-600">{order.patient_name} · {order.order_number} · {test.name}. Choose or drop a PDF here.</p>
           <div className="min-w-0">
             <label htmlFor={`file-${order.id}-${test.id}`} className="field-label">{hasCurrent ? 'Upload corrected version (PDF)' : 'Upload report (PDF)'}</label>
-            <input key={inputKey} id={`file-${order.id}-${test.id}`} type="file" accept="application/pdf,.pdf" disabled={busy !== null} onChange={e => setFile(e.target.files?.[0] ?? null)} className="max-w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-800" />
+            <input key={inputKey} id={`file-${order.id}-${test.id}`} type="file" accept="application/pdf,.pdf" disabled={busy !== null} onChange={e => selectFile(e.target.files?.[0] ?? null)} className="max-w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-800" />
           </div>
+          {file && previewUrl && <p className="w-full break-words text-xs text-ink-700">{file.name} · {formatBytes(file.size)} · <a className="link" href={previewUrl} target="_blank" rel="noopener noreferrer">Preview PDF</a></p>}
           {hasCurrent && (
             <div>
               <label htmlFor={`reason-${order.id}-${test.id}`} className="field-label">Reason for new version</label>
@@ -447,6 +524,7 @@ const WalkInView: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const walkInLock = useRef(false);
   const [done, setDone] = useState<string | null>(null);
   const [key, setKey] = useState(newBookingKey);
   useEffect(() => setKey(newBookingKey()), [JSON.stringify(cart), name, phone, gender, mode]);
@@ -464,9 +542,12 @@ const WalkInView: React.FC<{ onDone: () => void }> = ({ onDone }) => {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (walkInLock.current) return;
     setFormError(null);
     if (!name.trim() || !isValidIndianPhone(phone)) return setFormError('Enter the patient’s name and a valid 10-digit mobile number.');
     if (!preview.lines.length || preview.conflicts.length) return setFormError(preview.conflicts[0] || 'Choose at least one test.');
+    if (mode && !window.confirm('Register this order and record ' + formatPaise(preview.totalPaise) + ' received by ' + mode.toUpperCase() + '?')) return;
+    walkInLock.current = true;
     setBusy(true);
     try {
       const order = await labService.walkIn(cart, { patientName: name.trim(), phone, gender: gender || null }, mode || null, key);
@@ -479,6 +560,7 @@ const WalkInView: React.FC<{ onDone: () => void }> = ({ onDone }) => {
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Could not register the order.');
     } finally {
+      walkInLock.current = false;
       setBusy(false);
     }
   };
@@ -560,9 +642,15 @@ const WalkInView: React.FC<{ onDone: () => void }> = ({ onDone }) => {
 const CatalogueView: React.FC = () => {
   const { role } = useAuth();
   const { data, error, reload } = useCatalogue();
+  const [search, setSearch] = useState('');
+  const [saving, setSaving] = useState(false);
+  const lock = useRef(false);
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const save = async (fn: () => Promise<void>, ok: string) => {
+    if (lock.current) return;
+    lock.current = true;
+    setSaving(true);
     setMsg(null);
     try {
       await fn();
@@ -570,33 +658,47 @@ const CatalogueView: React.FC = () => {
       reload();
     } catch (e) {
       setMsg({ type: 'error', text: e instanceof Error ? e.message : 'Could not save.' });
+    } finally {
+      lock.current = false;
+      setSaving(false);
     }
   };
 
   if (error) return <Alert type="error">{error}</Alert>;
   if (!data) return <MedicalLoader label="Loading catalogue…" />;
 
+  const q = search.trim().toLowerCase();
+  const tests = data.tests.filter(test => [test.test_code, test.name, test.category].some(value => value.toLowerCase().includes(q)));
+  const packages = data.packages.filter(pkg => [pkg.package_code, pkg.name, ...pkg.tests.map(t => t.name)].some(value => value.toLowerCase().includes(q)));
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {msg && <Alert type={msg.type}>{msg.text}</Alert>}
       <Alert type="info" className="text-sm">
         Price changes apply to new orders only — existing orders keep the price they were booked at. Fill in sample type, turnaround and preparation only once verified; untick <strong>Demo</strong> when an item is real.
       </Alert>
-      {role === 'admin' && <HomeCollectionSettings config={data.config} onSaved={reload} />}
+      {role === 'admin' && <details className="rounded-xl border border-line bg-white p-4">
+        <summary className="cursor-pointer font-semibold text-ink-900">Home collection settings</summary>
+        <div className="mt-3"><HomeCollectionSettings config={data.config} onSaved={reload} /></div>
+      </details>}
+      <label className="block max-w-sm text-sm font-medium">Search catalogue
+        <input className="field-control" type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Name, code or category" />
+      </label>
+      <fieldset disabled={saving} className="min-w-0 space-y-4">
       <Panel title="Tests" flush>
         <ul className="divide-y divide-line">
-          {data.tests.map(t => <TestRow key={t.id} test={t} onSave={row => save(() => labService.saveTest({ id: t.id, ...row }), `${t.name} saved.`)} />)}
+          {tests.map(t => <TestRow key={t.id} test={t} onSave={row => save(() => labService.saveTest({ id: t.id, ...row }), `${t.name} saved.`)} />)}
           <TestRow onSave={row => save(() => labService.saveTest(row), 'Test added.')} />
         </ul>
       </Panel>
-      <Panel title="Packages" flush>
+      <Panel title="Packages" description={data.config.duplicate_test_rule === 'skip_individual' ? 'A test already included in a selected package is skipped at checkout.' : 'Remove duplicate tests before checking out with a package.'} flush>
         <ul className="divide-y divide-line">
-          {data.packages.map(p => (
+          {packages.map(p => (
             <PackageRow key={p.id} pkg={p} tests={data.tests} onSave={(row, ids) => save(() => labService.savePackage({ id: p.id, ...row }, ids), `${p.name} saved.`)} />
           ))}
           <PackageRow tests={data.tests} onSave={(row, ids) => save(() => labService.savePackage(row, ids), 'Package added.')} />
         </ul>
       </Panel>
+      </fieldset>
     </div>
   );
 };
@@ -653,6 +755,9 @@ const HomeCollectionSettings: React.FC<{ config: LabConfig; onSaved: () => void 
   );
 };
 
+const validPrice = (price: number | undefined) => price !== undefined && Number.isFinite(price) && price >= 0 && price <= 1000000 && Math.abs(price * 100 - Math.round(price * 100)) < 1e-6;
+const validCode = (code: string | undefined) => /^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(code?.trim().toUpperCase() ?? '');
+
 const blankTest: Partial<LabTest> = { test_code: '', name: '', category: '', price: 0, specimen_type: null, turnaround_hours: null, preparation: null, description: null, is_active: true, is_demo: false };
 
 const TestRow: React.FC<{ test?: LabTest; onSave: (row: Partial<LabTest>) => void }> = ({ test, onSave }) => {
@@ -666,6 +771,7 @@ const TestRow: React.FC<{ test?: LabTest; onSave: (row: Partial<LabTest>) => voi
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full cursor-pointer items-center justify-between gap-3 text-left text-sm">
         <span className="font-medium text-ink-900">
           {test ? test.name : '+ Add a test'}
+          {test && <span className="ml-2 text-xs font-normal text-ink-600">{test.test_code} · {test.category}</span>}
           {test && !test.is_active && <Badge size="sm" variant="neutral" className="ml-2">Unavailable</Badge>}
           {test?.is_demo && <Badge size="sm" variant="warning" className="ml-2">Demo</Badge>}
         </span>
@@ -685,7 +791,7 @@ const TestRow: React.FC<{ test?: LabTest; onSave: (row: Partial<LabTest>) => voi
             <label className="flex items-center gap-2"><input type="checkbox" checked={row.is_active ?? true} onChange={e => set('is_active', e.target.checked)} className="accent-brand-700" /> Available</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={row.fasting_required ?? false} onChange={e => set('fasting_required', e.target.checked)} className="accent-brand-700" /> Fasting required (verified)</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={row.is_demo ?? false} onChange={e => set('is_demo', e.target.checked)} className="accent-brand-700" /> Demo data</label>
-            <Button size="sm" className="ml-auto" disabled={!row.name || !row.category || !row.test_code || (row.price ?? -1) < 0} onClick={() => onSave(row)}>Save</Button>
+            <Button size="sm" className="ml-auto" disabled={!row.name?.trim() || !row.category?.trim() || (!test && !validCode(row.test_code)) || !validPrice(row.price)} onClick={() => onSave({ ...row, name: row.name?.trim(), category: row.category?.trim(), test_code: test?.test_code ?? row.test_code?.trim().toUpperCase() })}>Save</Button>
           </div>
         </div>
       )}
@@ -696,6 +802,7 @@ const TestRow: React.FC<{ test?: LabTest; onSave: (row: Partial<LabTest>) => voi
 const PackageRow: React.FC<{ pkg?: LabPackage; tests: LabTest[]; onSave: (row: Partial<LabPackage>, testIds: string[]) => void }> = ({ pkg, tests, onSave }) => {
   const [row, setRow] = useState<Partial<LabPackage>>(pkg ? { package_code: pkg.package_code, name: pkg.name, description: pkg.description, preparation: pkg.preparation, price: pkg.price, is_active: pkg.is_active, is_demo: pkg.is_demo } : { package_code: '', name: '', price: 0, is_active: true, is_demo: false });
   const [ids, setIds] = useState<string[]>(pkg?.tests.map(t => t.id) ?? []);
+  const [testSearch, setTestSearch] = useState('');
   const [open, setOpen] = useState(false);
   const set = <K extends keyof LabPackage>(k: K, v: LabPackage[K]) => setRow(r => ({ ...r, [k]: v }));
   const id = pkg?.id ?? 'newpkg';
@@ -705,6 +812,7 @@ const PackageRow: React.FC<{ pkg?: LabPackage; tests: LabTest[]; onSave: (row: P
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full cursor-pointer items-center justify-between gap-3 text-left text-sm">
         <span className="font-medium text-ink-900">
           {pkg ? pkg.name : '+ Add a package'}
+          {pkg && <span className="ml-2 text-xs font-normal text-ink-600">{pkg.package_code} · {pkg.tests.length} tests</span>}
           {pkg && !pkg.is_active && <Badge size="sm" variant="neutral" className="ml-2">Unavailable</Badge>}
           {pkg?.is_demo && <Badge size="sm" variant="warning" className="ml-2">Demo</Badge>}
         </span>
@@ -718,9 +826,10 @@ const PackageRow: React.FC<{ pkg?: LabPackage; tests: LabTest[]; onSave: (row: P
           <Field id={`${id}-desc`} label="Description" value={row.description ?? ''} onChange={v => set('description', v || null)} wide />
           <Field id={`${id}-prep`} label="Preparation (verified)" value={row.preparation ?? ''} onChange={v => set('preparation', v || null)} wide />
           <fieldset className="sm:col-span-3">
-            <legend className="field-label">Included tests</legend>
-            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-              {tests.map(t => (
+            <legend className="field-label">Included tests ({ids.length} selected)</legend>
+            <input type="search" aria-label="Find tests to include" className="field-control mb-2 max-w-sm" value={testSearch} onChange={e => setTestSearch(e.target.value)} placeholder="Find a test" />
+            <div className="grid max-h-48 grid-cols-1 gap-1.5 overflow-auto sm:grid-cols-2">
+              {tests.filter(test => ids.includes(test.id) || (test.name + ' ' + test.test_code).toLowerCase().includes(testSearch.trim().toLowerCase())).map(t => (
                 <label key={t.id} className="flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={ids.includes(t.id)} onChange={e => setIds(s => (e.target.checked ? [...s, t.id] : s.filter(x => x !== t.id)))} className="accent-brand-700" />
                   {t.name}
@@ -731,7 +840,7 @@ const PackageRow: React.FC<{ pkg?: LabPackage; tests: LabTest[]; onSave: (row: P
           <div className="flex flex-wrap items-center gap-4 text-sm sm:col-span-3">
             <label className="flex items-center gap-2"><input type="checkbox" checked={row.is_active ?? true} onChange={e => set('is_active', e.target.checked)} className="accent-brand-700" /> Available</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={row.is_demo ?? false} onChange={e => set('is_demo', e.target.checked)} className="accent-brand-700" /> Demo data</label>
-            <Button size="sm" className="ml-auto" disabled={!row.name || !row.package_code || ids.length === 0} onClick={() => onSave(row, ids)}>Save</Button>
+            <Button size="sm" className="ml-auto" disabled={!row.name?.trim() || (!pkg && !validCode(row.package_code)) || !validPrice(row.price) || ids.length === 0} onClick={() => onSave({ ...row, name: row.name?.trim(), package_code: pkg?.package_code ?? row.package_code?.trim().toUpperCase() }, ids)}>Save</Button>
           </div>
         </div>
       )}

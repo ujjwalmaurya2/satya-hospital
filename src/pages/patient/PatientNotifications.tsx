@@ -1,0 +1,134 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Bell, BellOff, ChevronRight } from 'lucide-react';
+import { Alert } from '../../components/common/Alert';
+import { Button, LinkButton } from '../../components/common/Button';
+import { EmptyState } from '../../components/common/EmptyState';
+import { MedicalLoader } from '../../components/common/MedicalLoader';
+import { PageHeader, Panel } from '../../components/dashboard/Dashboard';
+import { prettyDate } from '../../components/patient/PatientUI';
+import { useAuth } from '../../context/AuthContext';
+import { InstallAppButton } from '../../pwa/Pwa';
+import {
+  announcementDestinations, disableDevicePush, enableDevicePush, notificationService, pushInstalled,
+  pushSupported, reconcileDevicePush, type Announcement,
+} from '../../services/notificationService';
+
+export function PatientNotifications() {
+  const { isLiveSession, user } = useAuth();
+  const [inbox, setInbox] = useState<Announcement[] | null>(null);
+  const [page, setPage] = useState(0);
+  const [problem, setProblem] = useState('');
+  const [pushError, setPushError] = useState('');
+  const [pushKey, setPushKey] = useState<string | null>(null);
+  const [pushReady, setPushReady] = useState(false);
+  const [enabled, setEnabled] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [permission, setPermission] = useState<NotificationPermission>(() => pushSupported() ? Notification.permission : 'default');
+  const [marking, setMarking] = useState<string | null>(null);
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!isLiveSession) return;
+    let current = true;
+    setInbox(null);
+    setProblem('');
+    const load = () => {
+      void notificationService.inbox(page).then(rows => { if (current) { setInbox(rows); setProblem(''); } })
+        .catch(error => { if (current) setProblem(error.message); });
+    };
+    load();
+    window.addEventListener('focus', load);
+    return () => { current = false; window.removeEventListener('focus', load); };
+  }, [isLiveSession, page, userId]);
+
+  useEffect(() => {
+    if (!isLiveSession || !userId || !pushSupported()) return;
+    let current = true;
+    const refresh = () => {
+      setPermission(Notification.permission);
+      void notificationService.config().then(config => { if (current) setPushKey(config.publicKey); })
+        .catch(() => { if (current) setPushKey(null); })
+        .finally(() => { if (current) setPushReady(true); });
+      void reconcileDevicePush(userId).then(active => { if (current) setEnabled(active); })
+        .catch(() => { if (current) setPushError('Could not refresh this device’s notification setting.'); });
+    };
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => { current = false; window.removeEventListener('focus', refresh); };
+  }, [isLiveSession, userId]);
+
+  const changePush = useCallback(async () => {
+    if (!userId || pushBusy) return;
+    setPushBusy(true);
+    setPushError('');
+    try {
+      if (enabled) { await disableDevicePush(); setEnabled(false); }
+      else if (pushKey) setEnabled(await enableDevicePush(userId, pushKey));
+    } catch (error) {
+      setPushError(error instanceof Error ? error.message : 'Could not update notifications on this device.');
+    } finally {
+      setPermission(Notification.permission);
+      setPushBusy(false);
+    }
+  }, [enabled, pushBusy, pushKey, userId]);
+
+  const markRead = async (id: string) => {
+    if (marking) return;
+    setMarking(id);
+    setProblem('');
+    try {
+      await notificationService.markRead(id);
+      setInbox(rows => rows?.map(row => row.id === id ? { ...row, reads: [{ read_at: new Date().toISOString() }] } : row) ?? null);
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : 'Could not mark this notification as read.');
+    } finally { setMarking(null); }
+  };
+
+  if (!isLiveSession) return <Alert type="info">Sign in to your patient account to read hospital notifications.</Alert>;
+
+  return (
+    <div className="space-y-5">
+      <PageHeader title="Notifications" description="Hospital announcements and updates for your patient account." />
+      <Panel title="Device notifications">
+        <p className="mb-3 text-sm text-ink-700">Get a brief alert on this device when the hospital posts an update. Open your account to read it.</p>
+        {pushError && <Alert type="error" className="mb-3">{pushError}</Alert>}
+        {!pushInstalled() ? <div className="flex flex-wrap items-center gap-3"><p className="text-sm text-ink-600">Open the installed app to enable device notifications.</p><InstallAppButton /></div>
+          : !pushSupported() ? <p className="text-sm text-ink-600">Device notifications are unavailable in this browser. Updates still appear below.</p>
+          : permission === 'denied' ? <p className="text-sm text-ink-600">Notifications are blocked. Allow them in your device or browser settings, then reopen the app.</p>
+          : !pushReady ? <p className="text-sm text-ink-600">Checking availability…</p>
+          : !pushKey && !enabled ? <p className="text-sm text-ink-600">Device notifications are not configured yet. You can read updates below.</p>
+          : <Button size="sm" variant={enabled ? 'outline' : 'primary'} isLoading={pushBusy} loadingText="Updating…" onClick={changePush}
+              leftIcon={enabled ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}>
+              {enabled ? 'Disable device notifications' : 'Enable notifications'}
+            </Button>}
+      </Panel>
+      {problem && <Alert type="error">{problem}</Alert>}
+      <Panel title="Inbox" flush>
+        {inbox === null && !problem && <MedicalLoader label="Loading notifications…" />}
+        {inbox?.length === 0 && <EmptyState title="No notifications yet" description="Hospital announcements will appear here." icon={<Bell className="h-5 w-5" />} />}
+        {inbox && inbox.length > 0 && <ul className="divide-y divide-line">
+          {inbox.slice(0, 20).map(note => {
+            const unread = !note.reads?.length;
+            const destination = announcementDestinations.find(([url]) => url === note.destination);
+            return <li key={note.id} className="space-y-2 px-5 py-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-semibold text-ink-900">{note.title}</h3>
+                {unread && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-900">Unread</span>}
+                <time dateTime={note.created_at} className="text-xs text-ink-600">{prettyDate(note.created_at, { dateStyle: 'medium', timeStyle: 'short' })}</time>
+              </div>
+              <p className="whitespace-pre-wrap break-words text-sm text-ink-700">{note.body}</p>
+              <div className="flex flex-wrap gap-2">
+                {destination && <LinkButton size="sm" variant="soft" to={destination[0]} rightIcon={<ChevronRight className="h-4 w-4" />}>{destination[1]}</LinkButton>}
+                {unread && <Button size="sm" variant="ghost" disabled={Boolean(marking)} onClick={() => void markRead(note.id)}>Mark as read</Button>}
+              </div>
+            </li>;
+          })}
+        </ul>}
+        {(page > 0 || (inbox?.length ?? 0) > 20) && <div className="flex justify-between border-t border-line p-3">
+          <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage(n => n - 1)}>Previous</Button>
+          <Button size="sm" variant="outline" disabled={(inbox?.length ?? 0) <= 20} onClick={() => setPage(n => n + 1)}>Next</Button>
+        </div>}
+      </Panel>
+    </div>
+  );
+}

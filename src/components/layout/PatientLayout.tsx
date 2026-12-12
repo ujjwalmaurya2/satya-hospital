@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CalendarCheck, CalendarDays, FileText, FlaskConical, Home, LogOut, Microscope, ShieldCheck, UserRound } from 'lucide-react';
+import { Bell, CalendarCheck, CalendarDays, FileText, FlaskConical, Home, LogOut, Microscope, ShieldCheck, UserRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { LinkButton } from '../common/Button';
 import { BrandMark } from '../site/BrandMark';
@@ -16,6 +16,7 @@ const tabs = [
   { label: 'Lab orders', path: '/patient/lab-orders', icon: <FlaskConical className="h-4 w-4" /> },
   { label: 'Lab reports', path: '/patient/reports', icon: <Microscope className="h-4 w-4" /> },
   { label: 'Prescriptions', path: '/patient/prescriptions', icon: <FileText className="h-4 w-4" /> },
+  { label: 'Notifications', path: '/patient/notifications', icon: <Bell className="h-4 w-4" /> },
   { label: 'Profile', path: '/patient/profile', icon: <UserRound className="h-4 w-4" /> },
   { label: 'Privacy', path: '/patient/consent-and-privacy', icon: <ShieldCheck className="h-4 w-4" /> },
 ];
@@ -46,6 +47,9 @@ export const PatientLayout: React.FC = () => {
                 {patientProfile?.patientId && <p className="font-mono text-[11px] text-ink-500">{patientProfile.patientId}</p>}
               </div>
             </div>
+            <Link to="/patient/notifications" aria-label="Notifications" title="Notifications" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-600 hover:bg-ink-50 focus-visible:outline-brand-700">
+              <Bell className="h-5 w-5" aria-hidden="true" />
+            </Link>
             <button
               type="button"
               onClick={handleLogout}
@@ -85,7 +89,7 @@ export const PatientLayout: React.FC = () => {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <Suspense fallback={<PageFallback />}>
-          <Outlet />
+          <Outlet key={user?.id} />
         </Suspense>
       </main>
 

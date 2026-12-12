@@ -213,7 +213,8 @@ export const DoctorDashboard: React.FC = () => {
         </Panel>
       )}
 
-      {live && (pendingError || (pendingDocs && pendingDocs.length > 0)) && (
+      <section id="documents-to-verify" className="scroll-mt-20">
+      {live && (
         <Panel title="Documents awaiting your sign-off" description="Scans uploaded at reception. Verifying one makes it visible to the patient.">
           <div className="p-4 sm:p-5">
             <RecordsList docs={pendingDocs} error={pendingError} showPatient onVerify={async d => { await receptionService.verifyDocument(d.id); await loadPending(); }} />
@@ -221,7 +222,8 @@ export const DoctorDashboard: React.FC = () => {
         </Panel>
       )}
 
-      <Panel flush title="OPD queue" description="Same list as the reception desk, in token order. Updates automatically.">
+      </section>
+      <Panel id="consultations" className="scroll-mt-20" flush title="OPD queue" description="Same list as the reception desk, in token order. Updates automatically.">
         <div className="border-b border-line px-5 py-3 sm:px-6">
           <Segmented
             value={view}

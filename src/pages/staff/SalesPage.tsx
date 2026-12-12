@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Download, Printer, RefreshCw, Search, TriangleAlert } from 'lucide-react';
 import { Alert } from '../../components/common/Alert';
 import { Badge } from '../../components/common/Badge';
@@ -38,7 +39,10 @@ export const SalesPage: React.FC = () => {
   const fixed: Service | null = role === 'reception' ? 'opd' : role === 'pathology' ? 'pathology' : null;
   const today = getHospitalTodayDate();
 
-  const [category, setCategory] = useState<Service | 'total'>(fixed ?? 'total');
+  const [params, setParams] = useSearchParams();
+  const selected = params.get('service');
+  const category: Service | 'total' = fixed ?? (selected === 'opd' || selected === 'pathology' ? selected : 'total');
+  const setCategory = (value: Service | 'total') => setParams(value === 'total' ? {} : { service: value });
   const [filter, setFilter] = useState<DateFilter>('today');
   const [customDate, setCustomDate] = useState(today);
   const [rangeFrom, setRangeFrom] = useState(today);
@@ -207,7 +211,7 @@ export const SalesPage: React.FC = () => {
       )}
 
       {/* Filters */}
-      <Panel>
+      <Panel flush>
         <div className="space-y-3 p-4 sm:p-5">
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1" role="group" aria-label="Reporting period">
             {DATE_FILTERS.map(f => (
@@ -236,14 +240,14 @@ export const SalesPage: React.FC = () => {
                 </div>
               </>
             )}
-            <div>
-              <label htmlFor="s-channel" className="field-label">Payment channel</label>
-              <select id="s-channel" value={channel} onChange={e => setChannel(e.target.value as Channel | '')} className="field-control w-auto">
+            <details open={channel ? true : undefined} className="text-sm text-ink-700">
+              <summary className="cursor-pointer py-2 font-medium">Payment channel{channel ? ' · filtered' : ''}</summary>
+              <select aria-label="Payment channel" value={channel} onChange={e => setChannel(e.target.value as Channel | '')} className="field-control w-auto">
                 <option value="">All channels</option>
-                <option value="online">Online</option>
-                <option value="counter">Offline (counter)</option>
+                <option value="online">Online Razorpay</option>
+                <option value="counter">Cash or UPI at counter</option>
               </select>
-            </div>
+            </details>
           </div>
         </div>
       </Panel>
@@ -286,7 +290,7 @@ export const SalesPage: React.FC = () => {
 
       {/* Reconciliation (Super Admin) */}
       {role === 'admin' && issues.length > 0 && (
-        <Alert type="warning" title="Records needing reconciliation">
+        <section id="reconciliation" className="scroll-mt-20"><Alert type="warning" title="Records needing reconciliation">
           <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
             {issues.map(([k, v]) => (
               <li key={k}>
@@ -295,7 +299,7 @@ export const SalesPage: React.FC = () => {
             ))}
           </ul>
           <p className="mt-2 text-[13px]">These are shown as they are; nothing is adjusted automatically.</p>
-        </Alert>
+        </Alert></section>
       )}
 
       {/* Transactions */}

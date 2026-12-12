@@ -1,9 +1,10 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
 import { UserProfile, UserRole, PatientProfile } from '../types';
 import { demoAccounts, initialPatientProfiles } from '../data/mockData';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { auditLogger } from '../lib/audit';
 import { STAFF_UNAUTHORIZED } from '../lib/access';
+import { disableDevicePush, reconcileDevicePush } from '../services/notificationService';
 
 interface AuthContextType {
   user: UserProfile | null;
@@ -34,7 +35,8 @@ const STAFF_ROLES: UserRole[] = ['reception', 'doctor', 'pathology', 'admin'];
 
 async function fetchLiveProfile(userId: string): Promise<{ user: UserProfile; patient: PatientProfile | null } | null> {
   if (!supabase) return null;
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+  const { data: profile, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+  if (error) throw new Error('Could not verify your hospital account. Check your connection and try again.');
   if (!profile) return null;
 
   const userObj: UserProfile = {
@@ -85,6 +87,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isLiveSession, setIsLiveSession] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const sessionEpoch = useRef(0);
 
   const applyLiveProfile = (live: { user: UserProfile; patient: PatientProfile | null }) => {
     setAuthError(null);
@@ -108,21 +111,34 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // Initialize session on mount
   useEffect(() => {
+    let active = true;
     async function initAuth() {
+      const epoch = sessionEpoch.current;
+      if (!navigator.onLine && supabase) {
+        setIsLoading(false);
+        return;
+      }
       setIsLoading(true);
 
       // Check live Supabase session if configured
       if (isSupabaseConfigured && supabase) {
         try {
-          const { data: { session } } = await supabase.auth.getSession();
+          const { data: { session }, error } = await supabase.auth.getSession();
+          if (!active || epoch !== sessionEpoch.current) return;
+          if (error) throw error;
           if (session?.user) {
             const live = await fetchLiveProfile(session.user.id);
+            if (!active || epoch !== sessionEpoch.current) return;
             if (live && live.user.isActive) {
               applyLiveProfile(live);
               setIsLoading(false);
               return;
             }
             await rejectSession(live);
+          } else {
+            setIsLiveSession(false);
+            setUser(null);
+            setPatientProfile(null);
           }
         } catch (err) {
           console.warn('Error reading live Supabase session:', err);
@@ -154,18 +170,32 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     initAuth();
+    const revalidate = () => {
+      if (supabase) void initAuth();
+    };
+    window.addEventListener('online', revalidate);
 
     // Magic-link redirects land with a session in the URL; pick it up here.
     const sub = supabase?.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session?.user) {
         const userId = session.user.id;
+        const epoch = sessionEpoch.current;
         // Defer: supabase-js must not be awaited inside this callback.
         setTimeout(async () => {
-          const live = await fetchLiveProfile(userId);
-          if (live && live.user.isActive) applyLiveProfile(live);
-          else await rejectSession(live);
+          if (!navigator.onLine || !active || epoch !== sessionEpoch.current) return;
+          try {
+            const live = await fetchLiveProfile(userId);
+            if (!active || epoch !== sessionEpoch.current) return;
+            if (live && live.user.isActive) applyLiveProfile(live);
+            else await rejectSession(live);
+          } catch {
+            if (active && epoch === sessionEpoch.current) setAuthError('Could not verify your hospital account. Check your connection and try again.');
+          }
         }, 0);
       } else if (event === 'SIGNED_OUT') {
+        sessionEpoch.current += 1;
+        localStorage.removeItem(AUTH_USER_KEY);
+        localStorage.removeItem(AUTH_PATIENT_KEY);
         setIsLiveSession(prev => {
           if (prev) {
             setUser(null);
@@ -176,8 +206,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
     });
 
-    return () => sub?.data.subscription.unsubscribe();
+    return () => {
+      active = false;
+      window.removeEventListener('online', revalidate);
+      sub?.data.subscription.unsubscribe();
+    };
   }, []);
+
+  const liveAccount = isLiveSession ? user?.id : undefined;
+  useEffect(() => {
+    if (liveAccount && navigator.onLine) void reconcileDevicePush(liveAccount).catch(() => {});
+  }, [liveAccount]);
 
   const signInWithEmail = async (email: string, password: string): Promise<UserProfile> => {
     if (!isSupabaseConfigured || !supabase) {
@@ -331,6 +370,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const logout = async () => {
+    sessionEpoch.current += 1;
     if (user) {
       auditLogger.record({
         actorId: user.id,
@@ -344,6 +384,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     if (isSupabaseConfigured && supabase) {
+      if (isLiveSession && user?.role === 'patient') {
+        await Promise.race([
+          disableDevicePush().catch(() => {}),
+          new Promise<void>(resolve => window.setTimeout(resolve, 4000)),
+        ]);
+      }
       await supabase.auth.signOut();
     }
 

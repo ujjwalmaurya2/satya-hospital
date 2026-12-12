@@ -19,3 +19,6 @@ verify_jwt = false
 
 [functions.private-documents]
 verify_jwt = false
+
+[functions.patient-notifications]
+verify_jwt = false

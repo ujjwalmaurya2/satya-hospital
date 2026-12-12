@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Activity, IndianRupee, ExternalLink, FolderOpen, ListOrdered, LogOut, LucideIcon, Menu, Stethoscope, X, FlaskConical } from 'lucide-react';
+import { Activity, Bell, ClipboardCheck, Settings, ShieldCheck, Users, IndianRupee, ExternalLink, FolderOpen, ListOrdered, LogOut, LucideIcon, Menu, Stethoscope, X, FlaskConical } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { UserRole } from '../../types';
 import { homePathForRole, ROLE_LABEL } from '../../lib/access';
@@ -20,23 +20,34 @@ interface NavItem {
 
 const NAV: Record<Exclude<UserRole, 'patient'>, NavItem[]> = {
   reception: [
-    { label: 'Queue desk', short: 'OPD queue', path: '/staff', icon: ListOrdered },
+    { label: 'Today’s queue', short: 'OPD queue', path: '/staff', icon: ListOrdered },
+    { label: 'Appointments & patients', short: 'Appointments', path: '/reception', icon: FolderOpen },
     { label: 'Pathology orders', short: 'Lab orders', path: '/lab-orders', icon: FlaskConical },
-    { label: 'Records & uploads', short: 'Records', path: '/reception', icon: FolderOpen },
-    { label: 'OPD sales', short: 'Sales', path: '/sales', icon: IndianRupee },
+    { label: 'OPD collections', short: 'Collections', path: '/sales', icon: IndianRupee },
   ],
-  doctor: [{ label: 'Consultations', short: 'Consults', path: '/doctor', icon: Stethoscope }],
+  doctor: [
+    { label: 'Today’s patients', short: 'Patients', path: '/doctor', icon: Stethoscope },
+    { label: 'Consultation queue', short: 'Consults', path: '/doctor#consultations', icon: ListOrdered },
+    { label: 'Documents to verify', short: 'Verify', path: '/doctor#documents-to-verify', icon: ClipboardCheck },
+  ],
   pathology: [
-    { label: 'Pathology orders', short: 'Lab orders', path: '/lab-orders', icon: FlaskConical },
-    { label: 'Lab sales', short: 'Sales', path: '/sales', icon: IndianRupee },
+    { label: 'Pathology dashboard', short: 'Pathology', path: '/lab-orders', icon: FlaskConical },
+    { label: 'Lab orders & samples', short: 'Samples', path: '/lab-orders?filter=collection', icon: ListOrdered },
+    { label: 'Reports & verification', short: 'Reports', path: '/lab-orders?filter=verify', icon: ClipboardCheck },
+    { label: 'Lab collections', short: 'Collections', path: '/sales', icon: IndianRupee },
+    { label: 'Tests & packages', short: 'Catalogue', path: '/lab-orders?view=catalogue', icon: FolderOpen },
   ],
   admin: [
     { label: 'Overview', short: 'Overview', path: '/admin', icon: Activity },
-    { label: 'Sales & Revenue', short: 'Sales', path: '/sales', icon: IndianRupee },
-    { label: 'Queue desk', short: 'OPD queue', path: '/staff', icon: ListOrdered },
-    { label: 'Pathology orders', short: 'Lab orders', path: '/lab-orders', icon: FlaskConical },
-    { label: 'Consultations', short: 'Consults', path: '/doctor', icon: Stethoscope },
-    { label: 'Records & uploads', short: 'Records', path: '/reception', icon: FolderOpen },
+    { label: 'Reception & queue', short: 'OPD queue', path: '/staff', icon: ListOrdered },
+    { label: 'Pathology', short: 'Pathology', path: '/lab-orders', icon: FlaskConical },
+    { label: 'Sales & payments', short: 'Sales', path: '/sales', icon: IndianRupee },
+    { label: 'OPD & appointments', short: 'Appointments', path: '/reception', icon: FolderOpen },
+    { label: 'Doctor workspace', short: 'Consults', path: '/doctor', icon: Stethoscope },
+    { label: 'Notifications', short: 'Notifications', path: '/admin/notifications', icon: Bell },
+    { label: 'Staff & access', short: 'Staff', path: '/admin?tab=staff', icon: Users },
+    { label: 'Reports & audit', short: 'Audit', path: '/admin?tab=audit', icon: ShieldCheck },
+    { label: 'Settings & integrations', short: 'Settings', path: '/admin?tab=settings', icon: Settings },
   ],
 };
 
@@ -56,7 +67,10 @@ export const StaffLayout: React.FC = () => {
   const items = role === 'patient' ? [] : NAV[role];
   const tabs = items.slice(0, 4);
 
-  useEffect(() => setOpen(false), [location.pathname]);
+  const current = location.pathname + location.search + location.hash;
+  const activePath = items.find(item => item.path === current)?.path ?? location.pathname;
+  const activeClass = (path: string, base: string, on: string, off: string) => cn(base, path === activePath ? on : off);
+  useEffect(() => setOpen(false), [current]);
 
   useEffect(() => {
     if (!open) return;
@@ -75,42 +89,33 @@ export const StaffLayout: React.FC = () => {
       <Link to={homePathForRole(role)} className="flex items-center gap-3 px-5 pt-6 pb-5" onClick={onNavigate}>
         <BrandLogoMark className="h-9 w-auto shrink-0" />
         <span className="leading-tight">
-          <span className="block text-[15px] font-bold tracking-tight text-white">Satya Hospital</span>
-          <span className="block text-xs text-white/50">Staff workspace</span>
+          <span className="block text-[15px] font-bold tracking-tight text-ink-900">Satya Hospital</span>
+          <span className="block text-xs text-ink-600">Staff workspace</span>
         </span>
       </Link>
 
       <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-3 py-2">
-        <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/35">Workspace</p>
+        <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-500">Workspace</p>
         <ul className="space-y-0.5">
           {items.map(item => (
             <li key={item.path}>
-              <NavLink
+              <Link
                 to={item.path}
-                end
+                aria-current={activePath === item.path ? 'page' : undefined}
                 onClick={onNavigate}
-                className={({ isActive }) =>
-                  cn(
-                    'relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
-                    isActive ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'
-                  )
-                }
+                className={activeClass(item.path, 'flex h-10 items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-brand-700',
+                  'bg-brand-50 text-brand-900', 'text-ink-700 hover:bg-ink-50 hover:text-ink-900')}
               >
-                {({ isActive }) => (
-                  <>
-                    {isActive && <span className="absolute -left-3 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-400" aria-hidden="true" />}
-                    <item.icon className={cn('h-[18px] w-[18px]', isActive && 'text-brand-300')} aria-hidden="true" />
-                    {item.label}
-                  </>
-                )}
-              </NavLink>
+                <item.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                {item.label}
+              </Link>
             </li>
           ))}
         </ul>
 
         {showRoleSwitcher && (
           <div className="mt-8 px-3">
-            <p className="pb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/35">Demo role</p>
+            <p className="pb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-500">Demo role</p>
             <div className="grid grid-cols-2 gap-1.5">
               {(['reception', 'doctor', 'pathology', 'admin'] as UserRole[]).map(r => (
                 <button
@@ -124,7 +129,7 @@ export const StaffLayout: React.FC = () => {
                   }}
                   className={cn(
                     'h-8 rounded-lg text-xs font-medium transition-colors cursor-pointer',
-                    role === r ? 'bg-brand-500/20 text-brand-200 ring-1 ring-inset ring-brand-400/40' : 'bg-white/5 text-white/55 hover:text-white'
+                    role === r ? 'bg-brand-100 text-brand-900 ring-1 ring-inset ring-brand-200' : 'bg-ink-50 text-ink-700 hover:text-ink-900'
                   )}
                 >
                   {ROLE_LABEL[r]}
@@ -135,20 +140,20 @@ export const StaffLayout: React.FC = () => {
         )}
       </nav>
 
-      <div className="border-t border-white/10 p-3">
-        <Link to="/" className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] text-white/50 hover:text-white" onClick={onNavigate}>
+      <div className="border-t border-line p-3">
+        <Link to="/" className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] text-ink-600 hover:text-ink-900" onClick={onNavigate}>
           <ExternalLink className="h-4 w-4" aria-hidden="true" /> Public website
         </Link>
-        <div className="mt-2 flex items-center gap-3 rounded-xl bg-white/5 p-3">
-          <Avatar name={user?.fullName || 'Staff'} size="sm" className="from-brand-400/30 to-leaf-400/30 text-white" />
+        <div className="mt-2 flex items-center gap-3 rounded-xl bg-ink-50 p-3">
+          <Avatar name={user?.fullName || 'Staff'} size="sm" className="from-brand-400/30 to-leaf-400/30 text-ink-900" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-white">{user?.fullName || 'Staff member'}</p>
-            <p className="truncate text-xs text-white/50">{ROLE_LABEL[role]}</p>
+            <p className="truncate text-sm font-medium text-ink-900">{user?.fullName || 'Staff member'}</p>
+            <p className="truncate text-xs text-ink-600">{ROLE_LABEL[role]}</p>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-white/50 hover:bg-white/10 hover:text-white cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-600 hover:bg-ink-100 hover:text-ink-900 cursor-pointer"
             aria-label="Sign out"
             title="Sign out"
           >
@@ -160,8 +165,8 @@ export const StaffLayout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#F6F8F9] lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-ink-900 lg:block">{sidebar()}</aside>
+    <div className="min-h-screen bg-[#F6F8F9] lg:pl-56">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 border-r border-line bg-white lg:block">{sidebar()}</aside>
 
       <AnimatePresence>
         {open && (
@@ -171,7 +176,7 @@ export const StaffLayout: React.FC = () => {
               role="dialog"
               aria-modal="true"
               aria-label="Workspace menu"
-              className="absolute inset-y-0 left-0 w-72 max-w-[85%] bg-ink-900 shadow-float"
+              className="absolute inset-y-0 left-0 w-72 max-w-[85%] bg-white shadow-float"
               initial={reduce ? { opacity: 0 } : { x: '-100%' }}
               animate={reduce ? { opacity: 1 } : { x: 0 }}
               exit={reduce ? { opacity: 0 } : { x: '-100%' }}
@@ -180,7 +185,7 @@ export const StaffLayout: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="absolute right-3 top-5 flex h-9 w-9 items-center justify-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white cursor-pointer"
+                className="absolute right-3 top-5 flex h-9 w-9 items-center justify-center rounded-lg text-ink-600 hover:bg-ink-100 hover:text-ink-900 cursor-pointer"
                 aria-label="Close menu"
               >
                 <X className="h-5 w-5" />
@@ -213,7 +218,7 @@ export const StaffLayout: React.FC = () => {
         </div>
       </header>
 
-      <main className={cn('mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8', tabs.length > 1 && 'max-md:pb-[calc(var(--tabbar-space)+1.5rem)]')}>
+      <main className={cn('mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 sm:py-6 lg:px-6', tabs.length > 1 && 'max-md:pb-[calc(var(--tabbar-space)+1.5rem)]')}>
         <Suspense fallback={<PageFallback />}>
           <Outlet />
         </Suspense>
@@ -225,25 +230,14 @@ export const StaffLayout: React.FC = () => {
           <ul className="mx-auto grid h-16 max-w-md px-2" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
             {tabs.map(t => (
               <li key={t.path} className="flex">
-                <NavLink
-                  to={t.path}
-                  end
-                  className={({ isActive }) =>
-                    cn(
-                      'flex flex-1 flex-col items-center justify-center gap-1 rounded-2xl text-[11.5px] font-semibold transition-colors active:scale-95 motion-reduce:active:scale-100',
-                      isActive ? 'text-brand-800' : 'text-ink-500'
-                    )
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <span className={cn('flex h-8 w-14 items-center justify-center rounded-full transition-colors', isActive && 'bg-brand-100')}>
-                        <t.icon className="h-6 w-6" strokeWidth={isActive ? 2.2 : 1.9} aria-hidden="true" />
-                      </span>
-                      {t.short}
-                    </>
-                  )}
-                </NavLink>
+                <Link to={t.path} aria-current={activePath === t.path ? 'page' : undefined}
+                  className={activeClass(t.path, 'flex flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold',
+                    'text-brand-800', 'text-ink-600')}>
+                  <span className={cn('flex h-8 w-12 items-center justify-center rounded-full', activePath === t.path && 'bg-brand-100')}>
+                    <t.icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  {t.short}
+                </Link>
               </li>
             ))}
           </ul>

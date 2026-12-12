@@ -269,9 +269,9 @@ export const QueueDesk: React.FC = () => {
         </Panel>
 
         {isToday ? (
-          <WalkInForm today={today} onSubmit={input => desk.registerWalkIn(input)} />
+          <div id="walk-in" className="scroll-mt-20"><WalkInForm today={today} onSubmit={input => desk.registerWalkIn(input)} /></div>
         ) : (
-          <Panel title="Walk-in registration">
+          <Panel id="walk-in" title="Walk-in registration" className="scroll-mt-20">
             <p className="text-sm text-ink-600">Walk-in tokens can only be issued for today.</p>
             <Button variant="outline" size="sm" className="mt-4" onClick={() => desk.setViewDate(today)}>
               Back to today
@@ -280,7 +280,7 @@ export const QueueDesk: React.FC = () => {
         )}
       </div>
 
-      {desk.live && <PaymentCasesPanel today={today} canResolve={role === 'admin'} />}
+      {desk.live && <section id="payment-exceptions" className="scroll-mt-20"><PaymentCasesPanel today={today} canResolve={role === 'admin'} /></section>}
     </div>
   );
 };

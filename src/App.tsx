@@ -1,5 +1,6 @@
+import { ConnectedRoutes } from './pwa/Pwa';
 import React, { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { HospitalProvider } from './context/HospitalContext';
 
@@ -40,6 +41,8 @@ const LabOrderStatus = lazy(() => import('./pages/public/LabOrderStatus').then(m
 const PatientLogin = lazy(() => import('./pages/patient/PatientLogin').then(m => ({ default: m.PatientLogin })));
 const PatientDashboard = lazy(() => import('./pages/patient/PatientDashboard').then(m => ({ default: m.PatientDashboard })));
 const PatientAppointments = lazy(() => import('./pages/patient/PatientAppointments').then(m => ({ default: m.PatientAppointments })));
+const PatientNotifications = lazy(() => import('./pages/patient/PatientNotifications').then(m => ({ default: m.PatientNotifications })));
+const AdminNotifications = lazy(() => import('./pages/staff/AdminNotifications').then(m => ({ default: m.AdminNotifications })));
 const PatientReports = lazy(() => import('./pages/patient/PatientReports').then(m => ({ default: m.PatientReports })));
 const PatientPrescriptions = lazy(() => import('./pages/patient/PatientPrescriptions').then(m => ({ default: m.PatientPrescriptions })));
 const PatientProfilePage = lazy(() => import('./pages/patient/PatientProfile').then(m => ({ default: m.PatientProfilePage })));
@@ -99,7 +102,7 @@ export const App: React.FC = () => {
       <ScrollToTop />
       <AuthProvider>
         <HospitalProvider>
-          <Routes>
+          <ConnectedRoutes>
             {/* PUBLIC MULTI-PAGE ROUTES */}
             <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
             <Route path="/about" element={<PublicLayout><About /></PublicLayout>} />
@@ -139,6 +142,7 @@ export const App: React.FC = () => {
               <Route path="dashboard" element={<PatientDashboard />} />
               <Route path="appointments" element={<PatientAppointments />} />
               <Route path="reports" element={<PatientReports />} />
+              <Route path="notifications" element={<PatientNotifications />} />
               <Route path="lab-orders" element={<PatientLabOrders />} />
               <Route path="prescriptions" element={<PatientPrescriptions />} />
               <Route path="profile" element={<PatientProfilePage />} />
@@ -152,6 +156,7 @@ export const App: React.FC = () => {
             <Route element={<RequireRole roles={ALL_STAFF_ROLES}><StaffLayout /></RequireRole>}>
               <Route path="/staff" element={<RequireRole roles={ROUTE_ROLES.staffDesk}><QueueDesk /></RequireRole>} />
               <Route path="/admin" element={<RequireRole roles={ROUTE_ROLES.admin}><AdminDashboard /></RequireRole>} />
+              <Route path="/admin/notifications" element={<RequireRole roles={ROUTE_ROLES.admin}><AdminNotifications /></RequireRole>} />
               <Route path="/reception" element={<RequireRole roles={ROUTE_ROLES.reception}><ReceptionDashboard /></RequireRole>} />
               <Route path="/doctor" element={<RequireRole roles={ROUTE_ROLES.doctor}><DoctorDashboard /></RequireRole>} />
               {/* The old browser-only lab worklist is retired; reports live on the Pathology orders desk. */}
@@ -162,7 +167,7 @@ export const App: React.FC = () => {
 
             {/* 404 CATCH ALL */}
             <Route path="*" element={<PublicLayout><NotFound /></PublicLayout>} />
-          </Routes>
+          </ConnectedRoutes>
         </HospitalProvider>
       </AuthProvider>
     </BrowserRouter>

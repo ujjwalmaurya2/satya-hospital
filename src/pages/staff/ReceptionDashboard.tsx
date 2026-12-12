@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ExternalLink, RefreshCw, Search, Upload, UserPlus } from 'lucide-react';
 import { Alert } from '../../components/common/Alert';
 import { Badge } from '../../components/common/Badge';
@@ -47,7 +47,9 @@ export const ReceptionDashboard: React.FC = () => {
   const { isLiveSession } = useAuth();
   const { settings } = useHospital();
   const live = isSupabaseConfigured && isLiveSession;
-  const [tab, setTab] = useState<Tab>('appointments');
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = (['patients', 'records', 'enquiries'] as const).find(value => value === params.get('tab')) ?? 'appointments';
+  const setTab = (value: Tab) => setParams(value === 'appointments' ? {} : { tab: value });
   const [newEnquiries, setNewEnquiries] = useState(0);
   const [openPatient, setOpenPatient] = useState<PatientRow | null>(null);
 
