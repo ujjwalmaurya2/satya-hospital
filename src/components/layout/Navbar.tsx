@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -565,9 +566,9 @@ export const Navbar: React.FC = () => {
       </div>
 
       {/* Mobile drawer */}
-      <AnimatePresence>
+      {createPortal(<AnimatePresence>
         {mobileOpen && (
-          <div className="lg:hidden fixed inset-0 z-50" id="mobile-menu">
+          <div className="fixed inset-0 z-[60] lg:hidden" id="mobile-menu">
             <motion.div
               className="absolute inset-0 bg-ink-950/40 backdrop-blur-[2px]"
               initial={{ opacity: 0 }}
@@ -584,9 +585,9 @@ export const Navbar: React.FC = () => {
               animate={reduce ? { opacity: 1 } : { x: 0 }}
               exit={reduce ? { opacity: 0 } : { x: '100%' }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute right-0 top-0 flex h-[100dvh] w-[88%] max-w-sm flex-col bg-white shadow-float"
+              className="absolute right-0 top-0 flex h-[100dvh] w-[88%] max-w-sm flex-col overflow-y-auto overscroll-contain bg-white shadow-float"
             >
-              <div className="flex h-16 items-center justify-between border-b border-line px-5">
+              <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
                 <BrandMark compact />
                 <button
                   ref={closeButtonRef}
@@ -599,7 +600,7 @@ export const Navbar: React.FC = () => {
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-3 py-4">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
                 <nav aria-label="Primary mobile">
                   <ul>
                     {primaryNavItems.map(item => {
@@ -642,7 +643,7 @@ export const Navbar: React.FC = () => {
                 ))}
               </div>
 
-              <div className="border-t border-line p-4 space-y-2.5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <div className="shrink-0 space-y-2.5 border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <LinkButton to="/book-appointment" size="lg" className="w-full" leftIcon={<CalendarCheck className="w-[18px] h-[18px]" />}>
                   Book appointment
                 </LinkButton>
@@ -658,7 +659,7 @@ export const Navbar: React.FC = () => {
                   </a>
                   <Link
                     to={account.to}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line-strong text-sm font-semibold text-ink-800"
+                    className="inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-full border border-line-strong px-2 text-sm font-semibold text-ink-800 [&>svg]:shrink-0"
                   >
                     {account.icon} <span className="truncate">{account.label}</span>
                   </Link>
@@ -670,7 +671,7 @@ export const Navbar: React.FC = () => {
             </motion.aside>
           </div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </header>
   );
 };
