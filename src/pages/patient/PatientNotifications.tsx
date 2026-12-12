@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, BellOff, ChevronRight } from 'lucide-react';
 import { Alert } from '../../components/common/Alert';
 import { Button, LinkButton } from '../../components/common/Button';
@@ -24,6 +24,7 @@ export function PatientNotifications() {
   const [pushReady, setPushReady] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
+  const changingPush = useRef(false);
   const [permission, setPermission] = useState<NotificationPermission>(() => pushSupported() ? Notification.permission : 'default');
   const [marking, setMarking] = useState<string | null>(null);
   const userId = user?.id;
@@ -50,17 +51,20 @@ export function PatientNotifications() {
       if (current) setPushRegistration(registration);
     };
     const refresh = () => {
+      if (changingPush.current) return;
       setPermission(Notification.permission);
       void notificationService.config().then(async ({ publicKey }) => {
-        if (!current) return;
+        if (!current || changingPush.current) return;
         setPushKey(publicKey);
         const active = await reconcileDevicePush(userId, publicKey);
-        if (!current) return;
+        if (!current || changingPush.current) return;
         setEnabled(active);
         setPushError('');
         if (publicKey) {
           await prepare(publicKey);
-          void navigator.serviceWorker.ready.then(() => { if (current) return prepare(publicKey); }).catch(() => {});
+          void navigator.serviceWorker.ready.then(() => {
+            if (current && !changingPush.current) return prepare(publicKey);
+          }).catch(() => {});
         }
       }).catch(() => {
         if (current) setPushError('Could not refresh this device’s notification setting.');
@@ -72,7 +76,8 @@ export function PatientNotifications() {
   }, [isLiveSession, userId]);
 
   const changePush = useCallback(async () => {
-    if (!userId || pushBusy) return;
+    if (!userId || changingPush.current) return;
+    changingPush.current = true;
     setPushBusy(true);
     setPushError('');
     try {
@@ -81,10 +86,11 @@ export function PatientNotifications() {
     } catch (error) {
       setPushError(error instanceof Error ? error.message : 'Could not update notifications on this device.');
     } finally {
+      changingPush.current = false;
       setPermission(Notification.permission);
       setPushBusy(false);
     }
-  }, [enabled, pushBusy, pushKey, pushRegistration, userId]);
+  }, [enabled, pushKey, pushRegistration, userId]);
 
   const markRead = async (id: string) => {
     if (marking) return;

@@ -215,6 +215,7 @@ BEGIN
   IF p_project_url IS NULL OR p_project_url !~ '^https://[a-z0-9]{20}\.supabase\.co$' THEN
     RAISE EXCEPTION 'Enter the HTTPS Supabase project URL.';
   END IF;
+  CREATE SCHEMA IF NOT EXISTS vault;
   CREATE EXTENSION IF NOT EXISTS supabase_vault WITH SCHEMA vault;
   CREATE EXTENSION IF NOT EXISTS pg_net;
   CREATE EXTENSION IF NOT EXISTS pg_cron;
