@@ -217,8 +217,8 @@ BEGIN
   END IF;
   CREATE SCHEMA IF NOT EXISTS vault;
   CREATE EXTENSION IF NOT EXISTS supabase_vault WITH SCHEMA vault;
-  CREATE EXTENSION IF NOT EXISTS pg_net;
-  CREATE EXTENSION IF NOT EXISTS pg_cron;
+  CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions;
+  CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
   IF NOT EXISTS (SELECT 1 FROM vault.decrypted_secrets WHERE name = 'satya_patient_push_worker_token') THEN
     PERFORM vault.create_secret(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 'satya_patient_push_worker_token');
   END IF;
