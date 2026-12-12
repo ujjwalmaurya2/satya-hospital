@@ -1,5 +1,4 @@
 import webPush from 'npm:web-push@3.6.7';
-import { createECDH } from 'node:crypto';
 import { authenticate, serverClient } from '../_shared/auth.ts';
 import { corsHeaders, json } from '../_shared/http.ts';
 
@@ -28,18 +27,43 @@ function pushEndpoint(input: unknown): string | null {
   } catch { return null; }
 }
 
-function pushConfig() {
-  const publicKey = Deno.env.get('VAPID_PUBLIC_KEY')?.trim() ?? '';
-  const privateKey = Deno.env.get('VAPID_PRIVATE_KEY')?.trim() ?? '';
-  const subject = Deno.env.get('VAPID_SUBJECT')?.trim() ?? '';
-  if (publicKey.length !== 87 || privateKey.length !== 43 || !token.test(publicKey) ||
-      !token.test(privateKey) || !/^mailto:[^\s@]+@[^\s@]+$/.test(subject)) return null;
+type PushConfig = { publicKey: string; privateKey: string; subject: string };
+
+async function pushConfig(): Promise<{ config: PushConfig | null; issue: string | null }> {
+  const readKey = (name: string) => (Deno.env.get(name)?.trim() ?? '')
+    .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  const publicKey = readKey('VAPID_PUBLIC_KEY');
+  const privateKey = readKey('VAPID_PRIVATE_KEY');
+  if (publicKey.length !== 87 || !token.test(publicKey)) return { config: null, issue: 'VAPID_PUBLIC_KEY_FORMAT' };
+  if (privateKey.length !== 43 || !token.test(privateKey)) return { config: null, issue: 'VAPID_PRIVATE_KEY_FORMAT' };
+  const point = atob(publicKey.replaceAll('-', '+').replaceAll('_', '/') + '=');
+  if (point.length !== 65 || point.charCodeAt(0) !== 4) return { config: null, issue: 'VAPID_PUBLIC_KEY_FORMAT' };
+  const encode = (value: string) => btoa(value).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  const publicJwk = { kty: 'EC', crv: 'P-256', x: encode(point.slice(1, 33)), y: encode(point.slice(33)) };
+  const curve = { name: 'ECDSA', namedCurve: 'P-256' };
   try {
-    const keys = createECDH('prime256v1');
-    keys.setPrivateKey(privateKey, 'base64url');
-    if (keys.getPublicKey('base64url') !== publicKey) return null;
-  } catch { return null; }
-  return { publicKey, privateKey, subject };
+    const [verifier, signer] = await Promise.all([
+      crypto.subtle.importKey('jwk', publicJwk, curve, false, ['verify']),
+      crypto.subtle.importKey('jwk', { ...publicJwk, d: privateKey }, curve, false, ['sign']),
+    ]);
+    const check = new TextEncoder().encode('Satya Hospital VAPID key check');
+    const algorithm = { name: 'ECDSA', hash: 'SHA-256' };
+    const signature = await crypto.subtle.sign(algorithm, signer, check);
+    if (!await crypto.subtle.verify(algorithm, verifier, signature, check)) {
+      return { config: null, issue: 'VAPID_KEYS_INVALID_OR_MISMATCHED' };
+    }
+  } catch { return { config: null, issue: 'VAPID_KEYS_INVALID_OR_MISMATCHED' }; }
+  const contact = Deno.env.get('VAPID_SUBJECT')?.trim() ?? '';
+  const subject = /^[^\s@:/]+@[^\s@:/]+$/.test(contact) ? 'mailto:' + contact : contact;
+  if (!/^mailto:[^\s@]+@[^\s@]+$/.test(subject)) {
+    try {
+      const url = new URL(subject);
+      if (url.protocol !== 'https:' || url.username || url.password || url.hostname === 'localhost') {
+        return { config: null, issue: 'VAPID_SUBJECT_FORMAT' };
+      }
+    } catch { return { config: null, issue: 'VAPID_SUBJECT_FORMAT' }; }
+  }
+  return { config: { publicKey, privateKey, subject }, issue: null };
 }
 
 async function requestBody(req: Request) {
@@ -66,7 +90,7 @@ async function requestBody(req: Request) {
 
 type Subscription = { endpoint: string; user_id: string; p256dh: string; auth_secret: string };
 
-async function delivery(db: ReturnType<typeof serverClient>, announcementId: string, sub: Subscription, config: NonNullable<ReturnType<typeof pushConfig>>) {
+async function delivery(db: ReturnType<typeof serverClient>, announcementId: string, sub: Subscription, config: PushConfig) {
   let state = 'failed';
   let code: number | null = null;
   // Recheck membership immediately before sending and never use a redirected endpoint.
@@ -104,7 +128,7 @@ async function delivery(db: ReturnType<typeof serverClient>, announcementId: str
   }
 }
 
-async function dispatch(db: ReturnType<typeof serverClient>, id: string, config: NonNullable<ReturnType<typeof pushConfig>>) {
+async function dispatch(db: ReturnType<typeof serverClient>, id: string, config: PushConfig) {
   const { data, error } = await db.rpc('claim_patient_push_attempts', { p_id: id });
   if (error) throw new Error('Could not load the next push batch.');
   const results = await Promise.allSettled(((data ?? []) as Subscription[]).map(row => delivery(db, id, row, config)));
@@ -123,8 +147,8 @@ Deno.serve(async req => {
       const db = serverClient();
       const { data: authorized, error: authorizationError } = await db.rpc('authorize_patient_push_worker', { p_token: workerToken });
       if (authorizationError || authorized !== true) return response({ error: 'Worker authentication required.' }, 401);
-      const config = pushConfig();
-      if (!config) return response({ error: 'Push is not configured.' }, 503);
+      const { config, issue } = await pushConfig();
+      if (!config) return response({ error: 'Push is not configured.', issue }, 503);
       const { data, error } = await db.rpc('pending_patient_push_announcements');
       if (error) return response({ error: 'Push queue is unavailable.' }, 503);
       const results = await Promise.allSettled((data ?? []).map(({ id }: { id: string }) => dispatch(db, id, config)));
@@ -136,7 +160,7 @@ Deno.serve(async req => {
     const db = serverClient();
     const { data: profile } = await db.from('profiles').select('role, is_active').eq('id', session.userId).maybeSingle();
     if (!profile?.is_active) return response({ error: 'Notification access is unavailable.' }, 403);
-    const config = pushConfig();
+    const { config, issue } = await pushConfig();
 
     if (['config', 'subscribe', 'unsubscribe'].includes(body.action)) {
       if (profile.role !== 'patient') return response({ error: 'Patient access is required.' }, 403);
@@ -164,7 +188,7 @@ Deno.serve(async req => {
       const page = Number.isInteger(body.page) && body.page >= 0 && body.page <= 1000 ? body.page : 0;
       const { data, error } = await db.rpc('patient_push_history', { p_page: page });
       return error ? response({ error: 'Notification history is unavailable. Check the Supabase migration.' }, 503)
-        : response({ history: data ?? [], pushConfigured: Boolean(config) });
+        : response({ history: data ?? [], pushConfigured: Boolean(config), pushSetupIssue: issue });
     }
     if (typeof body.id !== 'string' || !uuid.test(body.id)) return response({ error: 'Invalid notification reference.' }, 400);
     if (body.action === 'publish') {
