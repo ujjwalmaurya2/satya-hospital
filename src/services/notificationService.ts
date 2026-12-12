@@ -7,6 +7,8 @@ export const announcementDestinations = [
   ['/patient/appointments', 'My appointments'], ['/patient/reports', 'Lab reports'],
 ] as const;
 
+export const notificationDestinations = [...announcementDestinations, ['/patient/prescriptions', 'Prescriptions']] as const;
+
 export type Announcement = {
   id: string; title: string; body: string; destination: string; created_at: string;
   reads: { read_at: string }[];
@@ -55,9 +57,12 @@ export function pushSupported() {
   return Boolean(window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
 }
 
-export function pushInstalled() {
-  return matchMedia('(display-mode: standalone)').matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+export function needsPushInstallation() {
+  // iPadOS can send a desktop-style user agent in Safari.
+  const appleMobile = /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+    (/^Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  return appleMobile && !matchMedia('(display-mode: standalone)').matches &&
+    (navigator as Navigator & { standalone?: boolean }).standalone !== true;
 }
 
 function readOwner() {
@@ -82,7 +87,7 @@ export async function disableDevicePush() {
   }
 }
 
-export async function reconcileDevicePush(userId: string) {
+export async function reconcileDevicePush(userId: string, publicKey?: string | null) {
   const owner = readOwner();
   if (!owner || !pushSupported()) return false;
   const sub = await currentSubscription();
@@ -91,37 +96,42 @@ export async function reconcileDevicePush(userId: string) {
     localStorage.removeItem(deviceOwner);
     return false;
   }
+  const key = publicKey === undefined ? (await notificationService.config()).publicKey : publicKey;
+  if (!key || !usesPushKey(sub, decodePushKey(key))) return false;
   if (navigator.onLine) await request({ action: 'subscribe', ...sub.toJSON() });
   return true;
 }
 
-export async function enableDevicePush(userId: string, publicKey: string) {
-  if (!pushSupported() || !pushInstalled()) throw new Error('Open the installed app to enable push notifications.');
-  const permission = await Notification.requestPermission();
-  if (permission !== 'granted') return false;
-  const registration = await navigator.serviceWorker.getRegistration('/');
-  if (!registration?.active) throw new Error('The installed app is still getting ready. Try again after reloading.');
-  let subscription = await registration.pushManager.getSubscription();
-  if (subscription && readOwner() !== userId) {
-    await subscription.unsubscribe();
-    subscription = null;
-  }
+function decodePushKey(publicKey: string) {
   const padded = publicKey.replaceAll('-', '+').replaceAll('_', '/');
-  const raw = atob(padded.padEnd(Math.ceil(padded.length / 4) * 4, '='));
-  const key = Uint8Array.from(raw, char => char.charCodeAt(0));
-  if (subscription && subscription.options.applicationServerKey) {
-    const previous = new Uint8Array(subscription.options.applicationServerKey);
-    if (previous.length !== key.length || previous.some((value, index) => value !== key[index])) {
-      await disableDevicePush();
-      subscription = null;
-    }
+  return Uint8Array.from(atob(padded.padEnd(Math.ceil(padded.length / 4) * 4, '=')), char => char.charCodeAt(0));
+}
+
+function usesPushKey(subscription: PushSubscription, key: Uint8Array) {
+  const previous = subscription.options.applicationServerKey;
+  return !previous || (previous.byteLength === key.length && new Uint8Array(previous).every((value, index) => value === key[index]));
+}
+
+export async function preparePushRegistration(userId: string, publicKey: string) {
+  const registration = await navigator.serviceWorker.getRegistration('/');
+  if (!registration?.active) return null;
+  const subscription = await registration.pushManager.getSubscription();
+  if (subscription && (readOwner() !== userId || !usesPushKey(subscription, decodePushKey(publicKey)))) {
+    await disableDevicePush();
+    if (await registration.pushManager.getSubscription()) throw new Error('Could not replace the previous device subscription.');
   }
-  const selected = subscription ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  return registration;
+}
+
+export async function enableDevicePush(userId: string, publicKey: string, registration: ServiceWorkerRegistration) {
+  if (!pushSupported() || needsPushInstallation()) throw new Error('Open the installed app to enable push notifications.');
+  // Start the permission request within the tap's activation, including on iOS.
+  const selected = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodePushKey(publicKey) });
   try {
     await request({ action: 'subscribe', ...selected.toJSON() });
     localStorage.setItem(deviceOwner, userId);
   } catch (error) {
-    if (!subscription) await selected.unsubscribe().catch(() => {});
+    await selected.unsubscribe().catch(() => {});
     throw error;
   }
   return true;

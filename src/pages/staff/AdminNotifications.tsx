@@ -30,6 +30,9 @@ export function AdminNotifications() {
       const records = await notificationService.history(page);
       setHistory(records.history);
       setReady(records.pushConfigured);
+      if (records.pushConfigured && !pendingId.current) {
+        setDraft(current => !current.title && !current.body ? { ...current, channel: 'push' } : current);
+      }
     } catch (error) {
       setProblem(error instanceof Error ? error.message : 'Could not load notification history.');
     }
@@ -59,17 +62,13 @@ export function AdminNotifications() {
         setConfirmation('Completed the queued push attempts. Check provider outcomes in history.');
       } else {
         pendingId.current ||= crypto.randomUUID();
-        const record = await notificationService.publish({ id: pendingId.current, ...draft, title: draft.title.trim(), body: draft.body.trim() });
+        await notificationService.publish({ id: pendingId.current, ...draft, title: draft.title.trim(), body: draft.body.trim() });
         published = true;
         const push = draft.channel === 'push';
-        setDraft(initialDraft);
+        setDraft({ ...initialDraft, channel: ready ? 'push' : 'inbox' });
         pendingId.current = '';
         setPreview(false);
-        setConfirmation(push ? 'Published to the patient inbox. Sending device alerts…' : 'Published to the patient inbox.');
-        if (push) {
-          await dispatch(record.id);
-          setConfirmation('Published to the patient inbox. Check push provider outcomes in history.');
-        }
+        setConfirmation(push ? 'Published to the patient inbox. Device alerts are queued for background delivery.' : 'Published to the patient inbox.');
       }
     } catch (error) {
       const detail = error instanceof Error ? error.message : 'Could not complete the request.';

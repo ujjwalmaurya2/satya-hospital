@@ -112,7 +112,17 @@ self.addEventListener('notificationclick', event => {
     const url = new URL('/patient/notifications', self.location.origin).href;
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const existing = clients.find(client => client.url === url);
-    if (existing) await existing.focus();
-    else await self.clients.openWindow(url);
+    if (existing) { await existing.focus(); return; }
+    // Reuse a patient window without interrupting public bookings or staff work.
+    const patient = clients.find(client => {
+      const current = new URL(client.url);
+      return current.origin === self.location.origin && current.pathname.startsWith('/patient/') &&
+        current.pathname !== '/patient/login';
+    });
+    if (patient) {
+      const opened = await patient.navigate(url).catch(() => null);
+      if (opened) { await opened.focus(); return; }
+    }
+    await self.clients.openWindow(url);
   })());
 });

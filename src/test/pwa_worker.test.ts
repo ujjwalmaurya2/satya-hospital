@@ -3,7 +3,7 @@ import { runInNewContext } from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
 import { offlinePublicPaths } from '../pwa/publicPaths';
 
-function worker() {
+function worker(windows: unknown[] = []) {
   const handlers = new Map<string, (event: any) => void>();
   const match = vi.fn(async (url: string) => new Response(url));
   const fetch = vi.fn(async () => { throw new Error('Network unavailable'); });
@@ -24,7 +24,7 @@ function worker() {
     self: {
       addEventListener: (name: string, fn: (event: any) => void) => handlers.set(name, fn),
       location: { origin: 'https://hospital.example' },
-      clients: { claim, matchAll: async () => [], openWindow },
+      clients: { claim, matchAll: async () => windows, openWindow },
       registration: { showNotification }, skipWaiting,
     },
     fetch, caches, URL, Response, Set,
@@ -82,5 +82,15 @@ describe('installed app service worker', () => {
     }));
     await simulate('notificationclick', { notification: { close: vi.fn(), data: { path: '//outside.example' } } });
     expect(openWindow).toHaveBeenCalledWith('https://hospital.example/patient/notifications');
+  });
+
+  it('opens the inbox in the existing patient window when a phone alert is tapped', async () => {
+    const focus = vi.fn();
+    const navigate = vi.fn(async () => ({ focus }));
+    const { simulate, openWindow } = worker([{ url: 'https://hospital.example/patient/profile', navigate }]);
+    await simulate('notificationclick', { notification: { close: vi.fn() } });
+    expect(navigate).toHaveBeenCalledWith('https://hospital.example/patient/notifications');
+    expect(focus).toHaveBeenCalledOnce();
+    expect(openWindow).not.toHaveBeenCalled();
   });
 });

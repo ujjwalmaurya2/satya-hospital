@@ -23,7 +23,7 @@ export function usePatientDocumentOpener() {
 export function prettyDate(iso: string, opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) {
   const d = new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('en-IN', { ...opts, timeZone: 'Asia/Kolkata' });
+  return new Intl.DateTimeFormat('en-IN', { ...opts, timeZone: 'Asia/Kolkata' }).format(d);
 }
 
 const ACTIVE = new Set(['booked', 'checked_in', 'in_consultation']);

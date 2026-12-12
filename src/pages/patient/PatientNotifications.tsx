@@ -9,8 +9,8 @@ import { prettyDate } from '../../components/patient/PatientUI';
 import { useAuth } from '../../context/AuthContext';
 import { InstallAppButton } from '../../pwa/Pwa';
 import {
-  announcementDestinations, disableDevicePush, enableDevicePush, notificationService, pushInstalled,
-  pushSupported, reconcileDevicePush, type Announcement,
+  notificationDestinations, disableDevicePush, enableDevicePush, notificationService, needsPushInstallation,
+  pushSupported, preparePushRegistration, reconcileDevicePush, type Announcement,
 } from '../../services/notificationService';
 
 export function PatientNotifications() {
@@ -20,6 +20,7 @@ export function PatientNotifications() {
   const [problem, setProblem] = useState('');
   const [pushError, setPushError] = useState('');
   const [pushKey, setPushKey] = useState<string | null>(null);
+  const [pushRegistration, setPushRegistration] = useState<ServiceWorkerRegistration | null>(null);
   const [pushReady, setPushReady] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
@@ -42,15 +43,28 @@ export function PatientNotifications() {
   }, [isLiveSession, page, userId]);
 
   useEffect(() => {
-    if (!isLiveSession || !userId || !pushSupported()) return;
+    if (!isLiveSession || !userId || !pushSupported() || needsPushInstallation()) return;
     let current = true;
+    const prepare = async (publicKey: string) => {
+      const registration = await preparePushRegistration(userId, publicKey);
+      if (current) setPushRegistration(registration);
+    };
     const refresh = () => {
       setPermission(Notification.permission);
-      void notificationService.config().then(config => { if (current) setPushKey(config.publicKey); })
-        .catch(() => { if (current) setPushKey(null); })
-        .finally(() => { if (current) setPushReady(true); });
-      void reconcileDevicePush(userId).then(active => { if (current) setEnabled(active); })
-        .catch(() => { if (current) setPushError('Could not refresh this device’s notification setting.'); });
+      void notificationService.config().then(async ({ publicKey }) => {
+        if (!current) return;
+        setPushKey(publicKey);
+        const active = await reconcileDevicePush(userId, publicKey);
+        if (!current) return;
+        setEnabled(active);
+        setPushError('');
+        if (publicKey) {
+          await prepare(publicKey);
+          void navigator.serviceWorker.ready.then(() => { if (current) return prepare(publicKey); }).catch(() => {});
+        }
+      }).catch(() => {
+        if (current) setPushError('Could not refresh this device’s notification setting.');
+      }).finally(() => { if (current) setPushReady(true); });
     };
     refresh();
     window.addEventListener('focus', refresh);
@@ -63,14 +77,14 @@ export function PatientNotifications() {
     setPushError('');
     try {
       if (enabled) { await disableDevicePush(); setEnabled(false); }
-      else if (pushKey) setEnabled(await enableDevicePush(userId, pushKey));
+      else if (pushKey && pushRegistration) setEnabled(await enableDevicePush(userId, pushKey, pushRegistration));
     } catch (error) {
       setPushError(error instanceof Error ? error.message : 'Could not update notifications on this device.');
     } finally {
       setPermission(Notification.permission);
       setPushBusy(false);
     }
-  }, [enabled, pushBusy, pushKey, userId]);
+  }, [enabled, pushBusy, pushKey, pushRegistration, userId]);
 
   const markRead = async (id: string) => {
     if (marking) return;
@@ -92,11 +106,12 @@ export function PatientNotifications() {
       <Panel title="Device notifications">
         <p className="mb-3 text-sm text-ink-700">Get a brief alert on this device when the hospital posts an update. Open your account to read it.</p>
         {pushError && <Alert type="error" className="mb-3">{pushError}</Alert>}
-        {!pushInstalled() ? <div className="flex flex-wrap items-center gap-3"><p className="text-sm text-ink-600">Open the installed app to enable device notifications.</p><InstallAppButton /></div>
+        {needsPushInstallation() ? <div className="flex flex-wrap items-center gap-3"><p className="text-sm text-ink-600">Add Satya Hospital to your Home Screen and open it from there to enable notifications.</p><InstallAppButton /></div>
           : !pushSupported() ? <p className="text-sm text-ink-600">Device notifications are unavailable in this browser. Updates still appear below.</p>
           : permission === 'denied' ? <p className="text-sm text-ink-600">Notifications are blocked. Allow them in your device or browser settings, then reopen the app.</p>
           : !pushReady ? <p className="text-sm text-ink-600">Checking availability…</p>
           : !pushKey && !enabled ? <p className="text-sm text-ink-600">Device notifications are not configured yet. You can read updates below.</p>
+          : !pushRegistration && !enabled ? <p className="text-sm text-ink-600">Getting this device ready. If this continues, reload the app.</p>
           : <Button size="sm" variant={enabled ? 'outline' : 'primary'} isLoading={pushBusy} loadingText="Updating…" onClick={changePush}
               leftIcon={enabled ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}>
               {enabled ? 'Disable device notifications' : 'Enable notifications'}
@@ -109,7 +124,7 @@ export function PatientNotifications() {
         {inbox && inbox.length > 0 && <ul className="divide-y divide-line">
           {inbox.slice(0, 20).map(note => {
             const unread = !note.reads?.length;
-            const destination = announcementDestinations.find(([url]) => url === note.destination);
+            const destination = notificationDestinations.find(([url]) => url === note.destination);
             return <li key={note.id} className="space-y-2 px-5 py-4">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-semibold text-ink-900">{note.title}</h3>

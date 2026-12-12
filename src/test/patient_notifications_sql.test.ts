@@ -11,6 +11,7 @@ const service = { role: 'service_role' } as const;
 const id = '00000000-0000-4000-8000-000000000811';
 const endpoint = 'https://fcm.googleapis.com/fcm/send/local-test';
 const script = readFileSync(resolve('supabase/migrations/20261212000015_staff_settings_and_patient_notifications.sql'), 'utf8');
+const backgroundPush = readFileSync(resolve('supabase/migrations/20261213000016_patient_document_and_background_push.sql'), 'utf8');
 let db: Awaited<ReturnType<typeof createDb>>;
 const run = (caller: Caller, sql: string, args: unknown[] = []) => as(db, caller, sql, args);
 
@@ -18,6 +19,8 @@ beforeAll(async () => {
   db = await createDb();
   await db.exec(script);
   await db.exec(script);
+  await db.exec(backgroundPush);
+  await db.exec(backgroundPush);
   await createUser(db, admin.sub, 'admin@example.test', 'admin');
   await createUser(db, patient.sub, 'first@example.test');
   await createUser(db, other.sub, 'second@example.test');
@@ -80,4 +83,46 @@ it('saves package price and included tests together without writing invalid edit
   await expect(run(lab, sql, [key, { ...pkg, price: 999 }, '{' + id + '}'])).rejects.toThrow(/included tests/);
   expect((await db.query('SELECT name, price::int, (SELECT count(*)::int FROM public.pathology_package_tests WHERE package_id = $1) tests FROM public.pathology_packages WHERE id = $1', [key])).rows)
     .toEqual([{ name: 'Test package', price: 100, tests: 1 }]);
+});
+
+it('queues verified prescriptions and released reports only for the patient who can read them', async () => {
+  const profile = (await db.query<{ id: string }>(`INSERT INTO public.patient_profiles (profile_id, full_name, phone, gender)
+    VALUES ($1,'Synthetic patient','9000000000','female') RETURNING id`, [patient.sub])).rows[0].id;
+  const rx = '00000000-0000-4000-8000-000000000821';
+  const report = '00000000-0000-4000-8000-000000000822';
+  const otherEndpoint = 'https://fcm.googleapis.com/fcm/send/other-test-device';
+  await run(service, 'SELECT public.register_patient_push_subscription($1,$2,$3,$4)', [otherEndpoint, other.sub, 'c'.repeat(87), 'd'.repeat(22)]);
+  await db.query(`INSERT INTO public.medical_documents
+    (id, patient_profile_id, document_type, title, file_name, file_size, storage_key, uploader_id, uploader_role)
+    VALUES ($1,$2,'prescription','Synthetic prescription','fixture.pdf',100,'fixture-rx',$3,'admin')`, [rx, profile, admin.sub]);
+  await db.query(`INSERT INTO public.pathology_reports
+    (id, report_code, patient_profile_id, lab_accession_number, test_name, storage_key, file_name, file_size, uploaded_by)
+    VALUES ($1,'fixture-report',$2,'fixture-accession','Synthetic report','fixture-report','fixture.pdf',100,$3)`, [report, profile, lab.sub]);
+  const inbox = 'SELECT id,title,destination FROM public.patient_announcements ORDER BY destination';
+  expect((await run(patient, inbox)).rows).toHaveLength(1);
+
+  await db.query("UPDATE public.medical_documents SET verification_status = 'verified' WHERE id = $1", [rx]);
+  await db.query("UPDATE public.medical_documents SET verification_status = 'verified' WHERE id = $1", [rx]);
+  await db.query("UPDATE public.pathology_reports SET verified_at = now() WHERE id = $1", [report]);
+  expect((await run(patient, inbox)).rows).toHaveLength(2);
+  await db.query("UPDATE public.pathology_reports SET status = 'published', published_at = now() WHERE id = $1", [report]);
+  await db.query("UPDATE public.pathology_reports SET status = 'published' WHERE id = $1", [report]);
+
+  const notices = (await run(patient, inbox)).rows.filter(row => row.id !== id);
+  expect(notices.map(({ title, destination }) => ({ title, destination }))).toEqual([
+    { title: 'New prescription', destination: '/patient/prescriptions' },
+    { title: 'New lab report', destination: '/patient/reports' },
+  ]);
+  expect((await run(other, inbox)).rows).toHaveLength(1);
+  expect((await run(service, 'SELECT id FROM public.patient_push_history(0)')).rows).toEqual([{ id }]);
+  await run(other, 'SELECT public.mark_patient_announcement_read($1)', [notices[0].id]);
+  expect((await run(other, 'SELECT read_at FROM public.patient_announcement_reads')).rows).toHaveLength(0);
+  const pending = 'SELECT id FROM public.pending_patient_push_announcements()';
+  await expect(run(patient, pending)).rejects.toThrow(/permission denied/i);
+  expect((await run(service, pending)).rows).toHaveLength(2);
+  for (const notice of notices) {
+    const claim = 'SELECT endpoint,user_id FROM public.claim_patient_push_attempts($1)';
+    expect((await run(service, claim, [notice.id])).rows).toEqual([{ endpoint, user_id: patient.sub }]);
+    expect((await run(service, claim, [notice.id])).rows).toHaveLength(0);
+  }
 });
