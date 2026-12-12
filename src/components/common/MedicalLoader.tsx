@@ -1,6 +1,4 @@
 import React from 'react';
-import { LottiePlayer } from './LottiePlayer';
-import { LottieAssets } from '../../assets/lottie';
 import { Loader2 } from 'lucide-react';
 
 export interface MedicalLoaderProps {
@@ -28,20 +26,7 @@ export const MedicalLoader: React.FC<MedicalLoaderProps> = ({
         layout === 'vertical' ? 'flex-col gap-3 py-6' : 'flex-row gap-2.5 py-2'
       } text-[#193247] ${className}`}
     >
-      <LottiePlayer
-        animationData={LottieAssets.medicalSpinner}
-        width={size}
-        height={size}
-        ariaLabel={label}
-        loop={true}
-        autoplay={true}
-        fallback={
-          <Loader2 
-            className="text-[#168C8C] animate-spin" 
-            style={{ width: size * 0.7, height: size * 0.7 }} 
-          />
-        }
-      />
+      <Loader2 aria-hidden="true" className="text-brand-700 motion-safe:animate-spin" size={size * 0.7} />
       {label && (
         <span className="text-xs font-semibold text-[#647785] tracking-tight">
           {label}

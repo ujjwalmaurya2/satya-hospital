@@ -42,7 +42,7 @@ export const PatientLogin: React.FC = () => {
     <AuthShell
       title="Patient & family portal"
       description="See your child’s appointments, prescriptions and verified pathology reports."
-      image={{ src: '/images/newborn-care.jpg', alt: 'A doctor gently examining a baby while the mother watches', position: '60% center' }}
+      image={{ src: '/images/newborn-care-800.webp', alt: 'A doctor gently examining a baby while the mother watches', position: '60% center' }}
       quote={{ heading: 'Your family’s records, in one calm place.', text: 'Upcoming tokens, prescriptions and lab reports — available on any device.' }}
     >
       <div className="space-y-6">

@@ -1,5 +1,5 @@
 import { ConnectedRoutes } from './pwa/Pwa';
-import React, { lazy, Suspense } from 'react';
+import React, { Suspense } from 'react';
 import { BrowserRouter, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { HospitalProvider } from './context/HospitalContext';
@@ -11,52 +11,54 @@ import { PatientLayout } from './components/layout/PatientLayout';
 import { StaffLayout } from './components/layout/StaffLayout';
 
 // Public Pages
-import { Home } from './pages/public/Home';
-const About = lazy(() => import('./pages/public/About').then(m => ({ default: m.About })));
-const Services = lazy(() => import('./pages/public/Services').then(m => ({ default: m.Services })));
-const Doctors = lazy(() => import('./pages/public/Doctors').then(m => ({ default: m.Doctors })));
-const Pathology = lazy(() => import('./pages/public/Pathology').then(m => ({ default: m.Pathology })));
-const Contact = lazy(() => import('./pages/public/Contact').then(m => ({ default: m.Contact })));
-const BookAppointment = lazy(() => import('./pages/public/BookAppointment').then(m => ({ default: m.BookAppointment })));
-const BookingStatus = lazy(() => import('./pages/public/BookingStatus').then(m => ({ default: m.BookingStatus })));
-const Journey = lazy(() => import('./pages/public/Journey').then(m => ({ default: m.Journey })));
-const Facilities = lazy(() => import('./pages/public/Facilities').then(m => ({ default: m.Facilities })));
-const Gallery = lazy(() => import('./pages/public/Gallery').then(m => ({ default: m.Gallery })));
-const Testimonials = lazy(() => import('./pages/public/Testimonials').then(m => ({ default: m.Testimonials })));
-const News = lazy(() => import('./pages/public/News').then(m => ({ default: m.News })));
-const PediatricCare = lazy(() => import('./pages/public/PediatricCare').then(m => ({ default: m.PediatricCare })));
-const NewbornCare = lazy(() => import('./pages/public/NewbornCare').then(m => ({ default: m.NewbornCare })));
-const PrivacyPolicy = lazy(() => import('./pages/public/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })));
+import { HomeScreen } from './pages/public/HomeScreen';
+import { lazyRoute } from './lib/routePreload';
+import { RoutePreloader } from './components/layout/RoutePreloader';
+const About = lazyRoute('/about', () => import('./pages/public/About').then(m => ({ default: m.About })));
+const Services = lazyRoute(['/services', '/departments'], () => import('./pages/public/Services').then(m => ({ default: m.Services })));
+const Doctors = lazyRoute('/doctors', () => import('./pages/public/Doctors').then(m => ({ default: m.Doctors })));
+const Pathology = lazyRoute(['/pathology-lab', '/pathology'], () => import('./pages/public/Pathology').then(m => ({ default: m.Pathology })));
+const Contact = lazyRoute('/contact', () => import('./pages/public/Contact').then(m => ({ default: m.Contact })));
+const BookAppointment = lazyRoute('/book-appointment', () => import('./pages/public/BookAppointment').then(m => ({ default: m.BookAppointment })));
+const BookingStatus = lazyRoute('/booking/:reference', () => import('./pages/public/BookingStatus').then(m => ({ default: m.BookingStatus })));
+const Journey = lazyRoute('/journey', () => import('./pages/public/Journey').then(m => ({ default: m.Journey })));
+const Facilities = lazyRoute('/facilities', () => import('./pages/public/Facilities').then(m => ({ default: m.Facilities })));
+const Gallery = lazyRoute('/gallery', () => import('./pages/public/Gallery').then(m => ({ default: m.Gallery })));
+const Testimonials = lazyRoute('/testimonials', () => import('./pages/public/Testimonials').then(m => ({ default: m.Testimonials })));
+const News = lazyRoute('/news', () => import('./pages/public/News').then(m => ({ default: m.News })));
+const PediatricCare = lazyRoute('/pediatric-care', () => import('./pages/public/PediatricCare').then(m => ({ default: m.PediatricCare })));
+const NewbornCare = lazyRoute('/newborn-care', () => import('./pages/public/NewbornCare').then(m => ({ default: m.NewbornCare })));
+const PrivacyPolicy = lazyRoute('/privacy-policy', () => import('./pages/public/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })));
 import { ScrollToTop } from './components/common/ScrollToTop';
-const TermsAndConditions = lazy(() => import('./pages/public/TermsAndConditions').then(m => ({ default: m.TermsAndConditions })));
-const CancellationPolicy = lazy(() => import('./pages/public/CancellationPolicy').then(m => ({ default: m.CancellationPolicy })));
-const RefundPolicy = lazy(() => import('./pages/public/RefundPolicy').then(m => ({ default: m.RefundPolicy })));
-const Accessibility = lazy(() => import('./pages/public/Accessibility').then(m => ({ default: m.Accessibility })));
-const Disclaimer = lazy(() => import('./pages/public/Disclaimer').then(m => ({ default: m.Disclaimer })));
-const LabTests = lazy(() => import('./pages/public/LabTests').then(m => ({ default: m.LabTests })));
-const LabCheckout = lazy(() => import('./pages/public/LabCheckout').then(m => ({ default: m.LabCheckout })));
-const LabOrderStatus = lazy(() => import('./pages/public/LabOrderStatus').then(m => ({ default: m.LabOrderStatus })));
+const TermsAndConditions = lazyRoute('/terms-and-conditions', () => import('./pages/public/TermsAndConditions').then(m => ({ default: m.TermsAndConditions })));
+const CancellationPolicy = lazyRoute('/cancellation-policy', () => import('./pages/public/CancellationPolicy').then(m => ({ default: m.CancellationPolicy })));
+const RefundPolicy = lazyRoute('/refund-policy', () => import('./pages/public/RefundPolicy').then(m => ({ default: m.RefundPolicy })));
+const Accessibility = lazyRoute('/accessibility', () => import('./pages/public/Accessibility').then(m => ({ default: m.Accessibility })));
+const Disclaimer = lazyRoute('/disclaimer', () => import('./pages/public/Disclaimer').then(m => ({ default: m.Disclaimer })));
+const LabTests = lazyRoute('/lab-tests', () => import('./pages/public/LabTests').then(m => ({ default: m.LabTests })));
+const LabCheckout = lazyRoute('/lab-tests/checkout', () => import('./pages/public/LabCheckout').then(m => ({ default: m.LabCheckout })));
+const LabOrderStatus = lazyRoute('/lab-tests/orders/:orderNumber', () => import('./pages/public/LabOrderStatus').then(m => ({ default: m.LabOrderStatus })));
 
 // Patient Pages
-const PatientLogin = lazy(() => import('./pages/patient/PatientLogin').then(m => ({ default: m.PatientLogin })));
-const PatientDashboard = lazy(() => import('./pages/patient/PatientDashboard').then(m => ({ default: m.PatientDashboard })));
-const PatientAppointments = lazy(() => import('./pages/patient/PatientAppointments').then(m => ({ default: m.PatientAppointments })));
-const PatientNotifications = lazy(() => import('./pages/patient/PatientNotifications').then(m => ({ default: m.PatientNotifications })));
-const AdminNotifications = lazy(() => import('./pages/staff/AdminNotifications').then(m => ({ default: m.AdminNotifications })));
-const PatientReports = lazy(() => import('./pages/patient/PatientReports').then(m => ({ default: m.PatientReports })));
-const PatientPrescriptions = lazy(() => import('./pages/patient/PatientPrescriptions').then(m => ({ default: m.PatientPrescriptions })));
-const PatientProfilePage = lazy(() => import('./pages/patient/PatientProfile').then(m => ({ default: m.PatientProfilePage })));
-const PatientConsent = lazy(() => import('./pages/patient/PatientConsent').then(m => ({ default: m.PatientConsent })));
-const PatientLabOrders = lazy(() => import('./pages/patient/PatientLabOrders').then(m => ({ default: m.PatientLabOrders })));
+const PatientLogin = lazyRoute('/patient/login', () => import('./pages/patient/PatientLogin').then(m => ({ default: m.PatientLogin })));
+const PatientDashboard = lazyRoute('/patient/dashboard', () => import('./pages/patient/PatientDashboard').then(m => ({ default: m.PatientDashboard })));
+const PatientAppointments = lazyRoute('/patient/appointments', () => import('./pages/patient/PatientAppointments').then(m => ({ default: m.PatientAppointments })));
+const PatientNotifications = lazyRoute('/patient/notifications', () => import('./pages/patient/PatientNotifications').then(m => ({ default: m.PatientNotifications })));
+const AdminNotifications = lazyRoute('/admin/notifications', () => import('./pages/staff/AdminNotifications').then(m => ({ default: m.AdminNotifications })));
+const PatientReports = lazyRoute('/patient/reports', () => import('./pages/patient/PatientReports').then(m => ({ default: m.PatientReports })));
+const PatientPrescriptions = lazyRoute('/patient/prescriptions', () => import('./pages/patient/PatientPrescriptions').then(m => ({ default: m.PatientPrescriptions })));
+const PatientProfilePage = lazyRoute('/patient/profile', () => import('./pages/patient/PatientProfile').then(m => ({ default: m.PatientProfilePage })));
+const PatientConsent = lazyRoute('/patient/consent-and-privacy', () => import('./pages/patient/PatientConsent').then(m => ({ default: m.PatientConsent })));
+const PatientLabOrders = lazyRoute('/patient/lab-orders', () => import('./pages/patient/PatientLabOrders').then(m => ({ default: m.PatientLabOrders })));
 
 // Staff Pages
-const StaffLogin = lazy(() => import('./pages/staff/StaffLogin').then(m => ({ default: m.StaffLogin })));
-const ReceptionDashboard = lazy(() => import('./pages/staff/ReceptionDashboard').then(m => ({ default: m.ReceptionDashboard })));
-const DoctorDashboard = lazy(() => import('./pages/staff/DoctorDashboard').then(m => ({ default: m.DoctorDashboard })));
-const AdminDashboard = lazy(() => import('./pages/staff/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
-const QueueDesk = lazy(() => import('./pages/staff/QueueDesk').then(m => ({ default: m.QueueDesk })));
-const SalesPage = lazy(() => import('./pages/staff/SalesPage').then(m => ({ default: m.SalesPage })));
-const LabOrdersDesk = lazy(() => import('./pages/staff/LabOrdersDesk').then(m => ({ default: m.LabOrdersDesk })));
+const StaffLogin = lazyRoute('/staff/login', () => import('./pages/staff/StaffLogin').then(m => ({ default: m.StaffLogin })));
+const ReceptionDashboard = lazyRoute('/reception', () => import('./pages/staff/ReceptionDashboard').then(m => ({ default: m.ReceptionDashboard })));
+const DoctorDashboard = lazyRoute('/doctor', () => import('./pages/staff/DoctorDashboard').then(m => ({ default: m.DoctorDashboard })));
+const AdminDashboard = lazyRoute('/admin', () => import('./pages/staff/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
+const QueueDesk = lazyRoute('/staff', () => import('./pages/staff/QueueDesk').then(m => ({ default: m.QueueDesk })));
+const SalesPage = lazyRoute('/sales', () => import('./pages/staff/SalesPage').then(m => ({ default: m.SalesPage })));
+const LabOrdersDesk = lazyRoute('/lab-orders', () => import('./pages/staff/LabOrdersDesk').then(m => ({ default: m.LabOrdersDesk })));
 import { RequireRole } from './components/auth/RequireRole';
 import { ROUTE_ROLES } from './lib/access';
 import { UserRole } from './types';
@@ -64,7 +66,6 @@ import { NotFound } from './pages/NotFound';
 import { FloatingAppointmentWidget } from './components/common/FloatingAppointmentWidget';
 import { MobileTabBar } from './components/layout/MobileTabBar';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { PageTransition } from './components/motion';
 import { PageFallback } from './components/common/MedicalLoader';
 
 const ALL_STAFF_ROLES: UserRole[] = ['reception', 'doctor', 'pathology', 'admin'];
@@ -83,9 +84,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
     <main id="main" className="flex-1">
       <ErrorBoundary>
         <Suspense fallback={<PageFallback />}>
-          <PageTransition>
-            {children}
-          </PageTransition>
+          {children}
         </Suspense>
       </ErrorBoundary>
     </main>
@@ -101,10 +100,11 @@ export const App: React.FC = () => {
     <BrowserRouter>
       <ScrollToTop />
       <AuthProvider>
+        <RoutePreloader />
         <HospitalProvider>
           <ConnectedRoutes>
             {/* PUBLIC MULTI-PAGE ROUTES */}
-            <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
+            <Route path="/" element={<PublicLayout><HomeScreen /></PublicLayout>} />
             <Route path="/about" element={<PublicLayout><About /></PublicLayout>} />
             <Route path="/pediatric-care" element={<PublicLayout><PediatricCare /></PublicLayout>} />
             <Route path="/newborn-care" element={<PublicLayout><NewbornCare /></PublicLayout>} />

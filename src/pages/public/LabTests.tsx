@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowRight, Check, ChevronDown, FlaskConical, Package, Plus, ShoppingBag, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, FlaskConical, Package, Plus, ShoppingBag } from 'lucide-react';
 import { Button, LinkButton } from '../../components/common/Button';
 import { Alert } from '../../components/common/Alert';
 import { Badge } from '../../components/common/Badge';
@@ -15,40 +15,14 @@ import { TuesdaySugarBanner } from '../../components/lab/TuesdaySugarBanner';
 import { PageHero, Section } from '../../components/site/Section';
 import { sortPathologyCategories } from '../../data/pathologyRateList';
 import { cn } from '../../lib/cn';
-import { CartEntry, CartPreview, formatPaise, previewCart, useLabCart } from '../../lib/labCart';
-import { DEFAULT_LAB_CONFIG, LabConfig, LabPackage, LabTest, labService } from '../../services/labService';
+import { formatPaise } from '../../lib/labCart';
+import { CartPanel } from '../../components/lab/CartPanel';
+import { useLabCatalogue } from '../../hooks/useLabCatalogue';
 
 const PACKAGES = 'Packages';
 
-/** Hook shared by the catalogue and checkout: catalogue + config + priced cart. */
-export function useLabCatalogue() {
-  const cartApi = useLabCart();
-  const [tests, setTests] = useState<LabTest[]>([]);
-  const [packages, setPackages] = useState<LabPackage[]>([]);
-  const [config, setConfig] = useState<LabConfig>(DEFAULT_LAB_CONFIG);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = () => {
-    setLoading(true);
-    setError(null);
-    Promise.all([labService.catalogue(), labService.config()])
-      .then(([c, cfg]) => {
-        setTests(c.tests.filter(t => t.is_active));
-        setPackages(c.packages.filter(p => p.is_active));
-        setConfig(cfg);
-      })
-      .catch(e => setError(e instanceof Error ? e.message : 'Could not load the test list.'))
-      .finally(() => setLoading(false));
-  };
-  useEffect(load, []);
-
-  const preview = useMemo(() => previewCart(cartApi.cart, tests, packages, config.duplicate_test_rule), [cartApi.cart, tests, packages, config]);
-  return { ...cartApi, tests, packages, config, loading, error, reload: load, preview };
-}
-
 export const LabTests: React.FC = () => {
-  const { tests, packages, loading, error, reload, preview, has, toggle, remove, cart, clear } = useLabCatalogue();
+  const { tests, packages, loading, error, reload, preview, has, toggle, remove, cart, clear } = useLabCatalogue(true);
   const [searchParams] = useSearchParams();
   const linkedQuery = searchParams.get('q') ?? '';
   const linkedCategory = searchParams.get('category') ?? 'All';
@@ -274,64 +248,5 @@ const ItemCard: React.FC<{
         {selected ? 'Added' : 'Add'}
       </Button>
     </div>
-  </div>
-);
-
-/** Itemised cart with package contents, skipped duplicates and conflicts. */
-export const CartPanel: React.FC<{ preview: CartPreview; onRemove?: (e: CartEntry) => void; onClear?: () => void; checkout?: boolean }> = ({ preview, onRemove, onClear, checkout = true }) => (
-  <div data-tone="sage" className="desktop-panel mobile-photo-frame rounded-3xl border border-line bg-white p-4 md:p-6 md:shadow-card">
-    <h2 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
-      <ShoppingBag className="h-4 w-4 text-brand-600" aria-hidden="true" /> Your tests
-    </h2>
-    {preview.lines.length === 0 && preview.skipped.length === 0 ? (
-      <p className="mt-4 text-sm text-ink-500">Add tests or a package to get started.</p>
-    ) : (
-      <ul className="mt-4 space-y-3 text-sm">
-        {preview.lines.map(l => (
-          <li key={`${l.entry.type}-${l.entry.id}`} className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="font-medium text-ink-900">{l.name}</p>
-              {l.entry.type === 'package' && <p className="text-[13px] text-ink-500">Includes {l.testNames.join(', ')}</p>}
-            </div>
-            <div className="flex shrink-0 items-center gap-1">
-              <span className="tabular-nums text-ink-700">{formatPaise(l.pricePaise)}</span>
-              {onRemove && (
-                  <button type="button" onClick={() => onRemove(l.entry)} className="-my-2 -mr-2 flex size-11 cursor-pointer items-center justify-center rounded-full text-ink-600 hover:bg-ink-50 hover:text-ink-700 md:size-10" aria-label={`Remove ${l.name}`}>
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          </li>
-        ))}
-        {preview.skipped.map(s => (
-          <li key={s.name} className="text-[13px] text-ink-500">
-            {s.name} is already in {s.packageName}, so it isn’t charged separately.
-          </li>
-        ))}
-      </ul>
-    )}
-    {preview.conflicts.map(c => (
-      <Alert key={c} type="warning" className="mt-3 text-[13px]">{c}</Alert>
-    ))}
-    {onClear && preview.conflicts.length > 0 && (
-      <Button type="button" variant="outline" className="mt-3 min-h-11" onClick={onClear}>Clear cart</Button>
-    )}
-    <div className="mt-5 flex justify-between border-t border-line pt-4 text-sm">
-      <span className="font-semibold text-ink-900">Total</span>
-      <span className="font-bold tabular-nums text-ink-900">{formatPaise(preview.totalPaise)}</span>
-    </div>
-    <p className="mt-1 text-xs text-ink-500">Final price is confirmed by the hospital system when you place the order.</p>
-    {checkout && (preview.lines.length === 0 || preview.conflicts.length > 0 ? (
-      <Button disabled size="lg" className="mt-5 w-full">Continue to checkout</Button>
-    ) : (
-      <LinkButton
-        to="/lab-tests/checkout"
-        size="lg"
-        className="mt-5 w-full bg-leaf-900"
-        rightIcon={<ArrowRight className="h-4 w-4" />}
-      >
-        Continue to checkout
-      </LinkButton>
-    ))}
   </div>
 );

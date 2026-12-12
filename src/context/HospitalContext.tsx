@@ -251,29 +251,18 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   // Initial Supabase Sync
   useEffect(() => {
-    async function syncSupabaseData() {
-      try {
-        const [remoteSettings, remoteTests] = await Promise.all([
-          supabaseService.getHospitalSettings(),
-          supabaseService.getPathologyTests(),
-        ]);
-        if (remoteSettings && remoteSettings.hospitalName) {
-          setSettings(prev =>
-            upgradeLegacyPlaceholderSettings({
-              ...prev,
-              ...remoteSettings,
-            })
-          );
-        }
-        // Only replace the verified local rate list when Supabase contains confirmed (non-demo) tests.
-        if (remoteTests.length > 0 && remoteTests.some(t => !t.isDemo)) {
-          setPathologyTests(sortPathologyTests(remoteTests));
-        }
-      } catch (err) {
-        console.warn('Initial Supabase settings sync skipped (local mode active):', err);
+    let active = true;
+    void supabaseService.getHospitalSettings().then(remoteSettings => {
+      if (active && remoteSettings?.hospitalName) {
+        setSettings(prev => upgradeLegacyPlaceholderSettings({ ...prev, ...remoteSettings }));
       }
-    }
-    syncSupabaseData();
+    }).catch(err => console.warn('Could not sync hospital settings:', err));
+    void supabaseService.getPathologyTests().then(remoteTests => {
+      if (active && remoteTests.some(test => !test.isDemo)) {
+        setPathologyTests(sortPathologyTests(remoteTests));
+      }
+    }).catch(err => console.warn('Could not sync pathology tests:', err));
+    return () => { active = false; };
   }, []);
 
   // Sync to localStorage

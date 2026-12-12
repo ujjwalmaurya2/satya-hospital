@@ -15,7 +15,8 @@ import { PATHOLOGY_LAB_INFO, pathologyWhatsAppHref } from '../../data/pathologyR
 import { formatPaise } from '../../lib/labCart';
 import { cn } from '../../lib/cn';
 import { labService } from '../../services/labService';
-import { CartPanel, useLabCatalogue } from './LabTests';
+import { CartPanel } from '../../components/lab/CartPanel';
+import { useLabCatalogue } from '../../hooks/useLabCatalogue';
 
 type Gender = '' | 'male' | 'female' | 'other';
 

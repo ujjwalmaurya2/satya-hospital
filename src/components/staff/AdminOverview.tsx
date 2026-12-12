@@ -1,8 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Bell, RefreshCw } from 'lucide-react';
 import { useQueueDesk } from '../../hooks/useQueueDesk';
-import { labFilters } from '../../lib/labWorklist';
 import { supabase } from '../../lib/supabase';
 import { financeService, inr, totalsOf } from '../../services/financeService';
 import { labService } from '../../services/labService';
@@ -19,41 +18,45 @@ export function AdminOverview() {
   }>({});
   const [issues, setIssues] = useState<string[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const request = useRef(0);
 
   const load = useCallback(async () => {
     if (!live || !supabase) return;
+    const ticket = ++request.current;
     setRefreshing(true);
-    const [orders, totals, reconciliation, payments, enquiries, todayCount] = await Promise.allSettled([
-      labService.staffOrders(),
-      financeService.summary(today, today, null, null),
-      financeService.reconciliation(),
-      paymentCasesService.list(today),
-      supabase.from('contact_enquiries').select('id', { count: 'exact', head: true }).eq('status', 'new').then(result => {
+    setIssues([]);
+    const display = (name: string, values: PromiseLike<Partial<typeof metrics>>) =>
+      Promise.resolve(values).then(next => {
+        if (ticket === request.current) setMetrics(current => ({ ...current, ...next }));
+      }).catch(() => {
+        if (ticket === request.current) setIssues(current => [...current, name]);
+      });
+    await Promise.all([
+      display('pathology worklist', labService.staffReportSummary()),
+      display('collections', financeService.summary(today, today, null, null).then(totals => ({
+        opd: totalsOf(totals.cells, cell => cell.service === 'opd').net,
+        lab: totalsOf(totals.cells, cell => cell.service === 'pathology').net,
+      }))),
+      display('reconciliation', financeService.reconciliation().then(result => ({
+        recon: Object.values(result).filter(rows => Array.isArray(rows) && rows.length).length,
+      }))),
+      display('OPD payment exceptions', paymentCasesService.list(today).then(rows => ({ opdCases: rows.length }))),
+      display('enquiries', supabase.from('contact_enquiries').select('id', { count: 'exact', head: true }).eq('status', 'new').then(result => {
         if (result.error) throw result.error;
-        return result.count ?? 0;
-      }),
-      supabase.from('pathology_orders').select('id', { count: 'exact', head: true }).gte('created_at', today + 'T00:00:00+05:30')
+        return { enquiries: result.count ?? 0 };
+      })),
+      display('today’s lab orders', supabase.from('pathology_orders').select('id', { count: 'exact', head: true }).gte('created_at', today + 'T00:00:00+05:30')
         .lte('created_at', today + 'T23:59:59.999999+05:30').then(result => {
           if (result.error) throw result.error;
-          return result.count ?? 0;
-        }),
+          return { labToday: result.count ?? 0 };
+        })),
     ]);
-    setMetrics({
-      labToday: todayCount.status === 'fulfilled' ? todayCount.value : undefined,
-      verify: orders.status === 'fulfilled' ? orders.value.filter(labFilters.verify.matches).length : undefined,
-      release: orders.status === 'fulfilled' ? orders.value.filter(labFilters.release.matches).length : undefined,
-      labCases: orders.status === 'fulfilled' ? orders.value.filter(labFilters.exceptions.matches).length : undefined,
-      opdCases: payments.status === 'fulfilled' ? payments.value.length : undefined,
-      recon: reconciliation.status === 'fulfilled' ? Object.values(reconciliation.value).filter(rows => Array.isArray(rows) && rows.length).length : undefined,
-      enquiries: enquiries.status === 'fulfilled' ? enquiries.value : undefined,
-      opd: totals.status === 'fulfilled' ? totalsOf(totals.value.cells, cell => cell.service === 'opd').net : undefined,
-      lab: totals.status === 'fulfilled' ? totalsOf(totals.value.cells, cell => cell.service === 'pathology').net : undefined,
-    });
-    setIssues([[orders, 'pathology worklist'], [totals, 'collections'], [reconciliation, 'reconciliation'], [payments, 'OPD payment exceptions'], [enquiries, 'enquiries'], [todayCount, 'today’s lab orders']]
-      .flatMap(([result, label]) => typeof result === 'object' && result.status === 'rejected' ? [String(label)] : []));
-    setRefreshing(false);
+    if (ticket === request.current) setRefreshing(false);
   }, [live, today]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { request.current++; };
+  }, [load]);
 
   const value = (n?: number) => n ?? '—';
   const money = (n?: number) => n === undefined ? '—' : inr(n);

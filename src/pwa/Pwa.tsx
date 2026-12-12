@@ -41,24 +41,41 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
     let disposed = false;
     let registration: ServiceWorkerRegistration | undefined;
+    let installTimer: number | undefined;
+    let lastUpdateCheck = 0;
     const inspect = () => { if (!disposed && registration?.waiting && navigator.serviceWorker.controller) setWaiting(registration.waiting); };
     const inspectInstall = () => {
       registration?.installing?.addEventListener('statechange', inspect);
       inspect();
     };
-    const checkUpdate = () => { if (navigator.onLine) void registration?.update().catch(() => {}); };
-    if ('serviceWorker' in navigator && import.meta.env.PROD) {
-      void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(reg => {
+    const checkUpdate = () => {
+      const now = Date.now();
+      if (navigator.onLine && registration && now - lastUpdateCheck > 60_000) {
+        lastUpdateCheck = now;
+        void registration.update().catch(() => {});
+      }
+    };
+    const register = () => {
+      installTimer = window.setTimeout(() => {
         if (disposed) return;
-        registration = reg;
-        reg.addEventListener('updatefound', inspectInstall);
-        inspectInstall();
-      }).catch(() => { /* Installation guidance remains available. */ });
+        void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(reg => {
+          if (disposed) return;
+          registration = reg;
+          reg.addEventListener('updatefound', inspectInstall);
+          inspectInstall();
+        }).catch(() => { /* Installation guidance remains available. */ });
+      }, 1200);
+    };
+    if ('serviceWorker' in navigator && import.meta.env.PROD) {
+      if (document.readyState === 'complete') register();
+      else window.addEventListener('load', register, { once: true });
       window.addEventListener('online', checkUpdate);
       window.addEventListener('focus', checkUpdate);
     }
     return () => {
       disposed = true;
+      window.clearTimeout(installTimer);
+      window.removeEventListener('load', register);
       registration?.removeEventListener('updatefound', inspectInstall);
       window.removeEventListener('online', connection);
       window.removeEventListener('offline', connection);

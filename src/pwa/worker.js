@@ -5,7 +5,14 @@ const precache = /* SATYA_PRECACHE */ [];
 const publicPages = new Set(/* SATYA_PUBLIC_PATHS */ []);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(shell).then(cache => cache.addAll(precache.map(url => new Request(url, { cache: 'reload' })))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(shell);
+    for (let offset = 0; offset < precache.length; offset += 6) {
+      const batch = precache.slice(offset, offset + 6).map(url =>
+        new Request(url, { cache: url.startsWith('/assets/') ? 'default' : 'reload' }));
+      await cache.addAll(batch);
+    }
+  })());
 });
 
 self.addEventListener('activate', event => {

@@ -36,7 +36,6 @@ import { checkOnlineBookingCutoff, getHospitalDateWithOffset, getHospitalTodayDa
 import { cleanSettingText, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 import { hospitalPhotos } from '../../data/hospitalPhotos';
 import { cn } from '../../lib/cn';
-import { MobileHome } from './MobileHome';
 
 function prettyDate(iso: string) {
   return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-IN', {
@@ -142,7 +141,6 @@ export const Home: React.FC = () => {
   return (
     <div className="overflow-x-clip">
       {/* Phones get an app-style home; the desktop sections below start at md. */}
-      <MobileHome nextEligibleDate={nextEligibleDate} />
 
       <div className="hidden md:block">
       {/* ------------------------------------------------------------------ HERO */}
@@ -299,7 +297,7 @@ export const Home: React.FC = () => {
               className="group relative flex h-full min-h-[420px] flex-col justify-end overflow-hidden rounded-3xl bg-ink-800 p-7 text-white sm:p-8"
             >
               <img
-                src="/images/newborn-care.jpg"
+                src="/images/newborn-care-800.webp"
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover object-[62%_center] opacity-85 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 loading="lazy"

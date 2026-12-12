@@ -323,6 +323,24 @@ export const labService = {
   },
 
   // ------------------------------------------------------------- staff
+  async staffReportSummary() {
+    const { data, error } = await client().from('pathology_orders')
+      .select('status,payment_status,last_payment_error,reports:pathology_reports!fk_pathology_reports_order(status,verified_at)')
+      .order('created_at', { ascending: false }).limit(200);
+    if (error) fail(error);
+    const summary = { verify: 0, release: 0, labCases: 0 };
+    for (const order of data ?? []) {
+      if (order.status === 'confirmed') {
+        const pending = (order.reports ?? []).filter(report => report.status === 'pending_verification');
+        if (pending.some(report => !report.verified_at)) summary.verify++;
+        if (pending.some(report => report.verified_at)) summary.release++;
+      }
+      if (order.payment_status === 'refund_due' || order.payment_status === 'needs_reconciliation' ||
+          (order.payment_status === 'unpaid' && order.last_payment_error)) summary.labCases++;
+    }
+    return summary;
+  },
+
   async staffOrders(): Promise<LabOrder[]> {
     // shortcut: latest 200 orders, filtered in the browser; add server-side paging when volume grows.
     const { data, error } = await client().from('pathology_orders').select(`${ORDER_SELECT}, patient_profile:patient_profiles(patient_id)`).order('created_at', { ascending: false }).limit(200);

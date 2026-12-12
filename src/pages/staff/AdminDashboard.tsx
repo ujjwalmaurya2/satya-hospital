@@ -25,7 +25,7 @@ import { ROLE_LABEL } from '../../lib/access';
 type AdminTab = 'overview' | 'settings' | 'staff' | 'audit' | 'system';
 
 export const AdminDashboard: React.FC = () => {
-  const { isLiveSession } = useAuth();
+  const { isLiveSession, user } = useAuth();
   const { settings, updateSettings } = useHospital();
   const supabaseStatus = getSupabaseStatus();
 
@@ -58,11 +58,16 @@ export const AdminDashboard: React.FC = () => {
   const [params, setParams] = useSearchParams();
   const adminTab: AdminTab = (['settings', 'staff', 'audit', 'system'] as const).find(tab => tab === params.get('tab')) ?? 'overview';
   const setAdminTab = (tab: AdminTab) => setParams(tab === 'overview' ? {} : { tab });
+  const [openedOverview, setOpenedOverview] = useState(adminTab === 'overview');
+  useEffect(() => {
+    if (adminTab === 'overview') setOpenedOverview(true);
+  }, [adminTab]);
   const [staff, setStaff] = useState<StaffAccount[] | null>(null);
   const [audit, setAudit] = useState<ActivityEntry[] | null>(null);
   const [listError, setListError] = useState('');
   const [actor, setActor] = useState('');
   const [search, setSearch] = useState('');
+  const [auditSearch, setAuditSearch] = useState(search);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [auditPage, setAuditPage] = useState(0);
@@ -102,17 +107,21 @@ export const AdminDashboard: React.FC = () => {
   }, [adminTab, isLiveSession]);
 
   useEffect(() => {
-    if (adminTab !== 'audit' || !isLiveSession) return;
+    if (auditSearch === search) return;
+    const timer = window.setTimeout(() => setAuditSearch(search), 250);
+    return () => window.clearTimeout(timer);
+  }, [auditSearch, search]);
+
+  useEffect(() => {
+    if (adminTab !== 'audit' || !isLiveSession || search !== auditSearch) return;
     let active = true;
     setAudit(null);
     setListError('');
-    const timer = window.setTimeout(() => {
-      void adminService.audit(from, to, actor, search, auditPage * 50)
-        .then(rows => { if (active) setAudit(rows); })
-        .catch(error => { if (active) setListError(error.message); });
-    }, 250);
-    return () => { active = false; window.clearTimeout(timer); };
-  }, [adminTab, isLiveSession, from, to, actor, search, auditPage]);
+    void adminService.audit(from, to, actor, auditSearch, auditPage * 50)
+      .then(rows => { if (active) setAudit(rows); })
+      .catch(error => { if (active) setListError(error.message); });
+    return () => { active = false; };
+  }, [adminTab, isLiveSession, from, to, actor, auditSearch, search, auditPage]);
   
   // Supabase live health state
   const [supabaseHealth, setSupabaseHealth] = useState<SupabaseHealthStatus | null>(null);
@@ -206,7 +215,9 @@ export const AdminDashboard: React.FC = () => {
           ]}
         />
 
-        {adminTab === 'overview' && <AdminOverview />}
+        {(openedOverview || adminTab === 'overview') && (
+          <div hidden={adminTab !== 'overview'}><AdminOverview key={user?.id} /></div>
+        )}
 
         {adminTab === 'settings' && (
           <form onSubmit={handleSaveSettings} className="max-w-3xl space-y-6 p-5 sm:p-6">
