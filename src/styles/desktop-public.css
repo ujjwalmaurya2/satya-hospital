@@ -277,8 +277,17 @@
 
 @media (width >= 64rem) {
   .desktop-navbar {
-    background-color: #e3f0f6;
-    border-color: #bfd8e4;
+    position: relative;
+    isolation: isolate;
+    border-color: #bdd4de;
+    background-color: #edf6fa;
+    box-shadow: inset 0 1px 0 #fffc, 0 5px 18px -14px #16394e59;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .desktop-navbar[data-scrolled='true'] {
+    box-shadow: inset 0 1px 0 #fffc, 0 9px 24px -15px #16394e69;
   }
 
   .desktop-navbar-brand .brand-wordmark {
@@ -301,20 +310,53 @@
   .desktop-nav-link:hover,
   .desktop-nav-link:focus-visible,
   .desktop-nav-link[aria-expanded='true'] {
-    background-color: #d5e8f0;
+    background-color: #67a9c322;
     color: #14364c;
   }
 
   .desktop-nav-link.desktop-nav-link-current {
-    background-color: #cde5f0;
+    background-color: #67a9c332;
     color: #14364c;
   }
 
   .desktop-nav-current { background-color: #176586; }
 
   .desktop-nav-menu {
-    border-color: #c3dbe6;
-    background-color: #f9fcfd;
+    border-color: #bed4df;
+    background-color: #f6fbfd;
+    box-shadow: inset 0 1px 0 #fffd, 0 12px 32px -10px #16394e47, 0 2px 6px #16394e14;
+  }
+
+  @media not (prefers-reduced-transparency: reduce) {
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .desktop-navbar {
+        border-color: #9fbccc6b;
+        background-color: transparent;
+      }
+
+      /* Keep the bar's backdrop layer separate so menus can blur the page behind them. */
+      .desktop-navbar::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background-image: linear-gradient(115deg, rgb(255 255 255 / 72%), rgb(221 240 249 / 60%) 62%, rgb(245 252 255 / 70%));
+        -webkit-backdrop-filter: blur(20px) saturate(155%);
+        backdrop-filter: blur(20px) saturate(155%);
+        content: '';
+      }
+
+      .desktop-navbar[data-scrolled='true']::before {
+        background-color: rgb(238 247 251 / 26%);
+      }
+
+      .desktop-nav-menu {
+        border-color: #a4c0ce85;
+        background-color: transparent;
+        background-image: linear-gradient(145deg, rgb(255 255 255 / 90%), rgb(232 245 251 / 83%));
+        -webkit-backdrop-filter: blur(26px) saturate(145%);
+        backdrop-filter: blur(26px) saturate(145%);
+      }
+    }
   }
 }
 

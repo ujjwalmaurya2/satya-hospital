@@ -370,6 +370,7 @@ export const Navbar: React.FC = () => {
 
       {/* Main bar */}
       <div
+        data-scrolled={scrolled}
         className={cn(
           'desktop-navbar border-b transition-[background-color,border-color,box-shadow] duration-200',
           scrolled ? 'bg-white/92 backdrop-blur-md border-line shadow-[0_6px_20px_-12px_rgba(25,50,71,0.18)]' : 'bg-white border-transparent'
@@ -431,7 +432,7 @@ export const Navbar: React.FC = () => {
                           alignRight ? 'right-0' : 'left-0'
                         )}
                       >
-                        <p className="px-3 pt-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-400">
+                        <p className="px-3 pt-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-600">
                           {dropdown.heading}
                         </p>
                         <div className="space-y-0.5">
