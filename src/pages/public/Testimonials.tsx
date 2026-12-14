@@ -83,12 +83,13 @@ export const Testimonials: React.FC = () => {
     supabaseService.getApprovedTestimonials().then(rows => {
       if (!alive || !rows || rows.length === 0) return;
       const customRows = rows.filter(
-        r =>
+        r => r.websiteManaged || (
           !LEGACY_SEED_NAMES.has(r.patientName.trim().toLowerCase()) &&
           !/civil lines/i.test(r.locality || '')
+        )
       );
       if (customRows.length > 0) {
-        setExtraApproved(customRows.map(r => ({ ...r, rating: 5 })));
+        setExtraApproved(customRows);
       }
     });
     return () => {
@@ -110,7 +111,7 @@ export const Testimonials: React.FC = () => {
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     return allItems.filter(t => {
-      if (starFilter !== 'all' && (t.rating ?? 5) !== starFilter) return false;
+      if (starFilter !== 'all' && t.rating !== starFilter) return false;
       if (!q) return true;
       return (
         t.patientName.toLowerCase().includes(q) ||
@@ -131,7 +132,7 @@ export const Testimonials: React.FC = () => {
         desktopTone="rose"
         eyebrow="Patient experiences"
         title="What families say about Satya Hospital"
-        description={`Verified positive reviews copied directly from Google Maps (${GOOGLE_MAPS_RATING_SUMMARY.rating}★ overall from ${GOOGLE_MAPS_RATING_SUMMARY.totalReviews} reviews — ${GOOGLE_MAPS_RATING_SUMMARY.positiveReviews} positive 4★ & 5★ ratings).`}
+        description="Read patient testimonials and reviews shared on Google Maps."
         actions={
           <AnchorButton
             href={GOOGLE_MAPS_RATING_SUMMARY.mapsUrl}
@@ -185,7 +186,7 @@ export const Testimonials: React.FC = () => {
           <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-500/25 blur-3xl" />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <Quote className="h-10 w-10 text-brand-300" aria-hidden="true" />
-            {active && <StarRow count={active.rating ?? 5} size="md" />}
+            {active?.rating && <StarRow count={active.rating} size="md" />}
           </div>
           <div className="relative mt-6 min-h-[200px] sm:min-h-[170px]" aria-live="polite">
             <AnimatePresence mode="wait" initial={false}>
@@ -249,16 +250,16 @@ export const Testimonials: React.FC = () => {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-ink-900">
-              All Google Maps positive reviews ({filteredItems.length})
+              Reviews and testimonials ({filteredItems.length})
             </h2>
             <p className="mt-1 text-sm text-ink-500">
-              Listed verbatim with the reviewer&apos;s exact name and review text from Google Maps ({GOOGLE_MAPS_RATING_SUMMARY.positiveReviews} total 4★ &amp; 5★ ratings including star-only ratings).
+              Browse Google Maps reviews and testimonials published by the hospital.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {([
               { id: 'all', label: `All (${allItems.length})` },
-              { id: 5, label: `5 ★ (${allItems.filter(t => (t.rating ?? 5) === 5).length})` },
+              { id: 5, label: `5 ★ (${allItems.filter(t => t.rating === 5).length})` },
               { id: 4, label: `4 ★ (${allItems.filter(t => t.rating === 4).length})` },
             ] as const).map(tab => {
               const selected = starFilter === tab.id;
@@ -300,7 +301,7 @@ export const Testimonials: React.FC = () => {
 
         {filteredItems.length === 0 ? (
           <div className="mt-8 rounded-3xl border border-line bg-white p-10 text-center text-sm text-ink-500">
-            No reviews matched &ldquo;{query}&rdquo;. Clear the search box to view all {allItems.length} Google Maps reviews.
+            No reviews matched &ldquo;{query}&rdquo;. Clear the search box to view all {allItems.length} reviews and testimonials.
           </div>
         ) : (
           <div className="mt-8 columns-1 gap-5 md:columns-2 lg:columns-3 [&>*]:mb-5">
@@ -308,8 +309,8 @@ export const Testimonials: React.FC = () => {
               <div key={t.id} className="break-inside-avoid">
                 <figure className="rounded-3xl border border-line bg-white p-6 shadow-soft">
                   <div className="flex items-center justify-between gap-2">
-                    <StarRow count={t.rating ?? 5} size="sm" />
-                    <span className="text-[11px] font-medium text-ink-400">{t.date || 'Google Maps'}</span>
+                    {t.rating && <StarRow count={t.rating} size="sm" />}
+                    <span className="text-[11px] font-medium text-ink-500">{t.date || 'Hospital testimonial'}</span>
                   </div>
                   <blockquote className="mt-3 whitespace-pre-line text-[14.5px] leading-relaxed text-ink-700">
                     “{t.comment}”

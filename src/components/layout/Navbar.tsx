@@ -377,8 +377,8 @@ export const Navbar: React.FC = () => {
         )}
       >
         <div className="container-page xl:max-w-[1360px] min-[1680px]:max-w-[1660px] flex h-16 items-center justify-between gap-4 lg:max-xl:gap-3">
-          <BrandMark compact className="desktop-navbar-brand xl:hidden" />
-          <BrandMark className="desktop-navbar-brand hidden xl:inline-flex" />
+          <BrandMark compact hospitalName={settings.hospitalName} className="desktop-navbar-brand xl:hidden" />
+          <BrandMark hospitalName={settings.hospitalName} className="desktop-navbar-brand hidden xl:inline-flex" />
 
           {/* Desktop navigation */}
           <nav aria-label="Primary" className="hidden lg:flex items-center gap-0.5">
@@ -591,7 +591,7 @@ export const Navbar: React.FC = () => {
               className="absolute right-0 top-0 flex h-[100dvh] w-[88%] max-w-sm flex-col overflow-y-auto overscroll-contain bg-white shadow-float"
             >
               <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
-                <BrandMark compact />
+                <BrandMark compact hospitalName={settings.hospitalName} />
                 <button
                   ref={closeButtonRef}
                   type="button"

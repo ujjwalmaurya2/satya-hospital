@@ -189,6 +189,7 @@ export const AdminDashboard: React.FC = () => {
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const scope: Record<UserRole, string> = {
     admin: 'Settings, audit logs and every desk',
+    developer: 'Public website content and prices',
     doctor: 'Consultations and prescription sign-off',
     reception: 'Queue, walk-ins and scan uploads',
     pathology: 'Report upload, verification and publishing',

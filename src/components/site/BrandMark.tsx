@@ -9,6 +9,7 @@ interface BrandMarkProps {
   subtitle?: string;
   className?: string;
   to?: string;
+  hospitalName?: string;
 }
 
 /**
@@ -44,29 +45,37 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   subtitle = 'Hospital & Pathology · Prayagraj',
   className = '',
   to = '/',
-}) => (
-  <Link
-    to={to}
-    className={cn('group inline-flex items-center gap-3 rounded-xl shrink-0 focus-visible:outline-offset-4', className)}
-    aria-label="Satya Hospital & Pathology — home"
-  >
-    <BrandLogoMark className={compact ? 'h-9 w-auto' : 'h-11 w-auto'} />
-    <span className="flex flex-col leading-none">
-      <span
-        className={cn(
-          'brand-wordmark font-bold tracking-[-0.02em] whitespace-nowrap',
-          compact ? 'text-[17px]' : 'text-[19px]',
-          tone === 'light' ? 'text-ink-900' : 'text-white'
-        )}
-      >
-        Satya
-        <span className={cn('brand-wordmark-accent', tone === 'light' ? 'text-brand-600' : 'text-brand-300')}> Hospital</span>
-      </span>
-      {!compact && (
-        <span className={cn('brand-wordmark-subtitle mt-1 text-[11.5px] font-medium whitespace-nowrap', tone === 'light' ? 'text-ink-500' : 'text-white/60')}>
-          {subtitle}
+  hospitalName,
+}) => {
+  const customName = hospitalName && hospitalName !== 'Satya Hospital & Pathology' ? hospitalName : null;
+  return (
+    <Link
+      to={to}
+      className={cn('group inline-flex items-center gap-3 rounded-xl shrink-0 focus-visible:outline-offset-4', className)}
+      aria-label={`${hospitalName || 'Satya Hospital & Pathology'} — home`}
+    >
+      <BrandLogoMark className={compact ? 'h-9 w-auto' : 'h-11 w-auto'} />
+      <span className="flex flex-col leading-none">
+        <span
+          className={cn(
+            'brand-wordmark font-bold tracking-[-0.02em] whitespace-nowrap',
+            compact ? 'text-[17px]' : 'text-[19px]',
+            tone === 'light' ? 'text-ink-900' : 'text-white',
+            customName && 'max-w-[min(18ch,43vw)] truncate'
+          )}
+        >
+          {customName || (
+            <>
+              Satya<span className={cn('brand-wordmark-accent', tone === 'light' ? 'text-brand-600' : 'text-brand-300')}> Hospital</span>
+            </>
+          )}
         </span>
-      )}
-    </span>
-  </Link>
-);
+        {!compact && (
+          <span className={cn('brand-wordmark-subtitle mt-1 text-[11.5px] font-medium whitespace-nowrap', tone === 'light' ? 'text-ink-500' : 'text-white/60')}>
+            {subtitle}
+          </span>
+        )}
+      </span>
+    </Link>
+  );
+};

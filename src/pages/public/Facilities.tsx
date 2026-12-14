@@ -6,6 +6,8 @@ import { PageHero, Section } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
 import { hospitalPhotos } from '../../data/hospitalPhotos';
 import { HOSPITAL_PROFILE_INFO } from '../../data/hospitalProfile';
+import { useHospital } from '../../context/HospitalContext';
+import { phoneDisplay, phoneHref } from '../../lib/contact';
 import { cn } from '../../lib/cn';
 
 export interface HospitalFacility {
@@ -33,7 +35,6 @@ export const hospitalFacilities: HospitalFacility[] = [
     features: [
       '24×7 Hour Emergency Services with immediate clinician stabilisation',
       'Adult & critical care ICU beds with Ventilator, CPAP, and BiPAP support',
-      `Direct 24×7 hospital emergency helpline: ${HOSPITAL_PROFILE_INFO.mobileDisplay}`
     ],
     icon: <HeartPulse className="h-5 w-5" />,
   },
@@ -159,6 +160,7 @@ const categories = [
 type CategoryId = (typeof categories)[number]['id'];
 
 export const Facilities: React.FC = () => {
+  const { settings } = useHospital();
   const [active, setActive] = useState<CategoryId>('all');
   const list = active === 'all' ? hospitalFacilities : hospitalFacilities.filter(f => f.category === active);
 
@@ -187,10 +189,10 @@ export const Facilities: React.FC = () => {
               </div>
             </div>
             <a
-              href={HOSPITAL_PROFILE_INFO.mobileHref}
+              href={phoneHref(settings.emergencyPhone)}
               className="inline-flex items-center gap-1.5 rounded-full bg-ink-900 px-4 py-2 text-xs font-semibold text-white hover:bg-ink-800 transition-colors"
             >
-              Emergency Helpline: {HOSPITAL_PROFILE_INFO.mobileDisplay}
+              Emergency Helpline: {phoneDisplay(settings.emergencyPhone)}
             </a>
           </div>
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Hospital facilities directory">

@@ -31,7 +31,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const AUTH_USER_KEY = 'satya_auth_user';
 const AUTH_PATIENT_KEY = 'satya_auth_patient';
 
-const STAFF_ROLES: UserRole[] = ['reception', 'doctor', 'pathology', 'admin'];
+const STAFF_ROLES: UserRole[] = ['reception', 'doctor', 'pathology', 'admin', 'developer'];
 
 async function fetchLiveProfile(userId: string): Promise<{ user: UserProfile; patient: PatientProfile | null } | null> {
   if (!supabase) return null;

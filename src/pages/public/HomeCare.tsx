@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, CalendarCheck, Clock, PhoneCall } from 'lucid
 import { ScrollReveal } from '../../components/motion';
 import { hospitalPhotos } from '../../data/hospitalPhotos';
 import { phoneHref } from '../../lib/contact';
+import { useHospital } from '../../context/HospitalContext';
 import './HomeCare.css';
 
 const careAreas = [
@@ -40,12 +41,13 @@ const careAreas = [
 ];
 
 export function FamilyHero({ nextOpd, emergencyPhone, firstName }: { nextOpd: string; emergencyPhone: string; firstName?: string }) {
+  const { settings } = useHospital();
   return (
     <section aria-labelledby="family-hero-title" className="family-hero">
       <div className="container-page family-hero-grid">
         <div className="family-hero-copy">
-          <h1 id="family-hero-title">Care for<br />everyone</h1>
-          <p className="family-hero-lead">General medicine, pediatric care and specialist services at Satya Hospital in Teliarganj, Prayagraj.</p>
+          <h1 id="family-hero-title">{settings.websiteCopy?.homeTitle || <>Care for<br />everyone</>}</h1>
+          <p className="family-hero-lead">{settings.websiteCopy?.homeIntro || 'General medicine, pediatric care and specialist services at Satya Hospital in Teliarganj, Prayagraj.'}</p>
           <div className="family-hero-actions">
             <Link to="/book-appointment" className="family-primary">
               <CalendarCheck size={20} aria-hidden="true" />
@@ -74,6 +76,9 @@ export function FamilyHero({ nextOpd, emergencyPhone, firstName }: { nextOpd: st
           />
         </div>
       </div>
+      {settings.websiteCopy && settings.noticeBanner && (
+        <p className="container-page py-3 text-sm font-medium text-brand-900">{settings.noticeBanner}</p>
+      )}
     </section>
   );
 }

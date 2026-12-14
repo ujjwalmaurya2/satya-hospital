@@ -1,7 +1,9 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { useHospital } from '../../context/HospitalContext';
+import { WEBSITE_PAGES } from '../../lib/websiteContent';
 
 /* ---------------------------------------------------------------------------
    Section scaffolding for public pages. Keeps vertical rhythm, content widths
@@ -115,6 +117,13 @@ interface PageHeroProps {
 
 /** Consistent header for inner pages. */
 export const PageHero: React.FC<PageHeroProps> = ({ eyebrow, title, description, crumbs, actions, image, aside, asideWide, mobileTone = 'sky', desktopTone = mobileTone, children }) => {
+  const { pathname } = useLocation();
+  const { settings } = useHospital();
+  const path = pathname.replace(/\/$/, '');
+  const canonicalPath = path === '/departments' ? '/services' : path === '/pathology' ? '/pathology-lab' : path;
+  const page = WEBSITE_PAGES.find(entry => entry.path === canonicalPath);
+  const heading = (page && settings.websiteCopy?.[`${page.key}Title`]) || title;
+  const intro = (page && settings.websiteCopy?.[`${page.key}Intro`]) || description;
   const hasVisual = Boolean(image || aside);
   return (
     <header data-mobile-tone={mobileTone} data-tone={desktopTone} className="desktop-page-hero mobile-public-hero relative overflow-hidden border-b border-line bg-gradient-to-b from-brand-50/70 via-canvas to-canvas">
@@ -128,10 +137,10 @@ export const PageHero: React.FC<PageHeroProps> = ({ eyebrow, title, description,
         >
           <div className={cn(hasVisual ? (asideWide ? 'md:col-span-4' : 'md:col-span-7') : 'max-w-3xl')}>
             {eyebrow && <p className="eyebrow mb-2.5 hidden sm:inline-flex">{eyebrow}</p>}
-            <h1 className={cn('display-1 max-md:animate-rise max-md:[animation-delay:60ms]', asideWide && 'lg:text-[2.25rem] xl:text-[2.65rem]')}>{title}</h1>
-            {description && (
+            <h1 className={cn('display-1 max-md:animate-rise max-md:[animation-delay:60ms]', asideWide && 'lg:text-[2.25rem] xl:text-[2.65rem]')}>{heading}</h1>
+            {intro && (
               <p className="lead mt-2 max-w-2xl text-[15px] max-md:animate-rise max-md:[animation-delay:120ms] sm:mt-3 sm:text-[15.5px]">
-                {description}
+                {intro}
               </p>
             )}
             {actions && <div className="mt-4 flex flex-wrap items-center gap-3 max-md:animate-rise max-md:[animation-delay:180ms] sm:mt-5">{actions}</div>}

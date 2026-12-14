@@ -36,6 +36,7 @@ export interface TestimonialRecord {
   verifiedStatus: string;
   isApproved: boolean;
   displayOrder: number;
+  websiteManaged?: boolean;
 }
 
 export interface GalleryItemRecord {
@@ -47,6 +48,8 @@ export interface GalleryItemRecord {
   description: string;
   equipment: string[];
   imageSrc?: string;
+  imageAlt?: string;
+  storagePath?: string;
   gradient?: string;
   accentColor?: string;
   isActive: boolean;
@@ -183,12 +186,13 @@ export const supabaseService = {
         holidays: data.holidays || [],
         onlineBookingWindowDays: data.online_booking_window_days || 1,
         maxAdvanceBookingDays: data.max_advance_booking_days || 30,
-        consultationFee: data.consultation_fee ? Number(data.consultation_fee) : null,
+        consultationFee: data.consultation_fee != null ? Number(data.consultation_fee) : null,
         isOnlinePaymentEnabled: data.is_online_payment_enabled ?? false,
         isPolicyApprovedByHospital: data.is_policy_approved_by_hospital ?? false,
         timezone: data.timezone || 'Asia/Kolkata',
         isOnlineBookingEnabled: data.is_online_booking_enabled ?? true,
         noticeBanner: data.notice_banner,
+        websiteCopy: data.website_copy,
         lastUpdatedAt: data.updated_at,
         lastUpdatedBy: 'Hospital Administration',
       };
@@ -478,6 +482,7 @@ export const supabaseService = {
         verifiedStatus: t.verified_status,
         isApproved: t.is_approved,
         displayOrder: t.display_order,
+        websiteManaged: t.website_managed,
       }));
     } catch {
       return null;
@@ -513,7 +518,9 @@ export const supabaseService = {
         roomInfo: g.room_info,
         description: g.description,
         equipment: g.equipment || [],
-        imageSrc: g.image_src,
+        imageSrc: g.storage_path ? supabase?.storage.from('website-gallery').getPublicUrl(g.storage_path).data.publicUrl : g.image_src,
+        imageAlt: g.image_alt,
+        storagePath: g.storage_path,
         gradient: g.gradient,
         accentColor: g.accent_color,
         isActive: g.is_active,

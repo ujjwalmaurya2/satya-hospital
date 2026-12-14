@@ -46,16 +46,17 @@ export const StaffLogin: React.FC = () => {
 
   // Back from Google: the role comes only from the profiles row loaded by AuthProvider.
   const viaGoogle = searchParams.get('google') === '1';
+  const viaEmail = searchParams.get('email-link') === '1';
   useEffect(() => {
-    if (!viaGoogle || isLoading) return;
+    if ((!viaGoogle && !viaEmail) || isLoading) return;
     if (isLiveSession && role !== 'patient') {
       goToWorkspace(role);
       return;
     }
     setSearchParams({}, { replace: true });
     if (isLiveSession) void logout();
-    setErrorMsg(isLiveSession || authError ? STAFF_UNAUTHORIZED : 'Google sign-in didn’t complete. Please try again.');
-  }, [viaGoogle, isLoading, isLiveSession, role, authError]);
+    setErrorMsg(isLiveSession || authError ? STAFF_UNAUTHORIZED : 'Sign-in didn’t complete. Please try again.');
+  }, [viaGoogle, viaEmail, isLoading, isLiveSession, role, authError]);
 
   const startGoogle = async () => {
     setErrorMsg(null);
@@ -88,7 +89,7 @@ export const StaffLogin: React.FC = () => {
         }
         goToWorkspace(signedIn.role);
       } else {
-        await sendMagicLink(email, from && from !== '/staff/login' ? from : '/staff');
+        await sendMagicLink(email, `/staff/login?email-link=1${from && from !== '/staff/login' ? `&next=${encodeURIComponent(from)}` : ''}`);
         setMagicSentTo(email.trim());
       }
     } catch (err) {

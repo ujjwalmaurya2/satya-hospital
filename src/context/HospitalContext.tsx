@@ -142,6 +142,7 @@ const STORAGE_KEYS = {
 };
 
 function upgradeLegacyPlaceholderSettings(s: HospitalSettings): HospitalSettings {
+  if (s.websiteCopy) return s;
   return {
     ...s,
     address:

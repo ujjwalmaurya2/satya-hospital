@@ -24,6 +24,14 @@ export function phoneHref(value: string | undefined | null): string {
   return `tel:${digits}`;
 }
 
+export function hospitalMapLinks(name: string, address: string) {
+  const query = encodeURIComponent(`${name}, ${cleanSettingText(address)}`);
+  return {
+    directions: `https://www.google.com/maps/search/?api=1&query=${query}`,
+    embed: `https://maps.google.com/maps?q=${query}&z=16&output=embed`,
+  };
+}
+
 export function to12h(hhmm: string): string {
   const [h, m] = hhmm.split(':').map(Number);
   if (Number.isNaN(h)) return hhmm;

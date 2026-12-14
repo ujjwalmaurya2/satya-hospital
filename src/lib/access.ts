@@ -3,6 +3,7 @@ import { UserRole } from '../types';
 /** Display names. 'admin' is the Super Admin (hospital owner); reception/doctor/pathology are staff. */
 export const ROLE_LABEL: Record<UserRole, string> = {
   admin: 'Super Admin',
+  developer: 'Developer',
   reception: 'Reception',
   doctor: 'Doctor',
   pathology: 'Pathology',
@@ -18,6 +19,7 @@ export const ROUTE_ROLES = {
   staffDesk: ['reception', 'admin'],
   reception: ['reception', 'admin'],
   admin: ['admin'],
+  developer: ['developer', 'admin'],
   doctor: ['doctor', 'admin'],
   pathology: ['pathology', 'admin'],
   labOrders: ['reception', 'pathology', 'admin'],
@@ -40,6 +42,8 @@ export function homePathForRole(role: UserRole): string {
       return '/staff';
     case 'admin':
       return '/admin';
+    case 'developer':
+      return '/developer';
     case 'doctor':
       return '/doctor';
     case 'pathology':

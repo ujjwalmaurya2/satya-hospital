@@ -290,9 +290,13 @@
     box-shadow: inset 0 1px 0 #fffc, 0 9px 24px -15px #16394e69;
   }
 
+  .desktop-navbar-brand > svg {
+    height: 2.65rem;
+  }
+
   .desktop-navbar-brand .brand-wordmark {
     color: #14364c;
-    font-size: clamp(1.125rem, 1.65vw, 1.375rem);
+    font-size: clamp(1.27rem, 1.9vw, 1.625rem);
     font-weight: 800;
     letter-spacing: -0.033em;
   }
@@ -302,6 +306,10 @@
     color: #195574;
   }
   .desktop-navbar-brand .brand-wordmark-subtitle { color: #3b5a6b; }
+
+  @media (width >= 80rem) {
+    .desktop-navbar-brand > svg { height: 3rem; }
+  }
 
   .desktop-nav-link {
     color: #244b60;

@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Activity, Bell, ClipboardCheck, Settings, ShieldCheck, Users, IndianRupee, ExternalLink, FolderOpen, ListOrdered, LogOut, LucideIcon, Menu, Stethoscope, X, FlaskConical } from 'lucide-react';
+import { Activity, Bell, ClipboardCheck, Settings, ShieldCheck, Users, IndianRupee, ExternalLink, FolderOpen, ListOrdered, LogOut, LucideIcon, Menu, Stethoscope, X, FlaskConical, PanelsTopLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { UserRole } from '../../types';
 import { homePathForRole, ROLE_LABEL } from '../../lib/access';
@@ -19,6 +19,9 @@ interface NavItem {
 }
 
 const NAV: Record<Exclude<UserRole, 'patient'>, NavItem[]> = {
+  developer: [
+    { label: 'Developer Panel', short: 'Website', path: '/developer', icon: PanelsTopLeft },
+  ],
   reception: [
     { label: 'Today’s queue', short: 'OPD queue', path: '/staff', icon: ListOrdered },
     { label: 'Appointments & patients', short: 'Appointments', path: '/reception', icon: FolderOpen },
@@ -48,6 +51,7 @@ const NAV: Record<Exclude<UserRole, 'patient'>, NavItem[]> = {
     { label: 'Staff & access', short: 'Staff', path: '/admin?tab=staff', icon: Users },
     { label: 'Reports & audit', short: 'Audit', path: '/admin?tab=audit', icon: ShieldCheck },
     { label: 'Settings & integrations', short: 'Settings', path: '/admin?tab=settings', icon: Settings },
+    { label: 'Developer Panel', short: 'Website', path: '/developer', icon: PanelsTopLeft },
   ],
 };
 

@@ -1,4 +1,4 @@
-export type UserRole = 'patient' | 'reception' | 'doctor' | 'pathology' | 'admin';
+export type UserRole = 'patient' | 'reception' | 'doctor' | 'pathology' | 'admin' | 'developer';
 
 export interface UserProfile {
   id: string; // Supabase auth UUID
@@ -236,6 +236,7 @@ export interface HospitalSettings {
   consultationFee: number | null; // null represents unconfirmed/pending hospital fee approval
   isPolicyApprovedByHospital: boolean; // false = DRAFT text
   noticeBanner?: string;
+  websiteCopy?: Record<string, string>;
   lastUpdatedBy?: string;
   lastUpdatedAt?: string;
 }

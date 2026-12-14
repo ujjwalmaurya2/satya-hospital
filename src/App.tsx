@@ -56,6 +56,7 @@ const StaffLogin = lazyRoute('/staff/login', () => import('./pages/staff/StaffLo
 const ReceptionDashboard = lazyRoute('/reception', () => import('./pages/staff/ReceptionDashboard').then(m => ({ default: m.ReceptionDashboard })));
 const DoctorDashboard = lazyRoute('/doctor', () => import('./pages/staff/DoctorDashboard').then(m => ({ default: m.DoctorDashboard })));
 const AdminDashboard = lazyRoute('/admin', () => import('./pages/staff/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
+const DeveloperPanel = lazyRoute('/developer', () => import('./pages/staff/DeveloperPanel').then(m => ({ default: m.DeveloperPanel })));
 const QueueDesk = lazyRoute('/staff', () => import('./pages/staff/QueueDesk').then(m => ({ default: m.QueueDesk })));
 const SalesPage = lazyRoute('/sales', () => import('./pages/staff/SalesPage').then(m => ({ default: m.SalesPage })));
 const LabOrdersDesk = lazyRoute('/lab-orders', () => import('./pages/staff/LabOrdersDesk').then(m => ({ default: m.LabOrdersDesk })));
@@ -68,7 +69,7 @@ import { MobileTabBar } from './components/layout/MobileTabBar';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { PageFallback } from './components/common/MedicalLoader';
 
-const ALL_STAFF_ROLES: UserRole[] = ['reception', 'doctor', 'pathology', 'admin'];
+const ALL_STAFF_ROLES: UserRole[] = ['reception', 'doctor', 'pathology', 'admin', 'developer'];
 const PATIENT_ROLES: UserRole[] = ['patient'];
 
 // Public Layout Wrapper
@@ -156,6 +157,7 @@ export const App: React.FC = () => {
             <Route element={<RequireRole roles={ALL_STAFF_ROLES}><StaffLayout /></RequireRole>}>
               <Route path="/staff" element={<RequireRole roles={ROUTE_ROLES.staffDesk}><QueueDesk /></RequireRole>} />
               <Route path="/admin" element={<RequireRole roles={ROUTE_ROLES.admin}><AdminDashboard /></RequireRole>} />
+              <Route path="/developer" element={<RequireRole roles={ROUTE_ROLES.developer}><DeveloperPanel /></RequireRole>} />
               <Route path="/admin/notifications" element={<RequireRole roles={ROUTE_ROLES.admin}><AdminNotifications /></RequireRole>} />
               <Route path="/reception" element={<RequireRole roles={ROUTE_ROLES.reception}><ReceptionDashboard /></RequireRole>} />
               <Route path="/doctor" element={<RequireRole roles={ROUTE_ROLES.doctor}><DoctorDashboard /></RequireRole>} />

@@ -74,7 +74,7 @@ export const Footer: React.FC = () => {
 
       <div className="container-page grid grid-cols-1 gap-12 py-14 lg:grid-cols-12 lg:py-16">
         <div className="lg:col-span-4 space-y-6">
-          <BrandMark tone="dark" />
+          <BrandMark tone="dark" hospitalName={settings.hospitalName} />
           <p className="max-w-sm text-sm leading-relaxed">
             General medicine, pediatric and newborn care, gynecology, dentistry, 24×7 emergency services and in-house pathology in Teliarganj, Prayagraj.
           </p>

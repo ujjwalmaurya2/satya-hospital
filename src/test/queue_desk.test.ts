@@ -234,12 +234,14 @@ describe('Staff route guard', () => {
     expect(allowed('reception')).toEqual(['staffDesk', 'reception', 'labOrders', 'sales']);
     expect(allowed('doctor')).toEqual(['doctor']);
     expect(allowed('pathology')).toEqual(['pathology', 'labOrders', 'sales']);
+    expect(allowed('developer')).toEqual(['developer']);
     expect(allowed('patient')).toEqual([]);
   });
 
   it('sends reception staff to the queue desk after sign-in', () => {
     expect(homePathForRole('reception')).toBe('/staff');
     expect(homePathForRole('admin')).toBe('/admin');
+    expect(homePathForRole('developer')).toBe('/developer');
   });
 });
 

@@ -5,14 +5,14 @@ import { Alert } from '../../components/common/Alert';
 import { PageHero, Section } from '../../components/site/Section';
 import { useHospital } from '../../context/HospitalContext';
 import { hospitalPhotos } from '../../data/hospitalPhotos';
-import { HOSPITAL_PROFILE_INFO } from '../../data/hospitalProfile';
 import { PATHOLOGY_LAB_INFO, pathologyWhatsAppHref } from '../../data/pathologyRateList';
-import { cleanSettingText, isPlaceholder, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
+import { cleanSettingText, hospitalMapLinks, isPlaceholder, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 import { isValidIndianPhone } from '../../lib/tokens';
 import { ENQUIRY_LIMITS, supabaseService } from '../../services/supabaseService';
 
 export const Contact: React.FC = () => {
   const { settings } = useHospital();
+  const map = hospitalMapLinks(settings.hospitalName, settings.address);
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -51,7 +51,7 @@ export const Contact: React.FC = () => {
     {
       icon: <MapPin className="h-5 w-5" />,
       title: 'Hospital location',
-      lines: [cleanSettingText(settings.address), 'Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj · Prayagraj'],
+      lines: [cleanSettingText(settings.address)],
       pending: isPlaceholder(settings.address),
     },
     {
@@ -344,7 +344,7 @@ export const Contact: React.FC = () => {
               <p className="mt-1 text-sm text-ink-600">{cleanSettingText(settings.address)}</p>
             </div>
             <AnchorButton
-              href={HOSPITAL_PROFILE_INFO.mapDirectionsUrl}
+              href={map.directions}
               target="_blank"
               rel="noopener noreferrer"
               variant="outline"
@@ -357,7 +357,7 @@ export const Contact: React.FC = () => {
           </div>
           <iframe
             title="Satya Hospital location map — B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj"
-            src={HOSPITAL_PROFILE_INFO.mapEmbedUrl}
+            src={map.embed}
             className="h-[340px] w-full border-0 sm:h-[400px]"
             loading="lazy"
             allowFullScreen

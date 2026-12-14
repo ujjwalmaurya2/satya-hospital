@@ -24,11 +24,11 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/mo
 import { IconTile, Section, SectionHeading } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
 import { useHospital } from '../../context/HospitalContext';
-import { HOSPITAL_PROFILE_INFO } from '../../data/hospitalProfile';
+import { HospitalPhotoCarousel } from '../../components/site/HospitalPhotoCarousel';
+import { useHospitalGallery } from '../../hooks/useHospitalGallery';
 import { formatInr, PATHOLOGY_LAB_INFO } from '../../data/pathologyRateList';
 import { checkOnlineBookingCutoff, getHospitalDateWithOffset, getHospitalTodayDate, getNextEligibleOpdDate } from '../../lib/tokens';
-import { cleanSettingText, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
-import { hospitalPhotos } from '../../data/hospitalPhotos';
+import { cleanSettingText, hospitalMapLinks, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 import { cn } from '../../lib/cn';
 import { CareDirectory, FamilyHero } from './HomeCare';
 
@@ -54,6 +54,8 @@ function initials(name: string) {
 export const Home: React.FC = () => {
   const { settings, departments, doctors, pathologyTests } = useHospital();
   const navigate = useNavigate();
+  const gallery = useHospitalGallery();
+  const map = hospitalMapLinks(settings.hospitalName, settings.address);
 
   const nextEligibleDate = getNextEligibleOpdDate({
     cutoffTimeStr: settings.onlineCutoffTime,
@@ -209,14 +211,7 @@ export const Home: React.FC = () => {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <ScrollReveal className="lg:col-span-6" direction="right" distance={16}>
             <div>
-              <div className="family-hospital-photo overflow-hidden">
-                <img
-                  src={hospitalPhotos.waitingRoom.src}
-                  alt={hospitalPhotos.waitingRoom.alt}
-                  className="aspect-[16/10] w-full object-cover"
-                  loading="lazy"
-                />
-              </div>
+              <HospitalPhotoCarousel items={gallery} className="family-hospital-photo" />
               <Link to="/contact" className="mt-4 flex w-fit items-center gap-3 text-sm font-semibold text-brand-800 hover:underline">
                 <img src="/images/satya-hospital-building-800.webp" alt="" width={80} height={54} className="family-hospital-photo h-[54px] w-20 object-cover" />
                 <span>Visit Satya Hospital</span><ArrowUpRight size={16} aria-hidden="true" />
@@ -224,10 +219,9 @@ export const Home: React.FC = () => {
             </div>
           </ScrollReveal>
           <ScrollReveal className="lg:col-span-6" direction="left" distance={16}>
-            <h2 className="display-2">Care close to home</h2>
+            <h2 className="display-2">{settings.websiteCopy?.homeAboutTitle || "Care close to home"}</h2>
             <p className="lead mt-5">
-              Satya Hospital in Teliarganj, Prayagraj brings together general medicine, pediatric and newborn care,
-              gynecology, dentistry, 24×7 emergency services and in-house diagnostics.
+              {settings.websiteCopy?.homeAboutIntro || "Satya Hospital in Teliarganj, Prayagraj brings together general medicine, pediatric and newborn care, gynecology, dentistry, 24×7 emergency services and in-house diagnostics."}
             </p>
             <ul className="mt-8 space-y-4">
               {[
@@ -552,7 +546,7 @@ export const Home: React.FC = () => {
               </div>
             </div>
             <a
-              href={HOSPITAL_PROFILE_INFO.mapDirectionsUrl}
+              href={map.directions}
               target="_blank"
               rel="noopener noreferrer"
               className="link inline-flex shrink-0 items-center gap-1 text-sm font-medium"
@@ -562,7 +556,7 @@ export const Home: React.FC = () => {
           </div>
           <iframe
             title="Satya Hospital location map — B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj"
-            src={HOSPITAL_PROFILE_INFO.mapEmbedUrl}
+            src={map.embed}
             className="h-[260px] w-full border-0"
             loading="lazy"
             allowFullScreen

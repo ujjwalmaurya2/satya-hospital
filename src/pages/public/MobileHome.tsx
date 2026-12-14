@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays, ChevronRight, ClipboardList, Clock, FlaskConical, MapPin, PhoneCall, Stethoscope } from 'lucide-react';
 import { ScrollReveal } from '../../components/motion';
 import { useAuth } from '../../context/AuthContext';
 import { useHospital } from '../../context/HospitalContext';
-import { hospitalPhotos } from '../../data/hospitalPhotos';
+import { HospitalPhotoCarousel } from '../../components/site/HospitalPhotoCarousel';
+import { useHospitalGallery } from '../../hooks/useHospitalGallery';
 import { cleanSettingText, phoneHref, to12h } from '../../lib/contact';
 import { cn } from '../../lib/cn';
 import { CareDirectory, FamilyHero } from './HomeCare';
@@ -16,12 +17,6 @@ const quickLinks = [
   { label: 'Doctors', to: '/doctors', icon: Stethoscope, color: 'bg-[#fff0d4] text-[#714114]' },
 ];
 
-const tour = [
-  { label: 'Waiting room', ...hospitalPhotos.waitingRoom },
-  { label: 'Consultation', ...hospitalPhotos.consultationRoom },
-  { label: 'Dental suite', ...hospitalPhotos.dentalSuite },
-];
-
 function shortDate(iso: string) {
   return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 }
@@ -30,9 +25,8 @@ function shortDate(iso: string) {
 export const MobileHome: React.FC<{ nextEligibleDate: string }> = ({ nextEligibleDate }) => {
   const { settings } = useHospital();
   const { user, patientProfile, isAuthenticated } = useAuth();
-  const [tourIndex, setTourIndex] = useState(0);
+  const gallery = useHospitalGallery();
   const firstName = isAuthenticated ? (patientProfile?.fullName || user?.fullName || '').trim().split(/\s+/)[0] : '';
-  const tourPhoto = tour[tourIndex];
 
   return (
     <div className="bg-(--mobile-canvas) pb-8 md:hidden">
@@ -71,33 +65,11 @@ export const MobileHome: React.FC<{ nextEligibleDate: string }> = ({ nextEligibl
       <section className="mt-8 rounded-tr-[3.5rem] bg-[#eaf4df]" aria-labelledby="m-tour">
         <div className="container-page py-6">
           <ScrollReveal distance={12} viewportMargin="0px">
-            <h2 id="m-tour" className="text-[1.5rem] font-extrabold leading-tight tracking-tight text-ink-900">Take a look around</h2>
-            <p className="mt-1 text-sm leading-snug text-leaf-900">Get familiar with Satya Hospital before your visit.</p>
+            <h2 id="m-tour" className="text-[1.5rem] font-extrabold leading-tight tracking-tight text-ink-900">{settings.websiteCopy?.homeAboutTitle || "Take a look around"}</h2>
+            <p className="mt-1 text-sm leading-snug text-leaf-900">{settings.websiteCopy?.homeAboutIntro || "Get familiar with Satya Hospital before your visit."}</p>
           </ScrollReveal>
           <ScrollReveal distance={12} delay={0.07} viewportMargin="0px">
-            <div className="mobile-home-photo mt-4 aspect-[1.9] overflow-hidden bg-leaf-200" aria-live="polite">
-              <img
-                key={tourPhoto.src}
-                src={tourPhoto.src}
-                alt={tourPhoto.alt}
-                loading="lazy"
-                decoding="async"
-                className="size-full object-cover object-[center_52%] motion-safe:animate-fade"
-              />
-            </div>
-            <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Choose a hospital photo">
-              {tour.map(({ label }, index) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => setTourIndex(index)}
-                  aria-pressed={tourIndex === index}
-                  className={cn('min-h-11 rounded-full px-3 text-[13px] font-bold leading-tight', tap, tourIndex === index ? 'bg-leaf-900 text-white' : 'bg-white/80 text-leaf-900')}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <HospitalPhotoCarousel items={gallery} className="mobile-home-photo mt-4 rounded-3xl" />
             <div className="mt-2 flex flex-wrap gap-x-4">
               <Link to="/gallery" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-leaf-900 underline underline-offset-4">
                 View gallery <ArrowRight className="size-4" aria-hidden="true" />
