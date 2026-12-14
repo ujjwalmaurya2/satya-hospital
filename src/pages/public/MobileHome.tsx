@@ -1,38 +1,19 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarDays, CalendarPlus, ChevronRight, ClipboardList, Clock, FlaskConical, MapPin, PhoneCall, Stethoscope } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronRight, ClipboardList, Clock, FlaskConical, MapPin, PhoneCall, Stethoscope } from 'lucide-react';
 import { ScrollReveal } from '../../components/motion';
 import { useAuth } from '../../context/AuthContext';
 import { useHospital } from '../../context/HospitalContext';
 import { hospitalPhotos } from '../../data/hospitalPhotos';
-import { cleanSettingText, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
+import { cleanSettingText, phoneHref, to12h } from '../../lib/contact';
 import { cn } from '../../lib/cn';
-import './MobileHome.css';
+import { CareDirectory, FamilyHero } from './HomeCare';
 
 const tap = 'motion-safe:transition-transform motion-safe:active:scale-[0.98]';
 const quickLinks = [
   { label: 'My visits', to: '/patient/appointments', icon: CalendarDays, color: 'bg-brand-100 text-brand-900' },
   { label: 'Lab orders', to: '/patient/lab-orders', icon: ClipboardList, color: 'bg-[#eaf4df] text-leaf-900' },
   { label: 'Doctors', to: '/doctors', icon: Stethoscope, color: 'bg-[#fff0d4] text-[#714114]' },
-];
-
-const care = [
-  {
-    title: 'Pediatric care',
-    description: 'Checkups and vaccinations',
-    to: '/pediatric-care',
-    src: '/images/pediatric-hero-800.webp',
-    color: 'bg-[#e8f4fb]',
-    position: 'object-[59%_center]',
-  },
-  {
-    title: 'Newborn care',
-    description: 'Visits for babies and infants',
-    to: '/newborn-care',
-    src: '/images/newborn-care-800.webp',
-    color: 'bg-[#fff0d4]',
-    position: 'object-[61%_center]',
-  },
 ];
 
 const tour = [
@@ -55,63 +36,8 @@ export const MobileHome: React.FC<{ nextEligibleDate: string }> = ({ nextEligibl
 
   return (
     <div className="bg-(--mobile-canvas) pb-8 md:hidden">
-      <section aria-labelledby="m-home-title" className="rounded-br-[3.5rem] bg-(--mobile-sky)">
-        <div className="container-page pt-3 pb-6 sm:pt-4 sm:pb-8">
-          <a
-            href={phoneHref(settings.emergencyPhone)}
-            className={cn('flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-full bg-[#ffe8e3] px-4 py-1.5 text-[13px] font-bold text-danger-700', tap)}
-          >
-            <span className="flex items-center gap-2"><PhoneCall className="size-4 shrink-0" aria-hidden="true" /> 24×7 Emergency</span>
-            <span className="tabular-nums">{phoneDisplay(settings.emergencyPhone)}</span>
-          </a>
-
-          <div className="mt-5 grid items-center gap-4 sm:grid-cols-[0.95fr_1.05fr] sm:gap-x-6">
-            <header className="motion-safe:animate-rise">
-              {firstName && <p className="mb-1 text-sm font-semibold text-brand-900">Hello, {firstName}</p>}
-              <h1 id="m-home-title" className="text-balance text-[clamp(2rem,8.7vw,3rem)] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink-900">
-                Care for little ones
-              </h1>
-              <p className="mt-2 max-w-[32ch] text-[15px] leading-snug text-ink-800">Pediatric and newborn care in Teliarganj, Prayagraj.</p>
-            </header>
-
-            <div className="relative sm:col-start-2 sm:row-span-2 sm:row-start-1">
-              <picture className="mobile-home-photo block aspect-[1.75] overflow-hidden bg-brand-100 motion-safe:animate-fade motion-safe:[animation-delay:80ms] sm:aspect-[1.25]">
-                <img
-                  src="/images/mobile-home/pediatric-visit.webp"
-                  alt="A smiling child with a pediatrician"
-                  width={800}
-                  height={598}
-                  fetchPriority="high"
-                  className="mobile-home-hero-image size-full object-cover object-[center_32%]"
-                />
-              </picture>
-              <img
-                src="/images/mobile-home/doctor-bear.webp"
-                alt=""
-                width={256}
-                height={256}
-                loading="lazy"
-                className="mobile-care-mascot pointer-events-none absolute -bottom-1 right-1 w-[clamp(4.75rem,25vw,7rem)]"
-              />
-            </div>
-
-            <div className="motion-safe:animate-rise motion-safe:[animation-delay:130ms]">
-              <Link
-                to="/book-appointment"
-                className={cn('group flex min-h-12 items-center gap-2.5 rounded-full bg-brand-800 py-2 pr-4 pl-4 text-[15px] font-bold text-white', tap)}
-              >
-                <CalendarPlus className="size-5 shrink-0" aria-hidden="true" />
-                <span className="flex-1">Book doctor appointment</span>
-                <ArrowRight className="size-5 shrink-0 motion-safe:transition-transform motion-safe:group-active:translate-x-1" aria-hidden="true" />
-              </Link>
-              <p className="mt-2.5 flex items-start gap-2 text-[13px] leading-snug font-semibold text-brand-900">
-                <Clock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                <span>Next OPD {shortDate(nextEligibleDate)} · {to12h(settings.opdStartTime)}</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <FamilyHero nextOpd={`${shortDate(nextEligibleDate)} · ${to12h(settings.opdStartTime)}`} emergencyPhone={settings.emergencyPhone} firstName={firstName} />
+      <CareDirectory />
 
       <section className="container-page mt-6" aria-labelledby="m-shortcuts">
         <h2 id="m-shortcuts" className="sr-only">Appointments, lab and contacts</h2>
@@ -140,40 +66,6 @@ export const MobileHome: React.FC<{ nextEligibleDate: string }> = ({ nextEligibl
             </a>
           </li>
         </ul>
-      </section>
-
-      <section className="container-page mt-8" aria-labelledby="m-care">
-        <ScrollReveal distance={12} viewportMargin="0px">
-          <h2 id="m-care" className="text-[1.5rem] font-extrabold leading-tight tracking-tight text-ink-900">Care at every age</h2>
-        </ScrollReveal>
-        <ul className="mt-3 grid grid-cols-2 gap-3">
-          {care.map(({ title, description, src, color, position, to }, index) => (
-            <li key={to} className="flex">
-              <ScrollReveal distance={12} delay={0.06 + 0.07 * index} viewportMargin="0px" className="flex w-full">
-                <Link to={to} className={cn('mobile-home-photo block w-full overflow-hidden text-ink-900', color, tap)}>
-                  <img src={src} alt="" width={800} height={446} loading="lazy" decoding="async" className={cn('aspect-[1.44] w-full object-cover', position)} />
-                  <div className="p-3">
-                    <p className="flex items-center justify-between gap-1 text-sm leading-tight font-bold">
-                      {title} <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
-                    </p>
-                    <p className="mt-1 text-[13px] leading-snug text-ink-800">{description}</p>
-                  </div>
-                </Link>
-              </ScrollReveal>
-            </li>
-          ))}
-        </ul>
-        <ScrollReveal distance={12} delay={0.07} viewportMargin="0px" className="mt-3">
-          <Link to="/pathology-lab" className={cn('mobile-home-photo group grid min-h-24 grid-cols-[minmax(0,1fr)_34%] items-stretch overflow-hidden bg-[#eaf4df] text-leaf-900', tap)}>
-            <div className="flex flex-col justify-center p-3.5">
-              <p className="flex items-center gap-1.5 text-sm leading-tight font-bold">
-                Pathology lab <ChevronRight className="size-4 shrink-0 motion-safe:transition-transform motion-safe:group-active:translate-x-1" aria-hidden="true" />
-              </p>
-              <p className="mt-1 text-[13px] leading-snug">Test information and home collection</p>
-            </div>
-            <img src="/images/google-maps/gm-03.jpg" alt="" loading="lazy" decoding="async" className="h-full min-h-24 w-full object-cover object-[60%_center]" />
-          </Link>
-        </ScrollReveal>
       </section>
 
       <section className="mt-8 rounded-tr-[3.5rem] bg-[#eaf4df]" aria-labelledby="m-tour">

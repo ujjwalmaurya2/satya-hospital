@@ -2,30 +2,24 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Activity,
   AlertTriangle,
   ArrowRight,
   ArrowUpRight,
-  Baby,
   CalendarCheck,
   CalendarDays,
   CheckCircle2,
   ClipboardList,
   Clock,
   FileText,
-  Heart,
   Images,
-  ListOrdered,
   MapPin,
   Microscope,
   PhoneCall,
   Plus,
   ShieldCheck,
-  Sparkles,
   Stethoscope,
-  Syringe,
 } from 'lucide-react';
-import { AnchorButton, Button, LinkButton } from '../../components/common/Button';
+import { Button, LinkButton } from '../../components/common/Button';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/motion';
 import { IconTile, Section, SectionHeading } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
@@ -36,6 +30,7 @@ import { checkOnlineBookingCutoff, getHospitalDateWithOffset, getHospitalTodayDa
 import { cleanSettingText, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 import { hospitalPhotos } from '../../data/hospitalPhotos';
 import { cn } from '../../lib/cn';
+import { CareDirectory, FamilyHero } from './HomeCare';
 
 function prettyDate(iso: string) {
   return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-IN', {
@@ -91,24 +86,9 @@ export const Home: React.FC = () => {
     { title: 'Explore the hospital', detail: 'See our rooms and facilities', to: '/gallery', icon: Images, tone: 'peach' },
   ];
 
-  const reasons = [
-    { title: 'Child-centred care', text: 'Gentle, low-stress examinations designed around young patients.', icon: <Baby className="h-5 w-5" />, tone: 'brand' as const },
-    { title: 'A fair single queue', text: 'Online and walk-in patients share one sequential token list — no skipping.', icon: <ListOrdered className="h-5 w-5" />, tone: 'leaf' as const },
-    { title: 'Parent-friendly booking', text: `Book online a day ahead; same-day booking closes at ${cutoffTime}.`, icon: <CalendarDays className="h-5 w-5" />, tone: 'brand' as const },
-    { title: 'In-house laboratory', text: 'Pathology reports are verified by a pathologist before release.', icon: <Microscope className="h-5 w-5" />, tone: 'leaf' as const },
-  ];
-
-  const services = [
-    { title: 'Newborn & infant care', text: 'Checkups for babies up to 12 months — reflexes, weight gain and gentle feeding guidance.', icon: <Sparkles className="h-5 w-5" />, to: '/newborn-care' },
-    { title: 'Growth & development', text: 'Regular screenings of growth percentiles, milestones and nutrition.', icon: <Activity className="h-5 w-5" />, to: '/pediatric-care' },
-    { title: 'Vaccination & immunisation', text: 'National and standard immunisation schedules with clear digital records for parents.', icon: <Syringe className="h-5 w-5" />, to: '/pediatric-care' },
-    { title: 'Childhood illness', text: 'Diagnosis and care for seasonal infections, allergies, colic and skin conditions.', icon: <Heart className="h-5 w-5" />, to: '/pediatric-care' },
-    { title: 'Pathology & diagnostics', text: 'Child-friendly blood and urine testing in our own laboratory.', icon: <Microscope className="h-5 w-5" />, to: '/pathology-lab' },
-  ];
-
   const guidance = [
-    { title: 'Before the visit', text: "Note fever timings, current medicines and appetite changes, and bring your child's immunisation booklet." },
-    { title: 'Keep vaccine records', text: 'We check the immunisation record at every wellness visit and guide you on any overdue doses.' },
+    { title: 'Before the visit', text: "Bring any previous reports, a list of current medicines and vaccination records for children." },
+    { title: 'At the hospital', text: 'Check in at reception with your OPD token. Online bookings and walk-ins use the same queue.' },
     { title: 'Reports online', text: 'Verified pathology reports can be downloaded as PDFs from the patient portal — no waiting for printouts.' },
   ];
 
@@ -122,11 +102,11 @@ export const Home: React.FC = () => {
       a: 'Online bookings and walk-ins share one sequential daily queue. No token is issued twice, and patients are called strictly in order.',
     },
     {
-      q: "How should we prepare for a child's first consultation?",
-      a: 'Please bring previous medical records, the birth summary and the vaccination book. A favourite small toy can help your child feel at ease during the examination.',
+      q: "What should I bring to an appointment?",
+      a: 'Bring any previous reports, prescriptions and a list of current medicines. For a child’s visit, bring vaccination records if available.',
     },
     {
-      q: 'When can I see my child’s pathology report?',
+      q: 'When can I see my pathology report?',
       a: 'After processing, every report is reviewed and signed off by the pathologist. It is then published to your patient portal as a downloadable PDF.',
     },
     {
@@ -143,46 +123,8 @@ export const Home: React.FC = () => {
       {/* Phones get an app-style home; the desktop sections below start at md. */}
 
       <div className="hidden md:block">
-      {/* ------------------------------------------------------------------ HERO */}
-      <section className="container-page pt-7 lg:pt-9" aria-labelledby="desktop-home-title">
-        <div className="desktop-home-hero">
-          <div className="desktop-home-intro">
-            <p className="desktop-location"><MapPin size={17} aria-hidden="true" /> Teliarganj, Prayagraj</p>
-            <h1 id="desktop-home-title">Care for<br />little ones</h1>
-            <p className="desktop-home-lead">Pediatric and newborn care, family consultations and in-house pathology at Satya Hospital.</p>
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              <LinkButton to="/book-appointment" size="lg" className="desktop-primary-action" leftIcon={<CalendarCheck size={19} />}>
-                Book an appointment
-              </LinkButton>
-              <AnchorButton href={phoneHref(settings.emergencyPhone)} size="lg" variant="outline" className="desktop-emergency" leftIcon={<PhoneCall size={17} />}>
-                24×7 Emergency
-              </AnchorButton>
-            </div>
-            <p className="mt-5 flex items-start gap-2 text-sm font-semibold text-ink-800">
-              <Clock className="mt-0.5 shrink-0 text-brand-800" size={16} aria-hidden="true" />
-              <span>Next OPD {prettyDate(nextEligibleDate)} at {opd}</span>
-            </p>
-          </div>
-
-          <div className="desktop-home-art">
-            <div className="desktop-home-photo">
-              <img
-                src="/images/mobile-home/pediatric-visit.webp"
-                alt="A smiling child with a pediatrician"
-                width={800}
-                height={598}
-                fetchPriority="high"
-              />
-            </div>
-            <Link to="/gallery" className="desktop-campus">
-              <img src="/images/satya-hospital-building-800.webp" alt="" width={96} height={70} />
-              <span>Inside Satya Hospital</span>
-              <ArrowUpRight size={17} aria-hidden="true" />
-            </Link>
-            <img src="/images/mobile-home/doctor-bear.webp" alt="" width={256} height={256} className="desktop-care-mascot" />
-          </div>
-        </div>
-      </section>
+      <FamilyHero nextOpd={`${prettyDate(nextEligibleDate)} at ${opd}`} emergencyPhone={settings.emergencyPhone} />
+      <CareDirectory />
 
       {/* ----------------------------------------------------- QUICK BOOKING */}
       <div className="container-page mt-5 lg:mt-6">
@@ -262,89 +204,12 @@ export const Home: React.FC = () => {
         </div>
       </nav>
 
-      {/* ----------------------------------------------------- WHY SATYA */}
-      <Section size="md" className="pt-16 sm:pt-20">
-        <StaggerContainer className="grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4" staggerDelay={0.06}>
-          {reasons.map(r => (
-            <StaggerItem key={r.title} distance={12}>
-              <IconTile tone={r.tone}>{r.icon}</IconTile>
-              <h3 className="heading-3 mt-4 text-base">{r.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-500">{r.text}</p>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
-      </Section>
-
-      {/* ----------------------------------------------------- SERVICES (bento) */}
-      <Section size="md" className="pt-4">
-        <ScrollReveal distance={14}>
-          <SectionHeading
-            eyebrow="Pediatric care"
-            title="Healthcare designed around your child"
-            description="From newborn wellness and immunisation to childhood illness and diagnostics — all under one roof in Prayagraj."
-            action={
-              <LinkButton to="/pediatric-care" variant="outline" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                Pediatric care
-              </LinkButton>
-            }
-          />
-        </ScrollReveal>
-
-        <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-3 lg:grid-rows-2">
-          <ScrollReveal className="lg:row-span-2" distance={14}>
-            <Link
-              to="/pediatric-care"
-              className="group relative flex h-full min-h-[420px] flex-col justify-end overflow-hidden rounded-3xl bg-ink-800 p-7 text-white sm:p-8"
-            >
-              <img
-                src="/images/newborn-care-800.webp"
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover object-[62%_center] opacity-85 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                loading="lazy"
-              />
-              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/35 to-transparent" />
-              <div className="relative">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
-                  <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" /> Daily OPD
-                </span>
-                <h3 className="mt-4 text-2xl font-semibold tracking-tight text-white">Pediatric consultation</h3>
-                <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/75">
-                  Outpatient examinations for infants, toddlers and adolescents — common illnesses, fever and routine wellness.
-                </p>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
-                  Learn more <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-                </span>
-              </div>
-            </Link>
-          </ScrollReveal>
-
-          <StaggerContainer className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-2 lg:row-span-2" staggerDelay={0.05}>
-            {services.map((s, i) => (
-              <StaggerItem key={s.title} distance={12} className={cn(i === services.length - 1 && 'sm:col-span-2')}>
-                <Link
-                  to={s.to}
-                  data-tone={['sky', 'sage', 'peach', 'rose', 'sage'][i]}
-                  className="desktop-care-card group flex h-full flex-col rounded-3xl p-6"
-                >
-                  <div className="flex items-start justify-between">
-                    <IconTile tone={i % 2 ? 'leaf' : 'brand'}>{s.icon}</IconTile>
-                    <ArrowUpRight className="h-5 w-5 text-ink-300 transition-colors group-hover:text-brand-600" aria-hidden="true" />
-                  </div>
-                  <h3 className="heading-3 mt-5 text-base">{s.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-500">{s.text}</p>
-                </Link>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
-      </Section>
-
       {/* ----------------------------------------------------- ABOUT (authentic photo) */}
       <Section size="lg" tone="tint">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <ScrollReveal className="lg:col-span-6" direction="right" distance={16}>
-            <div className="relative">
-              <div className="overflow-hidden rounded-[28px] shadow-lift ring-1 ring-ink-900/5">
+            <div>
+              <div className="family-hospital-photo overflow-hidden">
                 <img
                   src={hospitalPhotos.waitingRoom.src}
                   alt={hospitalPhotos.waitingRoom.alt}
@@ -352,15 +217,17 @@ export const Home: React.FC = () => {
                   loading="lazy"
                 />
               </div>
-              <div aria-hidden="true" className="absolute -bottom-5 -right-5 -z-10 h-full w-full rounded-[28px] bg-leaf-200/50" />
+              <Link to="/contact" className="mt-4 flex w-fit items-center gap-3 text-sm font-semibold text-brand-800 hover:underline">
+                <img src="/images/satya-hospital-building-800.webp" alt="" width={80} height={54} className="family-hospital-photo h-[54px] w-20 object-cover" />
+                <span>Visit Satya Hospital</span><ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
             </div>
           </ScrollReveal>
           <ScrollReveal className="lg:col-span-6" direction="left" distance={16}>
-            <p className="eyebrow">About Satya Hospital</p>
-            <h2 className="display-2 mt-3">Compassionate care, rooted in clinical ethics</h2>
+            <h2 className="display-2">Care close to home</h2>
             <p className="lead mt-5">
-              Satya Hospital in Mehendauri Colony, Teliarganj, Prayagraj provides 24×7 emergency services, pediatric and neonatal care,
-              general medicine, gynecology, dentistry, critical care (ICU/NICU/PICU) and in-house diagnostics.
+              Satya Hospital in Teliarganj, Prayagraj brings together general medicine, pediatric and newborn care,
+              gynecology, dentistry, 24×7 emergency services and in-house diagnostics.
             </p>
             <ul className="mt-8 space-y-4">
               {[
@@ -395,7 +262,6 @@ export const Home: React.FC = () => {
       <Section size="lg">
         <ScrollReveal distance={14}>
           <SectionHeading
-            eyebrow="Consulting doctors"
             title="Meet the medical team"
             description="Each profile lists the doctor’s qualifications, department and consultation room."
             action={
@@ -453,8 +319,7 @@ export const Home: React.FC = () => {
           <StaggerItem distance={12} className="h-full">
             <article className="flex h-full flex-col justify-between rounded-3xl border border-line bg-gradient-to-br from-brand-50/80 via-white to-leaf-50/70 p-6 shadow-soft">
               <div>
-                <p className="eyebrow">All Specialties &amp; 24×7 Care</p>
-                <h3 className="mt-3 text-xl font-semibold tracking-tight text-ink-900">Full specialist directory</h3>
+                <h3 className="text-xl font-semibold tracking-tight text-ink-900">Full specialist directory</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-600">
                   Consultations across Medicine, Pediatrics, Neonatology, Gyne &amp; Obs, TB Chest, Dermatology &amp; Dentistry, backed by 24×7 Emergency, ICU, NICU, PICU, O.T. &amp; Laboratory.
                 </p>
@@ -474,11 +339,9 @@ export const Home: React.FC = () => {
 
       {/* ----------------------------------------------------- PATHOLOGY */}
       <Section size="lg" tone="navy" className="desktop-home-lab relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-0 h-[480px] w-[480px] rounded-full bg-brand-500/20 blur-3xl" />
         <div className="relative grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
           <ScrollReveal className="lg:col-span-5" distance={14}>
-            <p className="eyebrow text-brand-300">In-house laboratory</p>
-            <h2 className="display-2 mt-3 text-white">Clinical pathology for children and adults</h2>
+            <h2 className="display-2 text-white">Lab tests for every age</h2>
             <p className="mt-5 text-[1.0625rem] leading-relaxed text-white/70">
               Blood, serum and urine diagnostics are processed on-site, with fine-needle sampling for young patients and verification by a
               qualified pathologist before any report is released.
@@ -546,7 +409,7 @@ export const Home: React.FC = () => {
       {/* ----------------------------------------------------- PARENT GUIDANCE */}
       <Section size="lg">
         <ScrollReveal distance={14}>
-          <SectionHeading eyebrow="For parents" title="Helpful things to know" align="center" />
+          <SectionHeading title="Plan your visit" align="center" />
         </ScrollReveal>
         <div className="relative mt-14">
           <div aria-hidden="true" className="absolute left-0 right-0 top-6 hidden h-px bg-gradient-to-r from-transparent via-line-strong to-transparent md:block" />
@@ -572,8 +435,7 @@ export const Home: React.FC = () => {
       <Section size="md" className="border-t border-line">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
-            <p className="eyebrow hidden sm:inline-flex">Parent support</p>
-            <h2 className="display-2 sm:mt-3">Frequently asked questions</h2>
+            <h2 className="display-2">Frequently asked questions</h2>
             <p className="lead mt-4 hidden sm:block">OPD timings, the token queue and pathology reports.</p>
             <LinkButton to="/contact" variant="outline" className="mt-7 hidden lg:inline-flex" rightIcon={<ArrowRight className="h-4 w-4" />}>
               Ask the reception desk

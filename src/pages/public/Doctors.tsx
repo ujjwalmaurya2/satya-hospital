@@ -28,8 +28,8 @@ export const Doctors: React.FC = () => {
         crumbs={[{ label: 'Doctors' }]}
         desktopTone="peach"
         eyebrow="Consulting doctors"
-        title="Physicians and consultant specialists"
-        description="Consulting specialists across Pediatrics, Neonatology, Medicine, Gynecology & Obstetrics, and Dentistry in Teliarganj, Prayagraj."
+        title="Doctors for every age"
+        description="Meet our consultants across General Medicine, Pediatrics, Neonatology, Gynecology & Obstetrics, and Dentistry in Teliarganj, Prayagraj."
       />
 
       <Section size="md" className="md:pt-9">
@@ -42,9 +42,6 @@ export const Doctors: React.FC = () => {
           <ScrollReveal key={featured.id} distance={12} viewportMargin="0px" className="mb-5 md:mb-8">
             <article className="desktop-doctor-feature mobile-photo-frame overflow-hidden rounded-3xl border border-line bg-white max-md:border-transparent max-md:bg-(--mobile-sky) md:grid md:grid-cols-12">
               <picture className="relative block bg-brand-50 md:col-span-5">
-                {featured.photoUrl === '/images/dr-ajit-singh.jpg' && (
-                  <source media="(max-width: 767px)" srcSet="/images/mobile-home/pediatric-visit.webp" />
-                )}
                 <img
                   src={featured.photoUrl}
                   alt={`${featured.fullName}, ${featured.designation}`}

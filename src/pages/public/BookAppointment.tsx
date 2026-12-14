@@ -298,9 +298,8 @@ export const BookAppointment: React.FC = () => {
       <AuthShell
         title="Sign in to book your appointment"
         description="Sign in with Google to book. You’ll come straight back here."
-        mobileArt={<img src="/images/mobile-home/doctor-bear.webp" alt="" width={256} height={256} loading="lazy" className="mobile-care-mascot w-[clamp(3.25rem,19vw,5rem)]" />}
-        image={{ src: '/images/mobile-home/pediatric-visit.webp', alt: 'A smiling child with a pediatrician', position: '54% center' }}
-        quote={{ heading: 'Book your child’s next visit', text: 'Sign in to choose a date and add the patient’s details.' }}
+        image={{ src: '/images/family-consultation-640.webp', alt: 'A doctor talking with a family during a consultation', position: '49% center' }}
+        quote={{ heading: 'Book a visit for yourself or your family', text: 'Choose a date and add the patient’s details.' }}
       >
         <div className="space-y-5">
           <BookingSteps current={0} />
@@ -429,14 +428,14 @@ export const BookAppointment: React.FC = () => {
             <fieldset data-tone="sage" className="desktop-panel mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-leaf-50 md:p-8" disabled={busy}>
               <legend className="sr-only">Patient details</legend>
               <h2 className="text-lg font-semibold tracking-tight text-ink-900">Who is visiting?</h2>
-              <p className="mt-1 text-sm text-ink-500">Booking for your child? Enter the child’s name — we’ll keep each family member’s record separately.</p>
+              <p className="mt-1 text-sm text-ink-500">Enter the details of the person coming for the appointment.</p>
               <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label htmlFor="b-patientName" className="field-label">Patient’s full name</label>
                   <input
                     id="b-patientName"
                     autoComplete="off"
-                    placeholder="e.g. Aarav Sharma"
+                    placeholder="Full name"
                     value={values.patientName}
                     onChange={e => set('patientName', e.target.value)}
                     className="field-control"
@@ -446,7 +445,7 @@ export const BookAppointment: React.FC = () => {
                   {errors.patientName && <p className="field-error">{errors.patientName}</p>}
                 </div>
                 <div>
-                  <label htmlFor="b-phone" className="field-label">Parent / contact mobile</label>
+                  <label htmlFor="b-phone" className="field-label">Contact mobile</label>
                   <div className="relative">
                     <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-ink-500">+91</span>
                     <input

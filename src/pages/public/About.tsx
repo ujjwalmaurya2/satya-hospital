@@ -39,10 +39,10 @@ export const About: React.FC = () => (
   <>
     <PageHero
       crumbs={[{ label: 'About' }]}
-      eyebrow="About Satya Hospital & Pathology"
-      title="Compassionate pediatric and family care, rooted in clinical precision"
-      description="Satya Hospital in Mehendauri Colony, Teliarganj, Prayagraj provides 24×7 emergency services, pediatrics, neonatology, general medicine, gynecology &amp; obstetrics, dentistry, dermatology, TB chest care and in-house pathology."
-      image={{ src: '/images/satya-hospital-building.jpg', alt: 'Satya Hospital building, Teliarganj, Prayagraj', position: '55% 40%' }}
+      desktopTone="sage"
+      title="A hospital for the whole family"
+      description="Satya Hospital in Teliarganj, Prayagraj brings together general medicine, pediatric and newborn care, women’s health, dentistry, in-house pathology and 24×7 emergency services."
+      image={{ src: '/images/satya-hospital-building-800.webp', alt: 'Satya Hospital building, Teliarganj, Prayagraj', position: '55% 40%' }}
       actions={
         <>
           <LinkButton to="/facilities" rightIcon={<ArrowRight className="h-4 w-4" />}>

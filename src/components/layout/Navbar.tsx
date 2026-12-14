@@ -55,6 +55,7 @@ export const primaryNavItems: PrimaryNavItem[] = [
 ];
 
 const careLinks = [
+  { label: 'General medicine', path: '/services#department-medicine' },
   { label: 'Pediatric care', path: '/pediatric-care' },
   { label: 'Newborn & infant care', path: '/newborn-care' },
   { label: 'Hospital news', path: '/news' },
@@ -118,7 +119,7 @@ const navDropdowns: Record<string, NavDropdownConfig> = {
   '/services': {
     heading: 'Clinical Departments & Care',
     items: [
-      { label: 'All medical departments', description: 'Medicine, Gyne, TB Chest, Skin & Dental', path: '/services', icon: <Activity className="w-4 h-4" />, tone: 'brand' },
+      { label: 'General medicine', description: 'Consultations for adults and older patients', path: '/services#department-medicine', icon: <Stethoscope className="w-4 h-4" />, tone: 'brand' },
       { label: 'Pediatric care', description: 'Infant, child & adolescent OPD', path: '/pediatric-care', icon: <Baby className="w-4 h-4" />, tone: 'leaf' },
       { label: 'Newborn & infant care', description: 'NICU, radiant warmers & monitoring', path: '/newborn-care', icon: <Sparkles className="w-4 h-4" />, tone: 'brand' },
       { label: '24×7 Pathology lab', description: '33 verified tests & Tuesday free sugar test', path: '/pathology-lab', icon: <FlaskConical className="w-4 h-4" />, tone: 'leaf' },
@@ -328,8 +329,8 @@ export const Navbar: React.FC = () => {
               <Clock className="w-3.5 h-3.5 text-brand-300" aria-hidden="true" />
               OPD from <strong className="font-semibold text-white">{to12h(settings.opdStartTime)}</strong>, Mon–Sat
             </span>
-            <span className="hidden lg:block h-3 w-px bg-white/15" aria-hidden="true" />
-            <span className="hidden lg:inline">
+            <span className="hidden xl:block h-3 w-px bg-white/15" aria-hidden="true" />
+            <span className="hidden xl:inline">
               Same-day online booking closes <strong className="font-semibold text-white">{to12h(settings.onlineCutoffTime)}</strong>
             </span>
             <span className="hidden xl:block h-3 w-px bg-white/15" aria-hidden="true" />
@@ -341,9 +342,10 @@ export const Navbar: React.FC = () => {
           <div className="flex items-center gap-3 xl:gap-5">
             <a href={phoneHref(settings.phone)} className="inline-flex items-center gap-1.5 hover:text-white transition-colors">
               <PhoneCall className="w-3.5 h-3.5 text-leaf-400" aria-hidden="true" />
-              Reception <span className="font-semibold text-white">{phoneDisplay(settings.phone)}</span>
+              <span className="hidden lg:inline">Reception</span> <span className="font-semibold text-white">{phoneDisplay(settings.phone)}</span>
             </a>
-            <span className="inline-flex [&_button]:h-8"><InstallAppButton /></span>
+            <span className="inline-flex xl:hidden"><InstallAppButton compact /></span>
+            <span className="hidden xl:inline-flex [&_button]:h-8"><InstallAppButton /></span>
             <nav aria-label="Account access" className="flex items-center gap-3">
               {(!isAuthenticated || role === 'patient') && (
                 <Link
@@ -628,7 +630,7 @@ export const Navbar: React.FC = () => {
                   </ul>
                 </nav>
 
-                <p className="mt-6 mb-1 px-3 text-xs font-semibold text-ink-400">Care for children</p>
+                <p className="mt-6 mb-1 px-3 text-xs font-semibold text-ink-400">Care for all ages</p>
                 {careLinks.map(item => (
                   <Link key={item.path} to={item.path} className="flex min-h-11 items-center rounded-xl px-3 text-sm text-ink-600 hover:bg-ink-50">
                     {item.label}

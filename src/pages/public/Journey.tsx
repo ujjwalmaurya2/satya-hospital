@@ -68,7 +68,7 @@ export const Journey: React.FC = () => (
       desktopTone="peach"
       eyebrow="Our journey"
       title="How Satya Hospital grew, step by step"
-      description="From a focused community clinic to a multi-specialty pediatric, critical care and diagnostic centre in Teliarganj, Prayagraj — the milestones that shaped our patient-first model."
+      description="From a community clinic to a multi-specialty hospital in Teliarganj, Prayagraj, with clinical care and diagnostics for the whole family."
     />
 
     <Section size="lg">
@@ -103,6 +103,6 @@ export const Journey: React.FC = () => (
       </ol>
     </Section>
 
-    <CtaBand title="Experience child-first, family-centred care" />
+    <CtaBand title="Plan your visit to Satya Hospital" />
   </>
 );

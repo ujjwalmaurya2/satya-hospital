@@ -23,6 +23,7 @@ const columns = [
   {
     title: 'Care',
     links: [
+      { label: 'General medicine', to: '/services#department-medicine' },
       { label: 'Pediatric care', to: '/pediatric-care' },
       { label: 'Newborn & infant care', to: '/newborn-care' },
       { label: 'Pathology laboratory', to: '/pathology-lab' },
@@ -75,7 +76,7 @@ export const Footer: React.FC = () => {
         <div className="lg:col-span-4 space-y-6">
           <BrandMark tone="dark" />
           <p className="max-w-sm text-sm leading-relaxed">
-            Pediatric consultations, newborn &amp; NICU care, medicine, gynecology, dentistry, 24×7 emergency services and in-house pathology in Teliarganj, Prayagraj.
+            General medicine, pediatric and newborn care, gynecology, dentistry, 24×7 emergency services and in-house pathology in Teliarganj, Prayagraj.
           </p>
           <ul className="space-y-3 text-sm">
             <li className="flex items-start gap-3">

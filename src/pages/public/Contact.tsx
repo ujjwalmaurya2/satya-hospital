@@ -90,7 +90,7 @@ export const Contact: React.FC = () => {
         mobileTone="peach"
         eyebrow="Contact & location"
         title="We’re here to help"
-        description="Reach the outpatient reception, pediatric enquiry line or pathology laboratory. In a life-threatening emergency, come directly to the hospital."
+        description="Reach the outpatient reception, hospital enquiry line or pathology laboratory. In a life-threatening emergency, come directly to the hospital."
         image={{ ...hospitalPhotos.waitingRoomStairway, position: '68% center' }}
       />
 

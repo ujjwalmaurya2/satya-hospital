@@ -41,8 +41,8 @@ export const PatientLogin: React.FC = () => {
   return (
     <AuthShell
       title="Patient & family portal"
-      description="See your child’s appointments, prescriptions and verified pathology reports."
-      image={{ src: '/images/newborn-care-800.webp', alt: 'A doctor gently examining a baby while the mother watches', position: '60% center' }}
+      description="View appointments, prescriptions and verified lab reports for you and your family."
+      image={{ src: '/images/family-consultation-640.webp', alt: 'A doctor talking with a family during a consultation', position: '49% center' }}
       quote={{ heading: 'Your family’s records, in one calm place.', text: 'Upcoming tokens, prescriptions and lab reports — available on any device.' }}
     >
       <div className="space-y-6">

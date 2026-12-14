@@ -6,6 +6,7 @@ import { LinkButton } from '../../components/common/Button';
 import { StaggerContainer, StaggerItem } from '../../components/motion';
 import { IconTile, PageHero, Section } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
+import { hospitalPhotos } from '../../data/hospitalPhotos';
 import { useHospital } from '../../context/HospitalContext';
 import { cleanSettingText, isPlaceholder } from '../../lib/contact';
 import { cn } from '../../lib/cn';
@@ -25,41 +26,30 @@ const deptIcon: Record<string, React.ReactNode> = {
 export const Services: React.FC = () => {
   const { departments } = useHospital();
   const [selected, setSelected] = useState('all');
-  const visible = selected === 'all' ? departments : departments.filter(d => d.id === selected);
+  const ordered = [...departments].sort((a, b) => Number(b.slug === 'medicine') - Number(a.slug === 'medicine'));
+  const visible = selected === 'all' ? ordered : ordered.filter(d => d.id === selected);
 
   return (
     <>
       <PageHero
         crumbs={[{ label: 'Services' }]}
-        desktopTone="peach"
-        eyebrow="Departments & services"
-        title="Outpatient & inpatient departments under one roof"
-        description="Medicine, Pediatrics, Neonatology, Gyne & Obs, TB Chest, Dermatology, Dentistry and 24×7 Pathology Diagnostic Services."
-      >
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 md:mt-10 md:gap-4">
-          {[
-            { to: '/pediatric-care', title: 'Pediatric care', text: 'Checkups, childhood illness and growth tracking', photo: '/images/pediatric-hero-800.webp' },
-            { to: '/newborn-care', title: 'Newborn & infant care', text: 'Postnatal assessments and baby wellness', photo: '/images/newborn-care-800.webp' },
-          ].map(c => (
-            <Link
-              key={c.to}
-              to={c.to}
-              className="mobile-photo-frame group flex items-center gap-3 rounded-2xl border border-line bg-white p-3 max-md:border-transparent motion-safe:transition-transform motion-safe:active:scale-[0.98] md:gap-4 md:bg-white/80 md:p-4 md:backdrop-blur md:hover:border-brand-200 md:hover:shadow-card"
-            >
-              <img src={c.photo} alt="" loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl object-cover object-right md:h-16 md:w-20" />
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-ink-900">{c.title}</p>
-                <p className="text-[13px] text-ink-500">{c.text}</p>
-              </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-ink-300 transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-brand-600 md:text-ink-500" aria-hidden="true" />
-            </Link>
-          ))}
-        </div>
-      </PageHero>
+        desktopTone="sky"
+        title="Specialist care for all ages"
+        description="Find general medicine, pediatric and newborn care, women’s health, dentistry and in-house diagnostics at Satya Hospital."
+        image={{ ...hospitalPhotos.consultationRoom, position: 'center 56%' }}
+        actions={
+          <>
+            <LinkButton to="/book-appointment" leftIcon={<CalendarCheck className="h-4 w-4" />}>Book an appointment</LinkButton>
+            <a href="#department-directory" className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand-800 underline underline-offset-4">
+              Browse departments <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </>
+        }
+      />
 
       <Section size="md">
-        <div role="tablist" aria-label="Filter departments" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-          {[{ id: 'all', name: 'All departments' }, ...departments].map(d => {
+        <div id="department-directory" role="tablist" aria-label="Filter departments" className="scroll-mt-32 no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+          {[{ id: 'all', name: 'All departments' }, ...ordered].map(d => {
             const active = selected === d.id;
             return (
               <button
@@ -86,7 +76,7 @@ export const Services: React.FC = () => {
             const head = cleanSettingText(dept.headOfDepartment);
             return (
               <StaggerItem key={dept.id} distance={10} className="h-full">
-                <article className="flex h-full flex-col rounded-3xl border border-line bg-white p-7 shadow-soft">
+                <article id={`department-${dept.slug}`} className="scroll-mt-32 group/dept flex h-full flex-col rounded-3xl border border-line bg-white p-7 shadow-soft transition-[border-color,box-shadow] duration-200 hover:border-brand-200 hover:shadow-card">
                   <div className="flex items-start gap-4">
                     <IconTile tone={dept.slug.includes('path') || dept.slug.includes('paed') || dept.slug.includes('pediatr') || dept.slug.includes('neonat') ? 'leaf' : 'brand'}>
                       {deptIcon[dept.iconName] ?? <Stethoscope className="h-5 w-5" />}

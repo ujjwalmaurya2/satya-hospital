@@ -1,0 +1,226 @@
+.family-hero {
+  --family-ink: #112e3e;
+  --family-blue: #185578;
+  --family-field: #e4f1f6;
+  background: var(--family-field);
+  color: var(--family-ink);
+  overflow: clip;
+}
+
+.family-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(1.5rem, 3.5vw, 3.5rem);
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+}
+
+.family-hero-copy h1,
+.family-care-heading h2 {
+  margin: 0;
+  font-size: clamp(3.55rem, 7.2vw, 6rem);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.062em;
+}
+
+.family-hero-lead {
+  max-width: 29ch;
+  margin-top: clamp(1.15rem, 2.4vw, 2rem);
+  font-size: clamp(1.125rem, 1.65vw, 1.25rem);
+  line-height: 1.52;
+}
+
+.family-hero-actions,
+.family-care-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.15rem;
+  margin-top: 1.4rem;
+}
+
+.family-primary {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.72rem 1.05rem;
+  border-radius: 0.9rem 0.32rem 0.9rem 0.9rem;
+  background-color: var(--family-blue);
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 750;
+  transition: background-color 150ms ease;
+}
+
+.family-primary:hover { background-color: #103a50; }
+
+.family-text-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  width: fit-content;
+  align-items: center;
+  gap: 0.4rem;
+  color: #164e6e;
+  font-size: 0.92rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+
+.family-primary svg,
+.family-text-link svg { flex: none; }
+
+.family-hero-meta {
+  display: grid;
+  gap: 0.48rem;
+  margin-top: 1.2rem;
+  font-size: 0.87rem;
+  font-weight: 650;
+}
+
+.family-hero-meta p,
+.family-hero-meta a {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.family-hero-meta a {
+  width: fit-content;
+  align-items: center;
+  min-height: 2rem;
+  color: #8d3039;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.family-hero-meta svg { flex: none; margin-top: 0.13em; }
+.family-hero-meta .family-greeting { color: #185578; }
+
+.family-hero-visual,
+.family-care-picture {
+  --corner: clamp(1.4rem, 5.5vw, 5.25rem);
+  clip-path: polygon(0 0, calc(100% - var(--corner)) 0, 100% var(--corner), 100% 100%, 0 100%);
+  background-color: #c6ddd9;
+  overflow: hidden;
+}
+
+.family-hospital-photo {
+  --corner: clamp(1.25rem, 4vw, 3rem);
+  clip-path: polygon(0 0, calc(100% - var(--corner)) 0, 100% var(--corner), 100% 100%, 0 100%);
+}
+
+.family-hero-visual { aspect-ratio: 1.39; }
+
+.family-hero-visual img,
+.family-care-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.family-hero-visual img { object-position: 52% 48%; }
+
+.family-care {
+  color: #112e3e;
+  scroll-margin-top: 7.5rem;
+  padding-block: clamp(2rem, 5.6vw, 4.5rem);
+}
+
+.family-care-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.family-care-heading h2 {
+  font-size: clamp(1.85rem, 3.8vw, 3.3rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.family-care-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2.1rem);
+}
+
+.family-care-options { display: grid; gap: 0.5rem; }
+
+.family-care-options button {
+  display: flex;
+  width: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.72rem 0.95rem;
+  border-radius: 0.75rem 0.3rem 0.75rem 0.75rem;
+  background-color: #e7f1f4;
+  color: #153b50;
+  text-align: left;
+  font-size: clamp(0.9rem, 1.4vw, 1.08rem);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.family-care-options button:hover { background-color: #d8e9ef; }
+.family-care-options button[aria-pressed="true"] { background-color: #185578; color: white; }
+.family-care-options button svg { flex: none; }
+
+.family-care-detail {
+  overflow: hidden;
+  border-radius: 0.75rem 0 0.75rem 0.75rem;
+  background-color: #e8f0e4;
+}
+
+.family-care-picture {
+  --corner: clamp(1.25rem, 3vw, 3rem);
+  aspect-ratio: 2.65;
+}
+
+.family-care-description { padding: 1rem clamp(1rem, 2.7vw, 1.65rem); }
+.family-care-description h3 { font-size: clamp(1.25rem, 2.3vw, 1.65rem); font-weight: 800; }
+.family-care-description p { margin-top: 0.25rem; font-size: 1rem; line-height: 1.5; }
+.family-care-actions { margin-top: 0.4rem; }
+
+@media (max-width: 47.99rem) {
+  .family-hero-grid { grid-template-columns: 1fr; gap: 1.1rem; padding-block: 1.6rem 0; }
+  .family-hero-copy h1 { font-size: clamp(2.8rem, 11vw, 4.15rem); }
+  .family-hero-lead { margin-top: 0.8rem; }
+  .family-hero-actions { gap: 0.35rem 0.65rem; margin-top: 0.9rem; }
+  .family-primary { padding-inline: 0.85rem; font-size: 0.9rem; }
+  .family-hero-meta { margin-top: 0.65rem; }
+  .family-hero-meta a { min-height: 2.55rem; }
+  .family-hero-visual { aspect-ratio: 1.61; }
+  .family-care { scroll-margin-top: 5.5rem; }
+  .family-care-grid { grid-template-columns: 1fr; }
+  .family-care-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .family-care-picture { aspect-ratio: 2.25; }
+}
+
+@media (max-width: 23rem) {
+  .family-care-options button { font-size: 0.83rem; padding-inline: 0.62rem; }
+  .family-care-options button svg { width: 0.875rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .family-hero-visual img { animation: family-photo-settle 950ms ease-out both; }
+  .family-care-picture img { animation: family-photo-arrive 220ms ease-out both; }
+  @keyframes family-photo-settle {
+    from { transform: scale(1.045); }
+    to { transform: scale(1); }
+  }
+  @keyframes family-photo-arrive {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
+  }
+}
