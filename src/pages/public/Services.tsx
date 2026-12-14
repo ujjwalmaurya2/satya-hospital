@@ -9,6 +9,7 @@ import { CtaBand } from '../../components/site/CtaBand';
 import { hospitalPhotos } from '../../data/hospitalPhotos';
 import { useHospital } from '../../context/HospitalContext';
 import { cleanSettingText, isPlaceholder } from '../../lib/contact';
+import { isPathologyDepartment } from '../../lib/opdForm';
 import { cn } from '../../lib/cn';
 
 const deptIcon: Record<string, React.ReactNode> = {
@@ -96,13 +97,14 @@ export const Services: React.FC = () => {
                     </div>
                   )}
                   <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
-                    <LinkButton to="/book-appointment" variant="soft" size="sm" leftIcon={<CalendarCheck className="h-4 w-4" />}>
-                      Book appointment
-                    </LinkButton>
-                    {dept.slug.includes('path') && (
+                    {isPathologyDepartment(dept) ? (
                       <Link to="/pathology-lab" className="link inline-flex items-center gap-1 text-sm">
                         View tests <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
+                    ) : (
+                      <LinkButton to={`/book-appointment?department=${encodeURIComponent(dept.slug)}`} variant="soft" size="sm" leftIcon={<CalendarCheck className="h-4 w-4" />}>
+                        Book appointment
+                      </LinkButton>
                     )}
                     {(dept.slug.includes('paed') || dept.slug.includes('pediatr')) && (
                       <Link to="/pediatric-care" className="link inline-flex items-center gap-1 text-sm">
