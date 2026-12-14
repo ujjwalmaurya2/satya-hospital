@@ -2,10 +2,18 @@
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }] }
   ],
+  "redirects": [
+    { "source": "/departments", "destination": "/services", "permanent": true },
+    { "source": "/pathology", "destination": "/pathology-lab", "permanent": true }
+  ],
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/:page(about|services|doctors|pathology-lab|lab-tests|pediatric-care|newborn-care|facilities|gallery|journey|testimonials|news|contact)",
+      "destination": "/:page/index.html"
+    },
+    {
+      "source": "/:path((?!assets/|images/|index\\.html$|app\\.html$|sw\\.js$|robots\\.txt$|sitemap\\.xml$|manifest\\.json$|favicon\\.svg$|offline\\.html$|.*\\.png$).+)",
+      "destination": "/app.html"
     }
   ]
 }

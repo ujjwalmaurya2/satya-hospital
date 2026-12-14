@@ -1,9 +1,45 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { offlinePublicPaths } from './src/pwa/publicPaths'
+import { getPageSeo, searchPages, siteUrl } from './src/lib/seo'
+
+function publicSearchPages(): Plugin {
+  const preview = process.env.VERCEL_ENV === 'preview';
+  const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return {
+    name: 'satya-public-search-pages',
+    apply: 'build',
+    writeBundle({ dir }) {
+      if (!dir) return;
+      const template = readFileSync(join(dir, 'index.html'), 'utf8');
+      const writePage = (filename: string, path: string) => {
+        const { title, canonical, tags, social, schema } = getPageSeo(path, preview);
+        const head = [
+          ...Object.entries(tags).map(([name, value]) => `<meta data-site-seo name="${name}" content="${escape(value)}">`),
+          ...Object.entries(social).map(([name, value]) => `<meta data-site-seo property="${name}" content="${escape(value)}">`),
+          canonical && `<link data-site-seo rel="canonical" href="${escape(canonical)}">`,
+          schema && `<script data-site-seo type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>`,
+        ].filter(Boolean).join('\n    ');
+        const file = join(dir, filename);
+        mkdirSync(dirname(file), { recursive: true });
+        let html = template.replace(/<title>.*?<\/title>/, `<title>${escape(title)}</title>`).replace('<!-- satya-seo -->', head);
+        if (preview) html = html.replace('<html lang="en">', '<html lang="en" data-preview="true">');
+        writeFileSync(file, html);
+      };
+      for (const path of Object.keys(searchPages)) {
+        writePage(path === '/' ? 'index.html' : path.slice(1) + '/index.html', path);
+      }
+      writePage('app.html', '/__private__');
+      const urls = Object.keys(searchPages).map(path => `  <url><loc>${siteUrl}${path}</loc></url>`).join('\n');
+      writeFileSync(join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+      writeFileSync(join(dir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`);
+    },
+  };
+}
 
 function hospitalServiceWorker(): Plugin {
   return {
@@ -53,6 +89,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     hospitalServiceWorker(),
+    publicSearchPages(),
   ],
   server: {
     port: 5173,

@@ -30,6 +30,7 @@ const PediatricCare = lazyRoute('/pediatric-care', () => import('./pages/public/
 const NewbornCare = lazyRoute('/newborn-care', () => import('./pages/public/NewbornCare').then(m => ({ default: m.NewbornCare })));
 const PrivacyPolicy = lazyRoute('/privacy-policy', () => import('./pages/public/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })));
 import { ScrollToTop } from './components/common/ScrollToTop';
+import { PageSeo } from './components/common/PageSeo';
 const TermsAndConditions = lazyRoute('/terms-and-conditions', () => import('./pages/public/TermsAndConditions').then(m => ({ default: m.TermsAndConditions })));
 const CancellationPolicy = lazyRoute('/cancellation-policy', () => import('./pages/public/CancellationPolicy').then(m => ({ default: m.CancellationPolicy })));
 const RefundPolicy = lazyRoute('/refund-policy', () => import('./pages/public/RefundPolicy').then(m => ({ default: m.RefundPolicy })));
@@ -100,6 +101,7 @@ export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <PageSeo />
       <AuthProvider>
         <RoutePreloader />
         <HospitalProvider>
