@@ -2,6 +2,7 @@ import React from 'react';
 import { CalendarX, AlertCircle, Clock } from 'lucide-react';
 import { PageHero, Section } from '../../components/site/Section';
 import { useHospital } from '../../context/HospitalContext';
+import { phoneDisplay, phoneHref } from '../../lib/contact';
 
 export const CancellationPolicy: React.FC = () => {
   const { settings } = useHospital();
@@ -31,7 +32,7 @@ export const CancellationPolicy: React.FC = () => {
             Patients can reschedule or cancel their online booked token via their Patient Portal prior to <strong>{settings.onlineCutoffTime} AM IST</strong> on the appointment date without penalty.
           </p>
           <p>
-            After {settings.onlineCutoffTime} AM, the OPD operational roster for the morning is locked and synchronized with doctor consulting rooms. Any late changes must be communicated to the reception desk via phone ({settings.phone}).
+            After {settings.onlineCutoffTime} AM, the OPD operational roster for the morning is locked and synchronized with doctor consulting rooms. For late changes, call reception at <a className="link" href={phoneHref(settings.phone)}>{phoneDisplay(settings.phone)}</a>.
           </p>
         </section>
 

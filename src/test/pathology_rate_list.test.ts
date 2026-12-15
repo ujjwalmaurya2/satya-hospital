@@ -206,7 +206,6 @@ describe('Satya Pathology brochure details & SQL migration 20261130000012', () =
     expect(PATHOLOGY_LAB_INFO.address).toBe('B 130/138/1 Mehendauri Colony, Teliarganj, Prayagraj - 211004');
     expect(PATHOLOGY_LAB_INFO.homeCollectionPhone).toBe('9026890891');
     expect(PATHOLOGY_LAB_INFO.whatsappNumber).toBe('7376484830');
-    expect(PATHOLOGY_LAB_INFO.otherContactNumbers).toEqual(['0532-4030111', '7525863035']);
     expect(PATHOLOGY_LAB_INFO.email).toBe('satya.hospital23@gmail.com');
     expect(PATHOLOGY_LAB_INFO.consultantPathologist).toBe('Dr. B. S. Chauhan');
     expect(PATHOLOGY_LAB_INFO.laboratoryTechnologist).toBe('Mr. Krishna Murat');

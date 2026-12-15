@@ -13,6 +13,7 @@ import { PageHero, Section, SectionHeading } from '../../components/site/Section
 import { useHospital } from '../../context/HospitalContext';
 import { formatInr, PATHOLOGY_LAB_INFO, pathologyWhatsAppHref, sortPathologyCategories } from '../../data/pathologyRateList';
 import { cn } from '../../lib/cn';
+import { phoneDisplay, phoneHref } from '../../lib/contact';
 
 const steps = [
   { icon: <Barcode className="h-5 w-5" />, title: 'Labelled collection', text: 'Each sample gets a unique accession number at collection or home pickup to prevent mix-ups.' },
@@ -22,7 +23,7 @@ const steps = [
 ];
 
 export const Pathology: React.FC = () => {
-  const { pathologyTests } = useHospital();
+  const { pathologyTests, settings } = useHospital();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const reduceMotion = useReducedMotion();
@@ -66,7 +67,7 @@ export const Pathology: React.FC = () => {
                 Book lab tests
               </LinkButton>
               <AnchorButton href={PATHOLOGY_LAB_INFO.homeCollectionHref} variant="outline" leftIcon={<PhoneCall className="h-4 w-4 text-brand-600" />}>
-                Free home collection: {PATHOLOGY_LAB_INFO.homeCollectionPhone}
+                Call Pathology Lab · {PATHOLOGY_LAB_INFO.homeCollectionPhone}
               </AnchorButton>
               <AnchorButton
                 href={pathologyWhatsAppHref()}
@@ -193,11 +194,9 @@ export const Pathology: React.FC = () => {
               <div className="flex gap-3 py-3">
                 <PhoneCall className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
                 <div>
-                  <dt className="text-ink-500">Other Contact Numbers</dt>
+                  <dt className="text-ink-500">Hospital reception</dt>
                   <dd className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1 font-medium text-ink-900">
-                    <a href={PATHOLOGY_LAB_INFO.landlineHref} className="link">{PATHOLOGY_LAB_INFO.landlinePhone}</a>
-                    <span className="text-ink-300" aria-hidden="true">·</span>
-                    <a href={PATHOLOGY_LAB_INFO.secondaryMobileHref} className="link">{PATHOLOGY_LAB_INFO.secondaryMobile}</a>
+                    <a href={phoneHref(settings.phone)} className="link">{phoneDisplay(settings.phone)}</a>
                   </dd>
                 </div>
               </div>

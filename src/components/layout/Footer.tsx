@@ -86,7 +86,7 @@ export const Footer: React.FC = () => {
             <li className="flex items-center gap-3">
               <PhoneCall className="h-4 w-4 shrink-0 text-brand-300" aria-hidden="true" />
               <a href={phoneHref(settings.phone)} className="hover:text-white transition-colors">
-                {phoneDisplay(settings.phone)}
+                Reception {phoneDisplay(settings.phone)}
               </a>
             </li>
             <li className="flex items-center gap-3">
@@ -109,7 +109,7 @@ export const Footer: React.FC = () => {
             <p className="mt-0.5 text-white/60">Reg. No. {PATHOLOGY_LAB_INFO.registrationNo} · 24×7 Open</p>
             <p className="mt-1 text-white/75">{PATHOLOGY_LAB_INFO.address}</p>
             <p className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-white">
-              <span>Home Collection:</span>
+              <span>Pathology lab and home collection</span>
               <a href={PATHOLOGY_LAB_INFO.homeCollectionHref} className="font-semibold underline underline-offset-2">{PATHOLOGY_LAB_INFO.homeCollectionPhone}</a>
               <span className="text-white/40">·</span>
               <a href={pathologyWhatsAppHref()} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">WhatsApp {PATHOLOGY_LAB_INFO.whatsappNumber}</a>

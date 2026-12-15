@@ -57,7 +57,7 @@ export const Contact: React.FC = () => {
     {
       icon: <Phone className="h-5 w-5" />,
       title: 'Reception & OPD booking',
-      lines: [`${phoneDisplay(settings.phone)} · Landline ${PATHOLOGY_LAB_INFO.landlinePhone}`, 'OPD consultation support & token desk'],
+      lines: [phoneDisplay(settings.phone), 'OPD consultation support & token desk'],
       href: phoneHref(settings.phone),
       pending: isPlaceholder(settings.phone),
     },
@@ -142,17 +142,15 @@ export const Contact: React.FC = () => {
                   <dd className="font-medium text-ink-900">{PATHOLOGY_LAB_INFO.address}</dd>
                 </div>
                 <div>
-                  <dt className="text-ink-500">Free Home Collection &amp; WhatsApp</dt>
+                  <dt className="text-ink-500">Pathology lab and home collection</dt>
                   <dd className="flex flex-wrap gap-x-3 gap-y-1 font-semibold">
                     <a href={PATHOLOGY_LAB_INFO.homeCollectionHref} className="link">Call {PATHOLOGY_LAB_INFO.homeCollectionPhone}</a>
                     <a href={pathologyWhatsAppHref()} target="_blank" rel="noopener noreferrer" className="link">WhatsApp {PATHOLOGY_LAB_INFO.whatsappNumber}</a>
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-ink-500">Other Contacts &amp; Email</dt>
+                  <dt className="text-ink-500">Lab email</dt>
                   <dd className="flex flex-wrap gap-x-3 gap-y-1">
-                    <a href={PATHOLOGY_LAB_INFO.landlineHref} className="link">{PATHOLOGY_LAB_INFO.landlinePhone}</a>
-                    <a href={PATHOLOGY_LAB_INFO.secondaryMobileHref} className="link">{PATHOLOGY_LAB_INFO.secondaryMobile}</a>
                     <a href={`mailto:${PATHOLOGY_LAB_INFO.email}`} className="link break-all">{PATHOLOGY_LAB_INFO.email}</a>
                   </dd>
                 </div>

@@ -15,7 +15,7 @@ export const HOSPITAL_PROFILE_INFO = {
   mobile: '7525863035',
   mobileDisplay: '+91 75258 63035',
   mobileHref: 'tel:+917525863035',
-  landline: '0532-4030111',
+  landline: '0532 40 30 111',
   landlineHref: 'tel:05324030111',
   email: 'satya.hospital23@gmail.com',
   emergencyBanner: '24×7 Hour Emergency Services',

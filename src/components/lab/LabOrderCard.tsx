@@ -6,6 +6,7 @@ import { Alert } from '../common/Alert';
 import { prettyDate } from '../patient/PatientUI';
 import { formatPaise } from '../../lib/labCart';
 import { phoneHref } from '../../lib/contact';
+import { PATHOLOGY_LAB_INFO } from '../../data/pathologyRateList';
 import { LabOrder, labService } from '../../services/labService';
 
 export const ORDER_STATUS: Record<LabOrder['status'], { label: string; variant: BadgeVariant }> = {
@@ -129,7 +130,7 @@ export const LabOrderCard: React.FC<{
       {order.payment_status === 'needs_reconciliation' && (
         <Alert type="warning" className="mt-4 text-sm">We received a payment that needs checking. The hospital will contact you; please keep your order number.</Alert>
       )}
-      {order.payment_status === 'refund_due' && <Alert type="info" className="mt-4 text-sm">This order was cancelled after payment. Contact hospital reception with your order number to check the payment status.</Alert>}
+      {order.payment_status === 'refund_due' && <Alert type="info" className="mt-4 text-sm">This order was cancelled after payment. {receptionPhone ? <a className="link" href={phoneHref(receptionPhone)}>Call hospital reception</a> : 'Contact hospital reception'} with your order number to check the payment status.</Alert>}
       {error && <Alert type="error" className="mt-4 text-sm">{error}</Alert>}
 
       <footer className="mt-4 flex flex-wrap items-center gap-2">
@@ -151,9 +152,9 @@ export const LabOrderCard: React.FC<{
             Cancel order
           </Button>
         )}
-        {!canCancel && order.status !== 'cancelled' && order.lab_status !== 'completed' && receptionPhone && (
-          <a href={phoneHref(receptionPhone)} className="link inline-flex items-center gap-1.5 text-[13px]">
-            <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" /> Need to change or cancel? Call reception
+        {!canCancel && order.status !== 'cancelled' && order.lab_status !== 'completed' && (
+          <a href={PATHOLOGY_LAB_INFO.homeCollectionHref} className="link inline-flex items-center gap-1.5 text-[13px]">
+            <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" /> Need to change or cancel? Call Pathology Lab
           </a>
         )}
       </footer>

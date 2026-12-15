@@ -16,7 +16,7 @@ import { HOSPITAL_PROFILE_INFO } from './hospitalProfile';
 export const initialHospitalSettings: HospitalSettings = {
   hospitalName: HOSPITAL_PROFILE_INFO.hospitalName,
   address: HOSPITAL_PROFILE_INFO.address,
-  phone: HOSPITAL_PROFILE_INFO.mobileDisplay,
+  phone: HOSPITAL_PROFILE_INFO.landline,
   emergencyPhone: HOSPITAL_PROFILE_INFO.mobileDisplay,
   email: HOSPITAL_PROFILE_INFO.email,
   timezone: 'Asia/Kolkata',

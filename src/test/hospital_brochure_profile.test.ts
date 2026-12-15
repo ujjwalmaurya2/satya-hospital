@@ -69,7 +69,7 @@ describe('Satya Hospital brochure doctors, departments, facilities, and contact 
     ]);
     expect(HOSPITAL_PROFILE_INFO.emergencyBanner).toContain('24×7 Hour Emergency Services');
     expect(initialHospitalSettings.address).toBe('B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj, Uttar Pradesh 211004');
-    expect(initialHospitalSettings.phone).toBe('+91 75258 63035');
+    expect(initialHospitalSettings.phone).toBe('0532 40 30 111');
     expect(initialHospitalSettings.emergencyPhone).toBe('+91 75258 63035');
     expect(initialHospitalSettings.email).toBe('satya.hospital23@gmail.com');
     expect(initialHospitalSettings.address).not.toMatch(/placeholder/i);
