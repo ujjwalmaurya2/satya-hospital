@@ -55,7 +55,7 @@ async function textReport(pages: number, objectStreams: boolean) {
 
 async function scannedReport() {
   const doc = await PDFDocument.create();
-  for (const name of ['pediatric-hero.jpg', 'newborn-care.jpg', 'satya-hospital-building.jpg']) {
+  for (const name of ['dr-ajit-singh.jpg', 'satya-nicu-ward.jpg', 'satya-hospital-building.jpg']) {
     const jpg = await doc.embedJpg(img(name));
     doc.addPage([jpg.width, jpg.height]).drawImage(jpg, { x: 0, y: 0, width: jpg.width, height: jpg.height });
   }

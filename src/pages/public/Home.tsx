@@ -20,7 +20,7 @@ import {
   Stethoscope,
 } from 'lucide-react';
 import { Button, LinkButton } from '../../components/common/Button';
-import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/motion';
+import { ParentGuidanceMotion, ScrollReveal, StaggerContainer, StaggerItem } from '../../components/motion';
 import { IconTile, Section, SectionHeading } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
 import { useHospital } from '../../context/HospitalContext';
@@ -29,6 +29,7 @@ import { useHospitalGallery } from '../../hooks/useHospitalGallery';
 import { formatInr, PATHOLOGY_LAB_INFO } from '../../data/pathologyRateList';
 import { checkOnlineBookingCutoff, getHospitalDateWithOffset, getHospitalTodayDate, getNextEligibleOpdDate } from '../../lib/tokens';
 import { cleanSettingText, hospitalMapLinks, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
+import { LittleSmilesSection } from '../../components/site/LittleSmilesSection';
 import { cn } from '../../lib/cn';
 import { CareDirectory, FamilyHero } from './HomeCare';
 
@@ -331,6 +332,9 @@ export const Home: React.FC = () => {
         </StaggerContainer>
       </Section>
 
+      {/* ----------------------------------------------------- LITTLE SMILES */}
+      <LittleSmilesSection variant="spotlight" />
+
       {/* ----------------------------------------------------- PATHOLOGY */}
       <Section size="lg" tone="navy" className="desktop-home-lab relative overflow-hidden">
         <div className="relative grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
@@ -405,22 +409,7 @@ export const Home: React.FC = () => {
         <ScrollReveal distance={14}>
           <SectionHeading title="Plan your visit" align="center" />
         </ScrollReveal>
-        <div className="relative mt-14">
-          <div aria-hidden="true" className="absolute left-0 right-0 top-6 hidden h-px bg-gradient-to-r from-transparent via-line-strong to-transparent md:block" />
-          <ol className="relative grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
-            {guidance.map((g, i) => (
-              <li key={g.title} className="text-center">
-                <ScrollReveal delay={i * 0.06} distance={12}>
-                  <span className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-base font-semibold text-brand-700 shadow-card ring-1 ring-line">
-                    {i + 1}
-                  </span>
-                  <h3 className="heading-3 mt-5">{g.title}</h3>
-                  <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-ink-500">{g.text}</p>
-                </ScrollReveal>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <ParentGuidanceMotion steps={guidance} />
       </Section>
 
       </div>

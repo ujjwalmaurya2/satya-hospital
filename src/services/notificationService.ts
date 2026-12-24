@@ -15,8 +15,22 @@ export type Announcement = {
 };
 
 export type SendHistory = {
-  id: string; title: string; channel: 'inbox' | 'push'; created_at: string; created_by_name: string;
+  id: string; title: string; body?: string; destination?: string; channel: 'inbox' | 'push'; created_at: string; created_by_name: string;
   queued: number; sending: number; accepted: number; failed: number; expired: number; unknown: number; skipped: number;
+};
+
+export type NotificationAudienceStats = {
+  subscribedDevices: number;
+  subscribedPatients: number;
+  totalPatients: number;
+  recentHourCount: number;
+};
+
+export type NotificationHistoryResponse = {
+  history: SendHistory[];
+  pushConfigured: boolean;
+  pushSetupIssue?: string | null;
+  stats?: NotificationAudienceStats | null;
 };
 
 const deviceOwner = 'satya_push_account';
@@ -42,11 +56,17 @@ export const notificationService = {
     if (error) throw new Error('Could not load notifications. Please try again.');
     return (data ?? []) as Announcement[];
   },
+  async unreadCount(): Promise<number> {
+    const { data, error } = await client().from('patient_announcements').select('id, reads:patient_announcement_reads(read_at)')
+      .order('created_at', { ascending: false }).limit(50);
+    if (error || !data) return 0;
+    return data.filter((row: { reads?: { read_at: string }[] }) => !row.reads?.length).length;
+  },
   async markRead(id: string) {
     const { error } = await client().rpc('mark_patient_announcement_read', { p_id: id });
     if (error) throw new Error('Could not mark this notification as read.');
   },
-  history: (page: number) => request<{ history: SendHistory[]; pushConfigured: boolean }>({ action: 'history', page }),
+  history: (page: number) => request<NotificationHistoryResponse>({ action: 'history', page }),
   publish: (input: { id: string; title: string; body: string; channel: 'inbox' | 'push'; destination: string }) =>
     request<{ id: string }>({ action: 'publish', ...input }),
   dispatch: (id: string) => request<{ batch: number; incomplete: boolean }>({ action: 'dispatch', id }, 16000),

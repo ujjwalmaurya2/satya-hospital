@@ -8,7 +8,7 @@ import { MedicalLoader } from '../../components/common/MedicalLoader';
 import { AuthShell } from '../../components/site/AuthShell';
 import { PageHero, Section } from '../../components/site/Section';
 import { useAuth } from '../../context/AuthContext';
-import { isSupabaseConfigured } from '../../lib/supabase';
+import { isSupabaseConfigured, isLocalSupabase } from '../../lib/supabase';
 import { getDayName, getHospitalCurrentTime, getHospitalDateWithOffset, getHospitalTodayDate, isValidIndianPhone } from '../../lib/tokens';
 import { newBookingKey } from '../../lib/opdForm';
 import { PATHOLOGY_LAB_INFO, pathologyWhatsAppHref } from '../../data/pathologyRateList';
@@ -24,7 +24,7 @@ const prettyDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateStri
 
 export const LabCheckout: React.FC = () => {
   const navigate = useNavigate();
-  const { user, patientProfile, role, isAuthenticated: anySession, isLiveSession, isLoading, authError, loginWithGoogle, logout } = useAuth();
+  const { user, patientProfile, role, isAuthenticated: anySession, isLiveSession, isLoading, authError, loginWithGoogle, loginLocalTestPatient, logout } = useAuth();
   const { preview, cart, remove, clear, config, loading, error: catalogueError } = useLabCatalogue();
   // Orders need a real Supabase session; a stored demo login can't place one.
   const signedIn = isSupabaseConfigured ? isLiveSession : anySession;
@@ -146,10 +146,10 @@ export const LabCheckout: React.FC = () => {
             variant="outline"
             className="w-full gap-3 max-md:bg-brand-50"
             disabled={!isSupabaseConfigured || Boolean(catalogueError)}
-            onClick={() => loginWithGoogle('/lab-tests/checkout').catch(err => setFormError(err instanceof Error ? err.message : 'Google sign-in could not start.'))}
+            onClick={() => (isLocalSupabase ? loginLocalTestPatient() : loginWithGoogle('/lab-tests/checkout')).catch(err => setFormError(err instanceof Error ? err.message : 'Sign-in could not start.'))}
           >
-            <GoogleIcon />
-            Continue with Google
+            {!isLocalSupabase && <GoogleIcon />}
+            {isLocalSupabase ? 'Use local test patient' : 'Continue with Google'}
           </Button>
           <Link to="/lab-tests" className="link inline-flex items-center gap-1.5 text-sm">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to tests

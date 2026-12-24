@@ -9,7 +9,7 @@ import { PageHero, Section } from '../../components/site/Section';
 import { AuthShell } from '../../components/site/AuthShell';
 import { useHospital } from '../../context/HospitalContext';
 import { useAuth } from '../../context/AuthContext';
-import { isSupabaseConfigured } from '../../lib/supabase';
+import { isSupabaseConfigured, isLocalSupabase } from '../../lib/supabase';
 import { checkOnlineBookingCutoff, getHospitalDateWithOffset, getHospitalTodayDate, getNextEligibleOpdDate } from '../../lib/tokens';
 import { phoneHref, to12h } from '../../lib/contact';
 import { formatInr } from '../../lib/queue';
@@ -72,7 +72,7 @@ export const BookAppointment: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { settings, departments, doctors, registerPatient, bookOnlineAppointment, searchPatients } = useHospital();
-  const { user, patientProfile, role, isAuthenticated: anySession, isLiveSession, isLoading, authError, loginWithGoogle, logout } = useAuth();
+  const { user, patientProfile, role, isAuthenticated: anySession, isLiveSession, isLoading, authError, loginWithGoogle, loginLocalTestPatient, logout } = useAuth();
 
   const live = isSupabaseConfigured;
   // With Supabase, a stored demo login has no JWT and every booking RPC would be denied, so only a real session counts.
@@ -188,10 +188,13 @@ export const BookAppointment: React.FC = () => {
   const startGoogle = async () => {
     setFormError(null);
     try {
-      const returnParams = new URLSearchParams({ date: values.appointmentDate });
-      if (department) returnParams.set('department', department.slug);
-      if (preferredDoctor) returnParams.set('doctor', preferredDoctor.id);
-      await loginWithGoogle(`/book-appointment?${returnParams}`);
+      if (isLocalSupabase) await loginLocalTestPatient();
+      else {
+        const returnParams = new URLSearchParams({ date: values.appointmentDate });
+        if (department) returnParams.set('department', department.slug);
+        if (preferredDoctor) returnParams.set('doctor', preferredDoctor.id);
+        await loginWithGoogle(`/book-appointment?${returnParams}`);
+      }
     } catch (e) {
       setFormError(e instanceof Error ? e.message : 'Google sign-in could not start. Please try again.');
     }
@@ -339,8 +342,8 @@ export const BookAppointment: React.FC = () => {
             </Alert>
           )}
           <Button size="lg" variant="outline" className="w-full gap-3 max-md:rounded-full max-md:bg-brand-50" onClick={startGoogle}>
-            <GoogleIcon />
-            Continue with Google
+            {!isLocalSupabase && <GoogleIcon />}
+            {isLocalSupabase ? 'Use local test patient' : 'Continue with Google'}
           </Button>
           <p className="flex items-start gap-2 border-t border-line pt-5 text-[13px] text-ink-500">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-leaf-600" aria-hidden="true" />

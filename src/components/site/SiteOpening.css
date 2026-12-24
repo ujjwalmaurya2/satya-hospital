@@ -1,0 +1,99 @@
+.site-opening {
+  --opening-shape-size: min(72vw, 40rem);
+  position: fixed;
+  z-index: 110;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  background: #e3f0f6;
+  animation: satya-opening-exit 1150ms ease-in-out both;
+}
+
+.site-opening::before,
+.site-opening::after {
+  position: absolute;
+  z-index: -1;
+  width: var(--opening-shape-size);
+  aspect-ratio: 1;
+  border-radius: 44%;
+  content: '';
+  animation: satya-opening-shape 800ms cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.site-opening::before {
+  top: calc(var(--opening-shape-size) * -.53);
+  right: -15%;
+  border: clamp(1.5rem, 4vw, 4rem) solid #f5fbfd;
+}
+
+.site-opening::after {
+  bottom: calc(var(--opening-shape-size) * -.58);
+  left: -14%;
+  background: #e8f2e0;
+}
+
+.site-opening-lockup {
+  display: grid;
+  justify-items: center;
+  gap: .95rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.site-opening-emblem {
+  display: grid;
+  width: clamp(5.25rem, 9vw, 6.4rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #fff;
+  border-radius: 1.35rem 2.1rem 1.35rem 1.35rem;
+  background: #fbfdfe;
+  box-shadow: 0 .65rem 2rem #18557819;
+  animation: satya-opening-rise 440ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.site-opening-name {
+  color: #14364c;
+  font-size: clamp(1.8rem, 5vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.047em;
+  animation: satya-opening-rise 430ms 85ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.site-opening-name > span { color: #195574; }
+
+.site-opening-rule {
+  width: 2.75rem;
+  height: .18rem;
+  border-radius: 1rem;
+  background: #729b35;
+  animation: satya-opening-rule 350ms 220ms ease-out both;
+}
+
+@keyframes satya-opening-rise {
+  from { opacity: 0; transform: translateY(.7rem) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes satya-opening-shape {
+  from { opacity: 0; transform: rotate(-16deg) scale(.92); }
+  to { opacity: 1; transform: rotate(-5deg); }
+}
+
+@keyframes satya-opening-rule {
+  from { opacity: 0; transform: scaleX(.2); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes satya-opening-exit {
+  0%, 64% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-opening { display: none; }
+}

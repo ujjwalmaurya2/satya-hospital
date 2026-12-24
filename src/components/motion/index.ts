@@ -4,3 +4,6 @@ export * from './StaggerItem';
 export * from './ImageReveal';
 export * from './ParallaxLayer';
 export * from './PageTransition';
+export * from './ParentGuidanceMotion';
+export * from './ClinicalStandardsMotion';
+export * from './JourneyMotionTimeline';

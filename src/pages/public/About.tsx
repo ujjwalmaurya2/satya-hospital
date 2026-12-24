@@ -1,7 +1,7 @@
 import React from 'react';
-import { ArrowRight, Baby, CheckCircle2, ListOrdered, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Baby, ListOrdered, ShieldCheck } from 'lucide-react';
 import { LinkButton } from '../../components/common/Button';
-import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/motion';
+import { ClinicalStandardsMotion, ScrollReveal, StaggerContainer, StaggerItem } from '../../components/motion';
 import { IconTile, PageHero, Section, SectionHeading } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
 
@@ -27,12 +27,12 @@ const principles = [
 ];
 
 const standards = [
-  ['Consultation chambers', 'Private examination rooms equipped for outpatient consultations.'],
-  ['Calibrated analysers', 'Automated biochemistry and haematology analysers with daily internal quality control.'],
-  ['Digital health records', 'Prescriptions are scanned and reports delivered as PDFs through the patient portal.'],
-  ['Step-free access', 'A ramped entrance and accessible reception desk for wheelchairs and baby strollers.'],
-  ['Comfortable waiting areas', 'Air-conditioned seating with token display screens so families know when their turn is near.'],
-  ['Helpful reception', 'Staff to register walk-in patients and infants and answer questions about your token.'],
+  { title: 'Consultation chambers', text: 'Private examination rooms equipped for outpatient consultations.' },
+  { title: 'Calibrated analysers', text: 'Automated biochemistry and haematology analysers with daily internal quality control.' },
+  { title: 'Digital health records', text: 'Prescriptions are scanned and reports delivered as PDFs through the patient portal.' },
+  { title: 'Step-free access', text: 'A ramped entrance and accessible reception desk for wheelchairs and baby strollers.' },
+  { title: 'Comfortable waiting areas', text: 'Air-conditioned seating with token display screens so families know when their turn is near.' },
+  { title: 'Helpful reception', text: 'Staff to register walk-in patients and infants and answer questions about your token.' },
 ];
 
 export const About: React.FC = () => (
@@ -70,28 +70,8 @@ export const About: React.FC = () => (
       </StaggerContainer>
     </Section>
 
-    <Section size="lg" tone="mint">
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-        <ScrollReveal className="lg:col-span-4" distance={14}>
-          <p className="eyebrow">Our campus</p>
-          <h2 className="display-2 mt-3">Clinical facilities and standards</h2>
-          <p className="lead mt-4">Designed for pediatric hygiene, patient comfort and efficient diagnostic workflows.</p>
-          <LinkButton to="/facilities" variant="outline" className="mt-8" rightIcon={<ArrowRight className="h-4 w-4" />}>
-            See all facilities
-          </LinkButton>
-        </ScrollReveal>
-        <StaggerContainer className="grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8" staggerDelay={0.05}>
-          {standards.map(([title, text]) => (
-            <StaggerItem key={title} distance={10} className="flex gap-4">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-leaf-600" aria-hidden="true" />
-              <div>
-                <h3 className="font-semibold text-ink-900">{title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink-600">{text}</p>
-              </div>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
-      </div>
+    <Section size="sm" tone="mint" className="py-9 sm:py-11">
+      <ClinicalStandardsMotion standards={standards} />
     </Section>
 
     <CtaBand title="Questions, or ready to book?" />

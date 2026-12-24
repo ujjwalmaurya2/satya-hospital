@@ -20,7 +20,9 @@ function pushEndpoint(input: unknown): string | null {
   try {
     const url = new URL(input);
     const host = url.hostname;
-    const validHost = host === 'fcm.googleapis.com' || host === 'updates.push.services.mozilla.com' ||
+    const validHost = host === 'fcm.googleapis.com' || host.endsWith('.googleapis.com') ||
+      host === 'updates.push.services.mozilla.com' || host === 'push.services.mozilla.com' ||
+      host.endsWith('.push.services.mozilla.com') ||
       host.endsWith('.push.apple.com') || host.endsWith('.notify.windows.com');
     if (!validHost || url.protocol !== 'https:' || url.username || url.password || url.port || url.hash || url.pathname === '/') return null;
     return url.href;
@@ -90,7 +92,37 @@ async function requestBody(req: Request) {
 
 type Subscription = { endpoint: string; user_id: string; p256dh: string; auth_secret: string };
 
-async function delivery(db: ReturnType<typeof serverClient>, announcementId: string, sub: Subscription, config: PushConfig) {
+async function buildPushPayload(db: ReturnType<typeof serverClient>, announcementId: string): Promise<string> {
+  let row: { title?: string; body?: string; destination?: string; recipient_user_id?: string | null } | null = null;
+  const { data, error } = await db.from('patient_announcements')
+    .select('title, body, destination, recipient_user_id')
+    .eq('id', announcementId)
+    .maybeSingle();
+  if (error?.code === '42703') {
+    const legacy = await db.from('patient_announcements')
+      .select('title, body, destination')
+      .eq('id', announcementId)
+      .maybeSingle();
+    row = legacy.data;
+  } else {
+    row = data;
+  }
+  if (!row) return JSON.stringify({ id: announcementId });
+  // Private document/clinical updates stay masked on lock screens; public hospital announcements include title & body.
+  if (row.recipient_user_id) {
+    return JSON.stringify({
+      id: announcementId,
+      sensitive: true,
+      path: '/patient/notifications',
+    });
+  }
+  const title = typeof row.title === 'string' && row.title.trim() ? row.title.trim().slice(0, 80) : 'Satya Hospital';
+  const body = typeof row.body === 'string' && row.body.trim() ? row.body.trim().slice(0, 300) : 'A new update is available in your patient portal.';
+  const path = typeof row.destination === 'string' && destinations.has(row.destination) ? row.destination : '/patient/notifications';
+  return JSON.stringify({ id: announcementId, title, body, path, sensitive: false });
+}
+
+async function delivery(db: ReturnType<typeof serverClient>, announcementId: string, sub: Subscription, config: PushConfig, payloadJson: string) {
   let state = 'failed';
   let code: number | null = null;
   // Recheck membership immediately before sending and never use a redirected endpoint.
@@ -103,7 +135,7 @@ async function delivery(db: ReturnType<typeof serverClient>, announcementId: str
       const request = webPush.generateRequestDetails({
         endpoint: sub.endpoint,
         keys: { p256dh: sub.p256dh, auth: sub.auth_secret },
-      }, JSON.stringify({ id: announcementId }), { TTL: 1800, urgency: 'normal', vapidDetails: config });
+      }, payloadJson, { TTL: 1800, urgency: 'normal', vapidDetails: config });
       const headers = new Headers(request.headers as Record<string, string>);
       headers.delete('Content-Length');
       const result = await fetch(sub.endpoint, {
@@ -129,10 +161,39 @@ async function delivery(db: ReturnType<typeof serverClient>, announcementId: str
 }
 
 async function dispatch(db: ReturnType<typeof serverClient>, id: string, config: PushConfig) {
-  const { data, error } = await db.rpc('claim_patient_push_attempts', { p_id: id });
+  const [{ data, error }, payloadJson] = await Promise.all([
+    db.rpc('claim_patient_push_attempts', { p_id: id }),
+    buildPushPayload(db, id),
+  ]);
   if (error) throw new Error('Could not load the next push batch.');
-  const results = await Promise.allSettled(((data ?? []) as Subscription[]).map(row => delivery(db, id, row, config)));
+  const results = await Promise.allSettled(((data ?? []) as Subscription[]).map(row => delivery(db, id, row, config, payloadJson)));
   return { batch: results.length, incomplete: results.some(result => result.status === 'rejected') };
+}
+
+async function adminAudienceStats(db: ReturnType<typeof serverClient>) {
+  try {
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const [subsRes, patientsRes, recentRes] = await Promise.all([
+      db.from('patient_push_subscriptions').select('user_id, profiles!inner(role, is_active)').eq('profiles.role', 'patient').eq('profiles.is_active', true),
+      db.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'patient').eq('is_active', true),
+      db.from('patient_announcements').select('id', { count: 'exact', head: true }).is('recipient_user_id', null).gte('created_at', oneHourAgo),
+    ]);
+    const subs = subsRes.data ?? [];
+    const uniqueUsers = new Set(subs.map((row: { user_id: string }) => row.user_id));
+    let recentHourCount = recentRes.count ?? 0;
+    if (recentRes.error?.code === '42703') {
+      const legacyRecent = await db.from('patient_announcements').select('id', { count: 'exact', head: true }).gte('created_at', oneHourAgo);
+      recentHourCount = legacyRecent.count ?? 0;
+    }
+    return {
+      subscribedDevices: subs.length,
+      subscribedPatients: uniqueUsers.size,
+      totalPatients: patientsRes.count ?? 0,
+      recentHourCount,
+    };
+  } catch {
+    return null;
+  }
 }
 
 Deno.serve(async req => {
@@ -186,9 +247,20 @@ Deno.serve(async req => {
     if (profile.role !== 'admin') return response({ error: 'Super Admin access is required.' }, 403);
     if (body.action === 'history') {
       const page = Number.isInteger(body.page) && body.page >= 0 && body.page <= 1000 ? body.page : 0;
-      const { data, error } = await db.rpc('patient_push_history', { p_page: page });
-      return error ? response({ error: 'Notification history is unavailable. Check the Supabase migration.' }, 503)
-        : response({ history: data ?? [], pushConfigured: Boolean(config), pushSetupIssue: issue });
+      const [{ data, error }, stats] = await Promise.all([
+        db.rpc('patient_push_history', { p_page: page }),
+        adminAudienceStats(db),
+      ]);
+      if (error) return response({ error: 'Notification history is unavailable. Check the Supabase migration.' }, 503);
+      const rows = (data ?? []) as Array<Record<string, unknown> & { id: string }>;
+      const ids = rows.map(row => row.id).filter(Boolean);
+      const details = new Map<string, { body?: string; destination?: string }>();
+      if (ids.length > 0) {
+        const { data: extra } = await db.from('patient_announcements').select('id, body, destination').in('id', ids);
+        for (const item of extra ?? []) details.set(item.id, { body: item.body, destination: item.destination });
+      }
+      const enriched = rows.map(row => ({ ...row, ...details.get(row.id) }));
+      return response({ history: enriched, pushConfigured: Boolean(config), pushSetupIssue: issue, stats });
     }
     if (typeof body.id !== 'string' || !uuid.test(body.id)) return response({ error: 'Invalid notification reference.' }, 400);
     if (body.action === 'publish') {
@@ -203,9 +275,16 @@ Deno.serve(async req => {
       if (error?.code === 'P0001') return response({ error: 'The hospital limit is three announcements per hour.' }, 429);
       if (error) return response({ error: 'Could not publish this announcement. Refresh history before retrying.' }, 503);
       if (body.channel === 'push' && config) {
-        const firstBatch = dispatch(db, body.id, config).catch(() => console.error('Notification batch deferred to the queue.'));
-        if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(firstBatch);
-        else await firstBatch;
+        const firstBatch = dispatch(db, body.id, config).catch(() => {
+          console.error('Notification batch deferred to the queue.');
+          return null;
+        });
+        if (typeof EdgeRuntime !== 'undefined') {
+          EdgeRuntime.waitUntil(firstBatch);
+          await Promise.race([firstBatch, new Promise(resolve => setTimeout(resolve, 3500))]);
+        } else {
+          await firstBatch;
+        }
       }
       return response({ id: body.id });
     }

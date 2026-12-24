@@ -6,6 +6,7 @@ import { HospitalProvider } from './context/HospitalContext';
 
 // Layouts
 import { Navbar } from './components/layout/Navbar';
+import { SiteOpening } from './components/site/SiteOpening';
 import { Footer } from './components/layout/Footer';
 import { PatientLayout } from './components/layout/PatientLayout';
 import { StaffLayout } from './components/layout/StaffLayout';
@@ -73,8 +74,9 @@ const ALL_STAFF_ROLES: UserRole[] = ['reception', 'doctor', 'pathology', 'admin'
 const PATIENT_ROLES: UserRole[] = ['patient'];
 
 // Public Layout Wrapper
-const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+const PublicLayout: React.FC<{ children: React.ReactNode; opening?: boolean }> = ({ children, opening }) => (
   <div className="public-site min-h-screen flex flex-col bg-canvas">
+    {opening && <SiteOpening />}
     <a
       href="#main"
       className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -105,7 +107,7 @@ export const App: React.FC = () => {
         <HospitalProvider>
           <ConnectedRoutes>
             {/* PUBLIC MULTI-PAGE ROUTES */}
-            <Route path="/" element={<PublicLayout><HomeScreen /></PublicLayout>} />
+            <Route path="/" element={<PublicLayout opening><HomeScreen /></PublicLayout>} />
             <Route path="/about" element={<PublicLayout><About /></PublicLayout>} />
             <Route path="/pediatric-care" element={<PublicLayout><PediatricCare /></PublicLayout>} />
             <Route path="/newborn-care" element={<PublicLayout><NewbornCare /></PublicLayout>} />

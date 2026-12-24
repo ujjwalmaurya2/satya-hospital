@@ -112,11 +112,13 @@ interface PageHeroProps {
   asideWide?: boolean;
   mobileTone?: 'sky' | 'sage' | 'peach';
   desktopTone?: 'sky' | 'sage' | 'peach' | 'rose';
+  /** Optional subtle ambient background layer behind hero content. */
+  background?: React.ReactNode;
   children?: React.ReactNode;
 }
 
 /** Consistent header for inner pages. */
-export const PageHero: React.FC<PageHeroProps> = ({ eyebrow, title, description, crumbs, actions, image, aside, asideWide, mobileTone = 'sky', desktopTone = mobileTone, children }) => {
+export const PageHero: React.FC<PageHeroProps> = ({ eyebrow, title, description, crumbs, actions, image, aside, asideWide, mobileTone = 'sky', desktopTone = mobileTone, background, children }) => {
   const { pathname } = useLocation();
   const { settings } = useHospital();
   const path = pathname.replace(/\/$/, '');
@@ -127,6 +129,7 @@ export const PageHero: React.FC<PageHeroProps> = ({ eyebrow, title, description,
   const hasVisual = Boolean(image || aside);
   return (
     <header data-mobile-tone={mobileTone} data-tone={desktopTone} className="desktop-page-hero mobile-public-hero relative overflow-hidden border-b border-line bg-gradient-to-b from-brand-50/70 via-canvas to-canvas">
+      {background}
       <div className="desktop-page-hero-inner container-page relative pt-5 pb-7 sm:pt-6 sm:pb-10 lg:pt-7 lg:pb-12">
         <Breadcrumbs items={crumbs} className="hidden sm:block" />
         <div

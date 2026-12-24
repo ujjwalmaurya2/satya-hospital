@@ -279,6 +279,36 @@
   text-underline-offset: 3px;
 }
 
+@keyframes cta-sheen {
+  0%, 62% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  70% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.book-cta-animated::after {
+  content: "";
+  position: absolute;
+  inset: -4px auto -4px 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  pointer-events: none;
+  animation: cta-sheen 4.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-cta-animated::after {
+    animation: none;
+    display: none;
+  }
+}
 @media (display-mode: standalone) and (pointer: coarse) {
   a, button, [role='button'], label, input, select, textarea {
     touch-action: manipulation;

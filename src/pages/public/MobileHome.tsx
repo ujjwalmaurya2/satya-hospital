@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useHospital } from '../../context/HospitalContext';
 import { HospitalPhotoCarousel } from '../../components/site/HospitalPhotoCarousel';
 import { useHospitalGallery } from '../../hooks/useHospitalGallery';
+import { LittleSmilesSection } from '../../components/site/LittleSmilesSection';
 import { cleanSettingText, phoneHref, to12h } from '../../lib/contact';
 import { cn } from '../../lib/cn';
 import { CareDirectory, FamilyHero } from './HomeCare';
@@ -81,6 +82,8 @@ export const MobileHome: React.FC<{ nextEligibleDate: string }> = ({ nextEligibl
           </ScrollReveal>
         </div>
       </section>
+
+      <LittleSmilesSection variant="strip" />
 
       <section className="container-page mt-7" aria-labelledby="m-visit">
         <ScrollReveal distance={12} viewportMargin="0px">

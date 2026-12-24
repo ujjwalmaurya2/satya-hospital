@@ -1,7 +1,20 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Activity, ArrowRight, ArrowUpRight, Baby, Bone, CalendarCheck, HeartPulse, Microscope, Smile, Sparkles, Stethoscope, Wind } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import {
+  Activity,
+  ArrowRight,
+  ArrowUpRight,
+  Baby,
+  Bone,
+  CalendarCheck,
+  HeartPulse,
+  Microscope,
+  Smile,
+  Sparkles,
+  Stethoscope,
+  Wind,
+} from 'lucide-react';
 import { LinkButton } from '../../components/common/Button';
 import { StaggerContainer, StaggerItem } from '../../components/motion';
 import { IconTile, PageHero, Section } from '../../components/site/Section';
@@ -22,6 +35,66 @@ const deptIcon: Record<string, React.ReactNode> = {
   Wind: <Wind className="h-5 w-5" />,
   Sparkles: <Sparkles className="h-5 w-5" />,
   Microscope: <Microscope className="h-5 w-5" />,
+};
+
+/** Subtle, role-tailored motion for every department icon (plus crisp spring lift on card hover). */
+const AnimatedDeptIcon: React.FC<{ iconName: string; isLeaf: boolean }> = ({ iconName, isLeaf }) => {
+  const reduce = useReducedMotion();
+  const iconNode = deptIcon[iconName] ?? <Stethoscope className="h-5 w-5" />;
+
+  const idleAnimation = (() => {
+    if (reduce) return undefined;
+    switch (iconName) {
+      case 'HeartPulse':
+        return { scale: [1, 1.14, 1, 1.1, 1] };
+      case 'Baby':
+        return { rotate: [-4, 4, -4], y: [0, -1.5, 0] };
+      case 'Wind':
+        return { x: [-1.5, 2, -1.5], opacity: [0.85, 1, 0.85] };
+      case 'Sparkles':
+        return { scale: [1, 1.12, 1], rotate: [0, 8, 0] };
+      case 'Microscope':
+        return { rotate: [0, -5, 0], y: [0, -1.5, 0] };
+      case 'Smile':
+        return { scale: [1, 1.09, 1], rotate: [-3, 3, -3] };
+      default:
+        return { y: [0, -2, 0], scale: [1, 1.05, 1] };
+    }
+  })();
+
+  const idleTransition =
+    iconName === 'HeartPulse'
+      ? { duration: 1.9, repeat: Infinity, repeatDelay: 1.2, ease: 'easeInOut' as const }
+      : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' as const };
+
+  return (
+    <motion.div
+      whileHover={reduce ? undefined : { scale: 1.12, rotate: 4 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+      className="relative shrink-0"
+    >
+      {!reduce && (
+        <motion.span
+          aria-hidden="true"
+          animate={{ scale: [1, 1.22, 1], opacity: [0.35, 0, 0.35] }}
+          transition={{ duration: 3.4, repeat: Infinity, ease: 'easeOut' }}
+          className={cn(
+            'pointer-events-none absolute inset-0 rounded-xl ring-2',
+            isLeaf ? 'ring-leaf-400/50' : 'ring-brand-400/50'
+          )}
+        />
+      )}
+      <IconTile tone={isLeaf ? 'leaf' : 'brand'} className="relative overflow-hidden transition-shadow duration-200 group-hover/dept:shadow-card">
+        <motion.span
+          className="inline-flex items-center justify-center"
+          animate={idleAnimation}
+          transition={idleTransition}
+        >
+          {iconNode}
+        </motion.span>
+      </IconTile>
+    </motion.div>
+  );
 };
 
 export const Services: React.FC = () => {
@@ -75,13 +148,16 @@ export const Services: React.FC = () => {
         <StaggerContainer key={selected} className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2" staggerDelay={0.05}>
           {visible.map(dept => {
             const head = cleanSettingText(dept.headOfDepartment);
+            const isLeaf =
+              dept.slug.includes('path') ||
+              dept.slug.includes('paed') ||
+              dept.slug.includes('pediatr') ||
+              dept.slug.includes('neonat');
             return (
               <StaggerItem key={dept.id} distance={10} className="h-full">
                 <article id={`department-${dept.slug}`} className="scroll-mt-32 group/dept flex h-full flex-col rounded-3xl border border-line bg-white p-7 shadow-soft transition-[border-color,box-shadow] duration-200 hover:border-brand-200 hover:shadow-card">
                   <div className="flex items-start gap-4">
-                    <IconTile tone={dept.slug.includes('path') || dept.slug.includes('paed') || dept.slug.includes('pediatr') || dept.slug.includes('neonat') ? 'leaf' : 'brand'}>
-                      {deptIcon[dept.iconName] ?? <Stethoscope className="h-5 w-5" />}
-                    </IconTile>
+                    <AnimatedDeptIcon iconName={dept.iconName} isLeaf={isLeaf} />
                     <div>
                       <h2 className="text-xl font-semibold tracking-tight text-ink-900">{dept.name}</h2>
                       <p className="mt-2 text-[15px] leading-relaxed text-ink-600">{dept.description}</p>

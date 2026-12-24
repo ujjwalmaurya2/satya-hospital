@@ -5,6 +5,7 @@ import { AnchorButton, LinkButton } from '../../components/common/Button';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/motion';
 import { IconTile, PageHero, Section, SectionHeading } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
+import { LittleSmilesSection } from '../../components/site/LittleSmilesSection';
 import { useHospital } from '../../context/HospitalContext';
 import { hospitalPhotos } from '../../data/hospitalPhotos';
 import { phoneDisplay, phoneHref } from '../../lib/contact';
@@ -32,7 +33,7 @@ export const NewbornCare: React.FC = () => {
         eyebrow="Newborn & infant clinic"
         title="Gentle care for your newborn. Peace of mind for you."
         description="The first months need a gentle touch, careful observation and reassurance for parents. Our consultations are tailored for babies up to 12 months."
-        image={{ src: '/images/newborn-care.jpg', mobileSrc: '/images/newborn-care-800.webp', alt: 'A doctor gently examining a newborn while the mother watches', position: '62% center' }}
+        image={{ src: hospitalPhotos.nicuWard.src, alt: hospitalPhotos.nicuWard.alt, position: 'center' }}
         actions={
           <>
             <LinkButton to="/book-appointment" leftIcon={<CalendarCheck className="h-4 w-4" />}>
@@ -76,6 +77,15 @@ export const NewbornCare: React.FC = () => {
           </StaggerContainer>
         </div>
       </Section>
+
+      <LittleSmilesSection
+        variant="compact"
+        highlightIds={['ls-07', 'ls-08', 'ls-15', 'ls-06']}
+        eyebrow="Little milestones"
+        title="Calm infant checks & joyful smiles"
+        description="Weight and growth checks on our calibrated digital baby scale, with parents right beside their little ones."
+        tone="tint"
+      />
 
       <section className="container-page">
         <ScrollReveal distance={12} className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

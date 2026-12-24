@@ -8,6 +8,7 @@ import { AuthShell } from '../../components/site/AuthShell';
 import { useAuth } from '../../context/AuthContext';
 import { useHospital } from '../../context/HospitalContext';
 import { homePathForRole } from '../../lib/access';
+import { isLocalSupabase } from '../../lib/supabase';
 
 export const PatientLogin: React.FC = () => {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ export const PatientLogin: React.FC = () => {
   // Return to the patient page that sent us here (survives the Google redirect via redirectTo).
   const fromState = (location.state as { from?: string } | null)?.from;
   const from = fromState?.startsWith('/patient/') ? fromState : '/patient/dashboard';
-  const { loginWithGoogle, loginAsPatient, isAuthenticated, role } = useAuth();
+  const { loginWithGoogle, loginLocalTestPatient, loginAsPatient, isAuthenticated, role } = useAuth();
   const { patientProfiles } = useHospital();
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -30,7 +31,8 @@ export const PatientLogin: React.FC = () => {
     setErrorMsg(null);
     try {
       // With Supabase the browser redirects to Google; the demo fallback signs in immediately and the redirect above takes over.
-      await loginWithGoogle(from);
+      if (isLocalSupabase) await loginLocalTestPatient();
+      else await loginWithGoogle(from);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : 'Google sign-in failed.');
     } finally {
@@ -48,12 +50,12 @@ export const PatientLogin: React.FC = () => {
       <div className="space-y-6">
         {errorMsg && <Alert type="error">{errorMsg}</Alert>}
 
-        <Button variant="outline" size="lg" className="w-full gap-3" onClick={handleGoogleLogin} isLoading={isLoading} loadingText="Connecting to Google…">
-          <GoogleIcon />
-          Continue with Google
+        <Button variant="outline" size="lg" className="w-full gap-3" onClick={handleGoogleLogin} isLoading={isLoading} loadingText="Signing in…">
+          {!isLocalSupabase && <GoogleIcon />}
+          {isLocalSupabase ? 'Use local test patient' : 'Continue with Google'}
         </Button>
 
-        {import.meta.env.DEV && patientProfiles.length > 0 && (
+        {import.meta.env.DEV && !isLocalSupabase && patientProfiles.length > 0 && (
           <div className="rounded-2xl border border-dashed border-line-strong p-4">
             <p className="text-xs font-semibold text-ink-500">Development demo patients</p>
             <div className="mt-2.5 flex flex-wrap gap-2">

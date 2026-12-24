@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
 import { UserProfile, UserRole, PatientProfile } from '../types';
 import { demoAccounts, initialPatientProfiles } from '../data/mockData';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { supabase, isSupabaseConfigured, isLocalSupabase } from '../lib/supabase';
 import { auditLogger } from '../lib/audit';
 import { STAFF_UNAUTHORIZED } from '../lib/access';
 import { disableDevicePush, reconcileDevicePush } from '../services/notificationService';
@@ -18,6 +18,7 @@ interface AuthContextType {
   sendMagicLink: (email: string, redirectPath: string) => Promise<void>;
   /** Starts Google sign-in; returns to `redirectPath` (default: patient dashboard). */
   loginWithGoogle: (redirectPath?: string) => Promise<void>;
+  loginLocalTestPatient: () => Promise<void>;
   loginAsDemoUser: (role: UserRole) => void;
   loginAsPatient: (patientId: string) => boolean;
   /** Set when Google sign-in succeeded but the account could not be loaded. */
@@ -265,6 +266,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (error) throw new Error(error.message);
   };
 
+  const loginLocalTestPatient = async () => {
+    if (!isLocalSupabase || !supabase) throw new Error('Connect the development app to local Supabase first.');
+    const { data, error } = await supabase.auth.signUp({
+      email: `patient-${crypto.randomUUID()}@example.com`,
+      password: `Aa1!${crypto.randomUUID()}`,
+      options: { data: { full_name: 'Local Test Patient' } },
+    });
+    if (error || !data.session) throw new Error(error?.message || 'Local test sign-in could not start.');
+    const live = await fetchLiveProfile(data.session.user.id);
+    if (!live) throw new Error('The local patient profile could not be loaded.');
+    applyLiveProfile(live);
+  };
+
   const loginWithGoogle = async (redirectPath = '/patient/dashboard') => {
     setIsLoading(true);
     if (isSupabaseConfigured && supabase) {
@@ -416,6 +430,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         signInWithEmail,
         sendMagicLink,
         loginWithGoogle,
+        loginLocalTestPatient,
         loginAsDemoUser,
         loginAsPatient,
         authError,

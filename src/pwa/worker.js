@@ -92,36 +92,52 @@ self.addEventListener('fetch', event => {
   }
 });
 
+function safePath(input) {
+  if (typeof input !== 'string') return '/patient/notifications';
+  const trimmed = input.trim();
+  if (!/^\/(?!\/)[^\r\n]*$/.test(trimmed)) return '/patient/notifications';
+  return trimmed;
+}
+
 self.addEventListener('push', event => {
   let data;
   try { data = event.data?.json(); } catch { return; }
   if (!data || typeof data.id !== 'string') return;
-  // The device notification deliberately contains no patient data or clinical values.
-  event.waitUntil(self.registration.showNotification('Satya Hospital', {
-    body: 'A new update is available in your patient portal.',
+  // Sensitive personal clinical notices stay masked on lock screens; public hospital announcements show their title & body.
+  const sensitive = data.sensitive === true;
+  const customTitle = !sensitive && typeof data.title === 'string' ? data.title.trim().slice(0, 80) : '';
+  const customBody = !sensitive && typeof data.body === 'string' ? data.body.trim().slice(0, 300) : '';
+  const title = customTitle || 'Satya Hospital';
+  const body = customBody || 'A new update is available in your patient portal.';
+  const path = safePath(data.path);
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
     icon: '/icon-192.png',
     badge: '/icon-192.png',
     tag: 'satya-' + data.id,
-    data: { path: '/patient/notifications' },
+    data: { path },
   }));
 });
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   event.waitUntil((async () => {
-    const url = new URL('/patient/notifications', self.location.origin).href;
+    const path = safePath(event.notification.data?.path);
+    const url = new URL(path, self.location.origin).href;
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const existing = clients.find(client => client.url === url);
     if (existing) { await existing.focus(); return; }
     // Reuse a patient window without interrupting public bookings or staff work.
-    const patient = clients.find(client => {
-      const current = new URL(client.url);
-      return current.origin === self.location.origin && current.pathname.startsWith('/patient/') &&
-        current.pathname !== '/patient/login';
-    });
-    if (patient) {
-      const opened = await patient.navigate(url).catch(() => null);
-      if (opened) { await opened.focus(); return; }
+    if (path.startsWith('/patient/')) {
+      const patient = clients.find(client => {
+        const current = new URL(client.url);
+        return current.origin === self.location.origin && current.pathname.startsWith('/patient/') &&
+          current.pathname !== '/patient/login';
+      });
+      if (patient) {
+        const opened = await patient.navigate(url).catch(() => null);
+        if (opened) { await opened.focus(); return; }
+      }
     }
     await self.clients.openWindow(url);
   })());

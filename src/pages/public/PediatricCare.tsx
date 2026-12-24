@@ -4,6 +4,7 @@ import { AnchorButton, LinkButton } from '../../components/common/Button';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/motion';
 import { IconTile, PageHero, Section, SectionHeading } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
+import { LittleSmilesSection } from '../../components/site/LittleSmilesSection';
 import { useHospital } from '../../context/HospitalContext';
 import { phoneHref, to12h } from '../../lib/contact';
 
@@ -73,6 +74,13 @@ export const PediatricCare: React.FC = () => {
           ))}
         </StaggerContainer>
       </Section>
+
+      <LittleSmilesSection
+        variant="compact"
+        highlightIds={['ls-05', 'ls-10', 'ls-11', 'ls-12']}
+        title="Happy moments from Pediatric OPD"
+        description="Gentle check-ups, curious hands on the stethoscope, and smiling goodbyes with Dr. Ajit Singh."
+      />
 
       <Section size="lg" tone="tint">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">

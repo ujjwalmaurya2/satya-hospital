@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { Camera, CheckCircle2, ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Camera, CheckCircle2, ChevronLeft, ChevronRight, Expand, Heart, X } from 'lucide-react';
 import { StaggerContainer, StaggerItem } from '../../components/motion';
 import { PageHero, Section } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
+import { LittleSmilesSection } from '../../components/site/LittleSmilesSection';
 import type { GalleryItem } from '../../data/hospitalGallery';
 import { useHospitalGallery } from '../../hooks/useHospitalGallery';
+import { allLittleSmilesItems } from '../../data/littleSmiles';
 import { cn } from '../../lib/cn';
 
 const HeroPhotoCarousel: React.FC<{ items: GalleryItem[]; onOpenItem: (id: string, trigger: HTMLElement) => void; dialogOpen: boolean }> = ({ items, onOpenItem, dialogOpen }) => {
@@ -157,11 +159,14 @@ const HeroPhotoCarousel: React.FC<{ items: GalleryItem[]; onOpenItem: (id: strin
 
 const tabs = [
   { id: 'all', label: 'All areas' },
+  { id: 'children', label: `Little smiles (${allLittleSmilesItems.length})` },
   { id: 'chambers', label: 'OPD & dentistry' },
   { id: 'pathology', label: 'Pathology lab' },
   { id: 'daycare', label: 'NICU, ICU & OT' },
   { id: 'reception', label: 'Reception & campus' },
 ];
+
+const validTabIds = new Set(tabs.map(t => t.id));
 
 const photoSurfaces: Record<GalleryItem['category'], string> = {
   campus: 'sky',
@@ -173,11 +178,35 @@ const photoSurfaces: Record<GalleryItem['category'], string> = {
 
 export const Gallery: React.FC = () => {
   const galleryItems = useHospitalGallery();
-  const [category, setCategory] = useState('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab');
+  const [category, setCategory] = useState(() =>
+    initialTab && validTabIds.has(initialTab) ? initialTab : 'all'
+  );
   const [index, setIndex] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const t = searchParams.get('tab');
+    if (t && validTabIds.has(t) && t !== category) {
+      setCategory(t);
+      setIndex(null);
+    }
+  }, [searchParams, category]);
+
+  const selectCategory = (next: string) => {
+    setCategory(next);
+    setIndex(null);
+    if (next === 'all') {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('tab');
+      setSearchParams(nextParams, { replace: true });
+    } else {
+      setSearchParams({ tab: next }, { replace: true });
+    }
+  };
 
   const items = category === 'all' ? galleryItems : galleryItems.filter(i => i.category === category || (category === 'reception' && i.category === 'campus'));
   const active = index !== null ? items[index] : null;
@@ -234,10 +263,7 @@ export const Gallery: React.FC = () => {
                 key={t.id}
                 role="tab"
                 aria-selected={on}
-                onClick={() => {
-                  setCategory(t.id);
-                  setIndex(null);
-                }}
+                onClick={() => selectCategory(t.id)}
                 className={cn(
                   'relative min-h-11 rounded-full px-3 text-[13px] font-semibold transition-colors cursor-pointer md:min-h-10 md:px-4 md:text-sm md:font-medium',
                   on ? 'text-white' : 'bg-brand-50 text-ink-700 md:border md:border-line md:bg-white hover:border-ink-300'
@@ -250,7 +276,24 @@ export const Gallery: React.FC = () => {
           })}
         </div>
 
-        <StaggerContainer key={category} className="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:auto-rows-[245px] md:gap-5 lg:grid-cols-3 lg:auto-rows-[238px]" staggerDelay={0.015} viewportMargin="0px">
+        {category === 'children' ? (
+          <div className="mt-6">
+            <div className="mb-5 rounded-3xl border border-[#f0d8c3] bg-gradient-to-r from-[#fff8f1] via-[#fffdf9] to-[#f2f8ed] px-5 py-4 sm:px-7 sm:py-5">
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a4d1e]">
+                <Heart className="h-3.5 w-3.5 fill-current text-rose-500" aria-hidden="true" />
+                Little smiles · Satya Pediatrics
+              </p>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink-900 sm:text-2xl">
+                Tiny visits, happy memories
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-600">
+                Real moments of infants and children visiting Dr. Ajit Singh and our pediatric team — including our adorable Junior Doctor check-up video. Tap any card to view full-size.
+              </p>
+            </div>
+            <LittleSmilesSection variant="grid" />
+          </div>
+        ) : (
+          <StaggerContainer key={category} className="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:auto-rows-[245px] md:gap-5 lg:grid-cols-3 lg:auto-rows-[238px]" staggerDelay={0.015} viewportMargin="0px">
           {items.map((item, i) => {
             const feature = Boolean(item.imageSrc) && i === 0;
             return (
@@ -310,6 +353,32 @@ export const Gallery: React.FC = () => {
             );
           })}
         </StaggerContainer>
+        )}
+
+        {category === 'all' && (
+          <div id="little-smiles" className="mt-12 border-t border-line pt-10 md:mt-14 md:pt-12">
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl">
+                <p className="inline-flex items-center gap-1.5 rounded-full bg-[#fff2e6] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a4d1e] ring-1 ring-[#f0d8c3]">
+                  <Heart className="h-3 w-3 fill-current text-rose-500" aria-hidden="true" />
+                  Little smiles · Satya Pediatrics
+                </p>
+                <h2 className="display-2 mt-3">Tiny visits, happy memories</h2>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-600">
+                  Real photographs and a short Junior Doctor video from our pediatric chamber, growth checks, and recovery ward — framed cleanly so every smile shines.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => selectCategory('children')}
+                className="shrink-0 cursor-pointer self-start rounded-full border border-line-strong bg-white px-4 py-2 text-sm font-semibold text-ink-800 hover:bg-ink-50 sm:self-auto"
+              >
+                Focus on Little smiles ({allLittleSmilesItems.length})
+              </button>
+            </div>
+            <LittleSmilesSection variant="grid" />
+          </div>
+        )}
       </Section>
 
       {createPortal(

@@ -3,12 +3,15 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
+export const isLocalSupabase = import.meta.env.DEV &&
+  /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\/?$/.test(supabaseUrl);
+
 export const isSupabaseConfigured = Boolean(
   supabaseUrl && 
   supabaseAnonKey && 
   !supabaseUrl.includes('your-project-id') &&
   !supabaseUrl.includes('placeholder') &&
-  supabaseUrl.startsWith('https://')
+  (supabaseUrl.startsWith('https://') || isLocalSupabase)
 );
 
 let supabaseInstance: SupabaseClient | null = null;

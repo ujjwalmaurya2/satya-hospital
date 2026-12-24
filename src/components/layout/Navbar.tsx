@@ -542,9 +542,38 @@ export const Navbar: React.FC = () => {
             <LinkButton to="/lab-tests" size="sm" variant="outline" className="hidden md:inline-flex lg:hidden xl:inline-flex h-10 px-4 xl:bg-(--desktop-sage) xl:border-transparent" leftIcon={<FlaskConical className="w-4 h-4" />}>
               Book lab tests
             </LinkButton>
-            <LinkButton to="/book-appointment" size="sm" className="hidden sm:inline-flex h-10 px-4" leftIcon={<CalendarCheck className="w-4 h-4" />}>
-              Book appointment
-            </LinkButton>
+            <motion.div
+              whileHover={reduce ? undefined : { scale: 1.03, y: -1 }}
+              whileTap={reduce ? undefined : { scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+              className="hidden sm:inline-flex"
+            >
+              <LinkButton
+                to="/book-appointment"
+                size="sm"
+                className="book-cta-animated group relative h-10 overflow-hidden px-4 shadow-[0_6px_18px_-6px_rgba(24,85,120,0.45)]"
+                leftIcon={
+                  <motion.span
+                    className="inline-flex"
+                    animate={
+                      reduce
+                        ? undefined
+                        : { rotate: [0, -8, 8, -4, 0], scale: [1, 1.12, 1] }
+                    }
+                    transition={{
+                      duration: 2.2,
+                      repeat: Infinity,
+                      repeatDelay: 2.8,
+                      ease: 'easeInOut',
+                    }}
+                  >
+                    <CalendarCheck className="w-4 h-4" />
+                  </motion.span>
+                }
+              >
+                <span className="relative z-10">Book appointment</span>
+              </LinkButton>
+            </motion.div>
             <span className="inline-flex md:hidden"><InstallAppButton compact /></span>
             <a
               href={phoneHref(settings.phone)}

@@ -1,6 +1,6 @@
 import React from 'react';
-import { Baby, CheckCircle2, Clock, HeartPulse, Microscope, ShieldCheck } from 'lucide-react';
-import { ScrollReveal } from '../../components/motion';
+import { Baby, Clock, HeartPulse, Microscope, ShieldCheck } from 'lucide-react';
+import { JourneyMotionTimeline } from '../../components/motion';
 import { PageHero, Section } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
 
@@ -19,7 +19,7 @@ export const journeyMilestones: JourneyMilestone[] = [
     title: 'Satya Hospital opens in Teliarganj',
     subtitle: 'A commitment to accessible, ethical hospital & outpatient care',
     description:
-      'Satya Hospital was established in Mehendauri Colony, Teliarganj, Prayagraj to bring compassionate multi-specialty care, pediatric medicine and 24×7 emergency support together under one roof.',
+      'Satya Hospital was established in Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj to bring compassionate multi-specialty care, pediatric medicine and 24×7 emergency support together under one roof.',
     highlights: ['OPD & IPD outpatient and inpatient chambers', '24×7 hour emergency services & critical care', 'Pediatrics, medicine, gynecology and dentistry'],
     icon: <HeartPulse className="h-5 w-5" />,
   },
@@ -72,35 +72,7 @@ export const Journey: React.FC = () => (
     />
 
     <Section size="lg">
-      <ol className="relative mx-auto max-w-4xl">
-        <div aria-hidden="true" className="absolute left-[23px] top-3 bottom-3 w-px bg-gradient-to-b from-brand-300 via-leaf-300 to-line sm:left-[31px]" />
-        {journeyMilestones.map((m, i) => (
-          <li key={m.title} className="relative pb-14 pl-16 last:pb-0 sm:pl-24">
-            <span
-              className="absolute left-0 top-0 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-brand-700 shadow-card ring-1 ring-line sm:h-16 sm:w-16"
-              aria-hidden="true"
-            >
-              {m.icon}
-            </span>
-            <ScrollReveal distance={14} delay={0.04}>
-              <p className="text-sm font-semibold text-leaf-700">
-                {String(i + 1).padStart(2, '0')} · {m.period}
-              </p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink-900 sm:text-[1.75rem]">{m.title}</h2>
-              <p className="mt-1 text-[15px] font-medium text-brand-700">{m.subtitle}</p>
-              <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-600">{m.description}</p>
-              <ul className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {m.highlights.map(h => (
-                  <li key={h} className="flex items-start gap-2.5 text-sm text-ink-700">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-leaf-600" aria-hidden="true" />
-                    {h}
-                  </li>
-                ))}
-              </ul>
-            </ScrollReveal>
-          </li>
-        ))}
-      </ol>
+      <JourneyMotionTimeline milestones={journeyMilestones} />
     </Section>
 
     <CtaBand title="Plan your visit to Satya Hospital" />

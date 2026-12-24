@@ -1,8 +1,9 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Bell, CalendarCheck, CalendarDays, FileText, FlaskConical, Home, LogOut, Microscope, ShieldCheck, UserRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { notificationService } from '../../services/notificationService';
 import { LinkButton } from '../common/Button';
 import { BrandMark } from '../site/BrandMark';
 import { Avatar } from '../dashboard/Dashboard';
@@ -23,8 +24,30 @@ const tabs = [
 
 export const PatientLayout: React.FC = () => {
   const navigate = useNavigate();
-  const { user, patientProfile, logout } = useAuth();
+  const { user, patientProfile, logout, isLiveSession } = useAuth();
   const name = patientProfile?.fullName || user?.fullName || 'Patient';
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!isLiveSession || !user?.id) {
+      setUnreadCount(0);
+      return;
+    }
+    let active = true;
+    const syncUnread = () => {
+      void notificationService.unreadCount().then(count => {
+        if (active) setUnreadCount(count);
+      }).catch(() => {});
+    };
+    syncUnread();
+    window.addEventListener('focus', syncUnread);
+    window.addEventListener('satya:notifications-updated', syncUnread);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', syncUnread);
+      window.removeEventListener('satya:notifications-updated', syncUnread);
+    };
+  }, [isLiveSession, user?.id]);
 
   const handleLogout = async () => {
     await logout();
@@ -47,8 +70,13 @@ export const PatientLayout: React.FC = () => {
                 {patientProfile?.patientId && <p className="font-mono text-[11px] text-ink-500">{patientProfile.patientId}</p>}
               </div>
             </div>
-            <Link to="/patient/notifications" aria-label="Notifications" title="Notifications" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-600 hover:bg-ink-50 focus-visible:outline-brand-700">
+            <Link to="/patient/notifications" aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'} title="Notifications" className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-600 hover:bg-ink-50 focus-visible:outline-brand-700">
               <Bell className="h-5 w-5" aria-hidden="true" />
+              {unreadCount > 0 && (
+                <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-700 px-1 text-[10px] font-bold leading-none text-white">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
             </Link>
             <button
               type="button"
@@ -77,6 +105,11 @@ export const PatientLayout: React.FC = () => {
                         {t.icon}
                       </span>
                       {t.label}
+                      {t.path === '/patient/notifications' && unreadCount > 0 && (
+                        <span className="rounded-full bg-brand-100 px-1.5 py-px text-[11px] font-semibold tabular-nums text-brand-800">
+                          {unreadCount}
+                        </span>
+                      )}
                       {isActive && <motion.span layoutId="patient-tab" className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-brand-600" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
                     </>
                   )}

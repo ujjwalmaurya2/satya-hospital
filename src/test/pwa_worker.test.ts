@@ -74,11 +74,33 @@ describe('installed app service worker', () => {
     expect(skipWaiting).toHaveBeenCalledOnce();
   });
 
-  it('keeps sensitive push contents off the device surface and opens the protected inbox', async () => {
+  it('displays hospital announcement title and body and opens safe announcement paths', async () => {
     const { simulate, showNotification, openWindow } = worker();
-    await simulate('push', { data: { json: () => ({ id: 'notice', title: 'Never display this', body: 'Sensitive' }) } });
+    await simulate('push', {
+      data: {
+        json: () => ({
+          id: 'notice-1',
+          title: 'OPD Timing Update',
+          body: 'OPD consultations open at 9:30 AM tomorrow.',
+          path: '/pathology-lab',
+          sensitive: false,
+        }),
+      },
+    });
+    expect(showNotification).toHaveBeenCalledWith('OPD Timing Update', expect.objectContaining({
+      body: 'OPD consultations open at 9:30 AM tomorrow.',
+      data: { path: '/pathology-lab' },
+    }));
+    await simulate('notificationclick', { notification: { close: vi.fn(), data: { path: '/pathology-lab' } } });
+    expect(openWindow).toHaveBeenCalledWith('https://hospital.example/pathology-lab');
+  });
+
+  it('keeps sensitive push contents off the device surface and rejects unsafe redirect paths', async () => {
+    const { simulate, showNotification, openWindow } = worker();
+    await simulate('push', { data: { json: () => ({ id: 'notice', sensitive: true, title: 'Never display this', body: 'Sensitive' }) } });
     expect(showNotification).toHaveBeenCalledWith('Satya Hospital', expect.objectContaining({
       body: 'A new update is available in your patient portal.',
+      data: { path: '/patient/notifications' },
     }));
     await simulate('notificationclick', { notification: { close: vi.fn(), data: { path: '//outside.example' } } });
     expect(openWindow).toHaveBeenCalledWith('https://hospital.example/patient/notifications');

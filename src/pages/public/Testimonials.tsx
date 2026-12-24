@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, ExternalLink, Quote, Search, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, Pause, Play, Quote, Search, Star } from 'lucide-react';
 import { AnchorButton } from '../../components/common/Button';
 import { PageHero, Section } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
@@ -70,12 +70,23 @@ const StarRow: React.FC<{ count?: number; size?: 'sm' | 'md' }> = ({ count = 5, 
   </span>
 );
 
+const SLIDE_INTERVAL_MS = 4000;
+
 export const Testimonials: React.FC = () => {
   const reduce = useReducedMotion();
   const [extraApproved, setExtraApproved] = useState<PatientTestimonial[]>([]);
   const [current, setCurrent] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [tabVisible, setTabVisible] = useState(() =>
+    typeof document === 'undefined' ? true : document.visibilityState === 'visible'
+  );
+  const [pointerInside, setPointerInside] = useState(false);
+  const [focusInside, setFocusInside] = useState(false);
   const [starFilter, setStarFilter] = useState<'all' | 5 | 4>('all');
   const [query, setQuery] = useState('');
+  const carouselRef = useRef<HTMLDivElement>(null);
 
   // Merge any genuinely new admin-approved DB testimonials without letting legacy seed rows hide Google Maps reviews.
   useEffect(() => {
@@ -102,11 +113,11 @@ export const Testimonials: React.FC = () => {
     [extraApproved]
   );
 
-  // Featured spotlight cycles through detailed reviews so pagination stays clean.
-  const spotlightItems = useMemo(() => {
-    const detailed = allItems.filter(t => t.comment.trim().length >= 80);
-    return detailed.length > 0 ? detailed : allItems.slice(0, 12);
-  }, [allItems]);
+  // Continuous carousel cycles sequentially through every positive (4★/5★) testimonial on the site.
+  const carouselItems = useMemo(
+    () => allItems.filter(t => (t.rating ?? 5) >= 4),
+    [allItems]
+  );
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -121,9 +132,44 @@ export const Testimonials: React.FC = () => {
     });
   }, [allItems, starFilter, query]);
 
-  const active = spotlightItems[current % Math.max(spotlightItems.length, 1)];
-  const go = (dir: 1 | -1) =>
-    setCurrent(c => (c + dir + spotlightItems.length) % spotlightItems.length);
+  const totalSlides = carouselItems.length;
+  const activeIndex = totalSlides > 0 ? current % totalSlides : 0;
+  const active = carouselItems[activeIndex];
+  const isAutoSliding = totalSlides > 1 && !reduce && !paused && visible && tabVisible && !pointerInside && !focusInside;
+
+  const go = useCallback(
+    (dir: 1 | -1) => {
+      if (totalSlides <= 1) return;
+      setDirection(dir);
+      setCurrent(c => (c + dir + totalSlides) % totalSlides);
+    },
+    [totalSlides]
+  );
+
+  useEffect(() => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    const onVisibilityChange = () => setTabVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isAutoSliding) return;
+    const timer = window.setInterval(() => {
+      setDirection(1);
+      setCurrent(c => (c + 1) % totalSlides);
+    }, SLIDE_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [isAutoSliding, totalSlides, current]);
 
   return (
     <>
@@ -181,36 +227,71 @@ export const Testimonials: React.FC = () => {
         }
       />
 
-      <Section size="md">
-        <div className="relative overflow-hidden rounded-[32px] bg-ink-800 px-6 py-12 text-white sm:px-14 sm:py-16">
-          <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-500/25 blur-3xl" />
-          <div className="relative flex flex-wrap items-center justify-between gap-4">
-            <Quote className="h-10 w-10 text-brand-300" aria-hidden="true" />
-            {active?.rating && <StarRow count={active.rating} size="md" />}
+      <Section size="sm" className="py-6 sm:py-8">
+        <div
+          ref={carouselRef}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Positive patient reviews carousel"
+          onPointerEnter={e => {
+            if (e.pointerType === 'mouse') setPointerInside(true);
+          }}
+          onPointerLeave={() => setPointerInside(false)}
+          onFocusCapture={() => setFocusInside(true)}
+          onBlurCapture={e => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setFocusInside(false);
+          }}
+          onKeyDown={e => {
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              go(-1);
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              go(1);
+            }
+          }}
+          className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-ink-800 px-5 py-4 text-white shadow-card sm:px-8 sm:py-5"
+        >
+          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-brand-500/20 blur-3xl" />
+
+          <div className="relative flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Quote className="h-5 w-5 text-brand-300" aria-hidden="true" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-200">
+                Positive reviews
+              </span>
+            </div>
+            {active?.rating && <StarRow count={active.rating} size="sm" />}
           </div>
-          <div className="relative mt-6 min-h-[200px] sm:min-h-[170px]" aria-live="polite">
-            <AnimatePresence mode="wait" initial={false}>
+
+          <div
+            className="relative mt-3 min-h-[124px] overflow-hidden sm:min-h-[108px]"
+            aria-live={isAutoSliding ? 'off' : 'polite'}
+          >
+            <AnimatePresence mode="wait" initial={false} custom={direction}>
               {active && (
                 <motion.figure
                   key={active.id}
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  custom={direction}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: direction > 0 ? 32 : -32 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: direction > 0 ? -32 : 32 }}
+                  transition={{ duration: reduce ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex h-full flex-col justify-between"
                 >
-                  <blockquote className="max-w-4xl text-xl font-medium leading-relaxed tracking-[-0.01em] sm:text-[1.5rem] sm:leading-[1.5]">
+                  <blockquote className="line-clamp-3 text-[15px] font-medium leading-relaxed tracking-[-0.01em] text-white/95 sm:text-[17px] sm:leading-[1.5]">
                     “{active.comment}”
                   </blockquote>
-                  <figcaption className="mt-8 flex items-center gap-4">
+                  <figcaption className="mt-3 flex items-center gap-2.5">
                     <span
-                      className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-sm font-semibold ring-1 ring-white/20"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-semibold ring-1 ring-white/20"
                       aria-hidden="true"
                     >
                       {initials(active.patientName)}
                     </span>
-                    <span>
-                      <span className="block font-semibold">{active.patientName}</span>
-                      <span className="block text-sm text-white/60">
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold leading-tight">{active.patientName}</span>
+                      <span className="block truncate text-xs text-white/60">
                         {active.locality} · {active.serviceType}
                       </span>
                     </span>
@@ -219,30 +300,67 @@ export const Testimonials: React.FC = () => {
               )}
             </AnimatePresence>
           </div>
-          <div className="relative mt-10 flex items-center justify-between border-t border-white/10 pt-6">
-            <p className="text-sm font-medium text-white/70">
-              Featured review <span className="text-white font-semibold">{(current % spotlightItems.length) + 1}</span> of{' '}
-              {spotlightItems.length}
-            </p>
-            <div className="flex gap-2">
+
+          <div className="relative mt-3.5 flex items-center justify-between gap-3 border-t border-white/10 pt-3">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-white/70">
+              <span className="tabular-nums">
+                Review <span className="font-semibold text-white">{totalSlides > 0 ? activeIndex + 1 : 0}</span> of{' '}
+                {totalSlides}
+              </span>
+              {!reduce && totalSlides > 1 && (
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-white/55">
+                  <span
+                    className={cn(
+                      'h-1.5 w-1.5 rounded-full',
+                      isAutoSliding ? 'bg-leaf-400' : 'bg-white/35'
+                    )}
+                    aria-hidden="true"
+                  />
+                  {paused ? 'Paused' : pointerInside || focusInside ? 'Hold' : 'Auto-sliding'}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5">
+              {!reduce && totalSlides > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setPaused(p => !p)}
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full ring-1 ring-white/20 transition-colors hover:bg-white/10 focus-visible:outline-white"
+                  aria-label={paused ? 'Play testimonials carousel' : 'Pause testimonials carousel'}
+                >
+                  {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => go(-1)}
-                className="flex h-11 w-11 items-center justify-center rounded-full ring-1 ring-white/25 hover:bg-white/10 cursor-pointer"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full ring-1 ring-white/20 transition-colors hover:bg-white/10 focus-visible:outline-white"
                 aria-label="Previous testimonial"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => go(1)}
-                className="flex h-11 w-11 items-center justify-center rounded-full ring-1 ring-white/25 hover:bg-white/10 cursor-pointer"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full ring-1 ring-white/20 transition-colors hover:bg-white/10 focus-visible:outline-white"
                 aria-label="Next testimonial"
               >
-                <ChevronRight className="h-5 w-5" />
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
+
+          {!reduce && totalSlides > 1 && (
+            <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10" aria-hidden="true">
+              <motion.div
+                key={`${active?.id ?? 'none'}-${isAutoSliding ? 'run' : 'stop'}`}
+                className="h-full origin-left bg-brand-300/80"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: isAutoSliding ? 1 : 0 }}
+                transition={{ duration: isAutoSliding ? SLIDE_INTERVAL_MS / 1000 : 0.2, ease: 'linear' }}
+              />
+            </div>
+          )}
         </div>
       </Section>
 

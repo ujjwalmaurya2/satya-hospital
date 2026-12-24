@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Bell, BellOff, ChevronRight } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Bell, BellOff, CheckCheck, ChevronRight } from 'lucide-react';
 import { Alert } from '../../components/common/Alert';
 import { Button, LinkButton } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
 import { MedicalLoader } from '../../components/common/MedicalLoader';
-import { PageHeader, Panel } from '../../components/dashboard/Dashboard';
+import { PageHeader, Panel, Segmented } from '../../components/dashboard/Dashboard';
 import { prettyDate } from '../../components/patient/PatientUI';
 import { useAuth } from '../../context/AuthContext';
 import { InstallAppButton } from '../../pwa/Pwa';
@@ -16,6 +16,7 @@ import {
 export function PatientNotifications() {
   const { isLiveSession, user } = useAuth();
   const [inbox, setInbox] = useState<Announcement[] | null>(null);
+  const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [page, setPage] = useState(0);
   const [problem, setProblem] = useState('');
   const [pushError, setPushError] = useState('');
@@ -99,9 +100,37 @@ export function PatientNotifications() {
     try {
       await notificationService.markRead(id);
       setInbox(rows => rows?.map(row => row.id === id ? { ...row, reads: [{ read_at: new Date().toISOString() }] } : row) ?? null);
+      window.dispatchEvent(new CustomEvent('satya:notifications-updated'));
     } catch (error) {
       setProblem(error instanceof Error ? error.message : 'Could not mark this notification as read.');
     } finally { setMarking(null); }
+  };
+
+  const unreadItems = useMemo(() => (inbox ?? []).slice(0, 20).filter(row => !row.reads?.length), [inbox]);
+  const visibleItems = useMemo(() => {
+    const pageRows = (inbox ?? []).slice(0, 20);
+    return filter === 'unread' ? pageRows.filter(row => !row.reads?.length) : pageRows;
+  }, [inbox, filter]);
+
+  const markAllRead = async () => {
+    if (marking || unreadItems.length === 0) return;
+    setMarking('all');
+    setProblem('');
+    try {
+      const ids = unreadItems.map(item => item.id);
+      const results = await Promise.allSettled(ids.map(id => notificationService.markRead(id)));
+      const now = new Date().toISOString();
+      const succeeded = new Set(ids.filter((_, index) => results[index]?.status === 'fulfilled'));
+      if (succeeded.size > 0) {
+        setInbox(rows => rows?.map(row => succeeded.has(row.id) ? { ...row, reads: [{ read_at: now }] } : row) ?? null);
+        window.dispatchEvent(new CustomEvent('satya:notifications-updated'));
+      }
+      if (results.some(result => result.status === 'rejected')) {
+        setProblem('Some notifications could not be marked as read. Please try again.');
+      }
+    } finally {
+      setMarking(null);
+    }
   };
 
   if (!isLiveSession) return <Alert type="info">Sign in to your patient account to read hospital notifications.</Alert>;
@@ -110,7 +139,7 @@ export function PatientNotifications() {
     <div className="space-y-5">
       <PageHeader title="Notifications" description="Hospital announcements and updates for your patient account." />
       <Panel title="Device notifications">
-        <p className="mb-3 text-sm text-ink-700">Get a brief alert on this device when the hospital posts an update. Open your account to read it.</p>
+        <p className="mb-3 text-sm text-ink-700">Get alerts directly on this device when Satya Hospital shares announcements or updates. Tap any alert to open it here.</p>
         {pushError && <Alert type="error" className="mb-3">{pushError}</Alert>}
         {needsPushInstallation() ? <div className="flex flex-wrap items-center gap-3"><p className="text-sm text-ink-600">Add Satya Hospital to your Home Screen and open it from there to enable notifications.</p><InstallAppButton /></div>
           : !pushSupported() ? <p className="text-sm text-ink-600">Device notifications are unavailable in this browser. Updates still appear below.</p>
@@ -124,11 +153,45 @@ export function PatientNotifications() {
             </Button>}
       </Panel>
       {problem && <Alert type="error">{problem}</Alert>}
-      <Panel title="Inbox" flush>
+      <Panel
+        title="Inbox"
+        actions={
+          unreadItems.length > 0 && (
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={Boolean(marking)}
+              isLoading={marking === 'all'}
+              leftIcon={<CheckCheck className="h-4 w-4" />}
+              onClick={() => void markAllRead()}
+            >
+              Mark all read
+            </Button>
+          )
+        }
+        flush
+      >
+        {inbox && inbox.length > 0 && (
+          <div className="border-b border-line px-5 py-3">
+            <Segmented
+              value={filter}
+              onChange={setFilter}
+              layoutId="patient-notif-filter"
+              label="Filter notifications"
+              items={[
+                { id: 'all', label: 'All', count: Math.min(20, inbox.length) },
+                { id: 'unread', label: 'Unread', count: unreadItems.length },
+              ]}
+            />
+          </div>
+        )}
         {inbox === null && !problem && <MedicalLoader label="Loading notifications…" />}
         {inbox?.length === 0 && <EmptyState title="No notifications yet" description="Hospital announcements will appear here." icon={<Bell className="h-5 w-5" />} />}
-        {inbox && inbox.length > 0 && <ul className="divide-y divide-line">
-          {inbox.slice(0, 20).map(note => {
+        {inbox && inbox.length > 0 && visibleItems.length === 0 && (
+          <p className="px-5 py-8 text-center text-sm text-ink-500">All notifications on this page are marked read.</p>
+        )}
+        {visibleItems.length > 0 && <ul className="divide-y divide-line">
+          {visibleItems.map(note => {
             const unread = !note.reads?.length;
             const destination = notificationDestinations.find(([url]) => url === note.destination);
             return <li key={note.id} className="space-y-2 px-5 py-4">
