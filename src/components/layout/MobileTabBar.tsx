@@ -30,8 +30,8 @@ export const MobileTabBar: React.FC = () => {
 
   const tabs = [
     { id: 'home', label: 'Home', to: '/', icon: House },
+    { id: 'book', label: 'OPD', to: '/book-appointment', icon: CalendarPlus },
     { id: 'lab', label: 'Pathology', to: '/lab-tests', icon: FlaskConical },
-    { id: 'book', label: 'Book', to: '/book-appointment', icon: CalendarPlus },
     { id: 'profile', label: 'Profile', to: isAuthenticated ? homePathForRole(role) : '/patient/login', icon: UserRound },
   ] as const;
 
