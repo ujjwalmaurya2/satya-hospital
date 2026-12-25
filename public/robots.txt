@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /patient/
+Disallow: /staff
+Disallow: /admin
+Disallow: /developer
+Disallow: /reception
+Disallow: /doctor
+Disallow: /lab-orders
+Disallow: /sales
+Disallow: /booking/
+Disallow: /lab-tests/checkout
+Disallow: /lab-tests/orders/
+
+Sitemap: https://www.satyahospital.org.in/sitemap.xml
