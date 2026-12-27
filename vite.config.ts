@@ -57,7 +57,8 @@ function hospitalServiceWorker(): Plugin {
     apply: 'build',
     generateBundle(_, bundle) {
       const selected = new Set<string>([
-        '/index.html', '/offline.html', '/manifest.json', '/favicon.svg',
+        '/index.html', '/offline.html', '/manifest.json', '/favicon.ico', '/favicon.svg',
+        '/favicon-48x48.png', '/favicon-96x96.png',
         '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png',
       ])
       const visit = (name: string) => {
