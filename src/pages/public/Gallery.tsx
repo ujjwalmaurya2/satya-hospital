@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Camera, CheckCircle2, ChevronLeft, ChevronRight, Expand, Heart, X } from 'lucide-react';
+import { ArrowRight, Camera, CheckCircle2, ChevronLeft, ChevronRight, Expand, Heart, Newspaper, X } from 'lucide-react';
 import { StaggerContainer, StaggerItem } from '../../components/motion';
 import { PageHero, Section } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
@@ -184,6 +184,7 @@ export const Gallery: React.FC = () => {
     initialTab && validTabIds.has(initialTab) ? initialTab : 'all'
   );
   const [index, setIndex] = useState<number | null>(null);
+  const [pressOpen, setPressOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -379,7 +380,129 @@ export const Gallery: React.FC = () => {
             <LittleSmilesSection variant="grid" />
           </div>
         )}
+
+        {category === 'all' && (
+          <div id="community-press" className="mt-12 border-t border-line pt-10 md:mt-14 md:pt-12">
+            <div className="grid grid-cols-1 gap-6 overflow-hidden rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-8">
+              <button
+                type="button"
+                onClick={() => setPressOpen(true)}
+                aria-label="Inspect newspaper article: 45 patients were examined in the free health camp"
+                className="group relative overflow-hidden rounded-2xl border border-line bg-ink-50 p-2 text-left cursor-pointer lg:col-span-5"
+              >
+                <img
+                  src="/images/press/shivkuti-health-camp.jpg"
+                  alt="Newspaper clipping: 45 patients were examined in the free health camp at Shivkuti Police Station by Satya Hospital Teliarganj and Satya Care Foundation"
+                  className="mx-auto max-h-80 w-full rounded-xl object-contain motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.02]"
+                  loading="lazy"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-ink-900/80 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm"
+                >
+                  <Expand className="size-3.5" /> Read clipping
+                </span>
+              </button>
+
+              <div className="lg:col-span-7">
+                <p className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-800 ring-1 ring-brand-200/70">
+                  <Newspaper className="h-3.5 w-3.5" aria-hidden="true" />
+                  In the news · Community outreach
+                </p>
+                <h2 className="mt-3 text-2xl font-semibold leading-snug tracking-tight text-ink-900 sm:text-[1.75rem]">
+                  45 patients were examined in the free health camp
+                </h2>
+                <p className="mt-3 text-[15px] leading-relaxed text-ink-600">
+                  A free health camp was organized on Tuesday at <strong className="font-semibold text-ink-900">Shivkuti Police Station</strong> by <strong className="font-semibold text-ink-900">Satya Hospital Teliarganj</strong> (run by <strong className="font-semibold text-ink-900">Satya Care Foundation</strong>). Policemen from nearby stations and outposts received free sugar, breathing, blood, and heart checkups along with free blood tests and diet/medicine guidance.
+                </p>
+                <ul className="mt-4 grid grid-cols-1 gap-2.5 text-sm text-ink-700 sm:grid-cols-2">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-leaf-600" aria-hidden="true" />
+                    <span>45 policemen examined (8:00 AM – 12:00 noon)</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-leaf-600" aria-hidden="true" />
+                    <span>Free sugar, blood, breathing &amp; heart checks</span>
+                  </li>
+                  <li className="flex items-start gap-2 sm:col-span-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-leaf-600" aria-hidden="true" />
+                    <span>Team: Dr. Malvika Singh (Dental Surgeon), Dr. Ajit Singh, dietician Swati Singh, Krishna Sharma &amp; Sunil Yadav</span>
+                  </li>
+                </ul>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <Link
+                    to="/news"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+                  >
+                    Read full article <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setPressOpen(true)}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-line-strong bg-white px-4 text-sm font-semibold text-ink-800 hover:bg-ink-50"
+                  >
+                    Zoom clipping
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </Section>
+
+      {createPortal(
+        <AnimatePresence>
+          {pressOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[60] flex items-center justify-center bg-ink-950/85 p-4 backdrop-blur-sm sm:p-6"
+              onClick={() => setPressOpen(false)}
+              onKeyDown={e => {
+                if (e.key === 'Escape') setPressOpen(false);
+              }}
+            >
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Free health camp newspaper article"
+                initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
+                onClick={e => e.stopPropagation()}
+                className="relative max-h-[94dvh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-4 shadow-float sm:p-6"
+              >
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => setPressOpen(false)}
+                  className="absolute right-4 top-4 z-10 flex size-10 items-center justify-center rounded-full bg-white/95 text-ink-800 shadow-soft hover:bg-ink-100 cursor-pointer"
+                  aria-label="Close"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+                <img
+                  src="/images/press/shivkuti-health-camp.jpg"
+                  alt="Newspaper clipping: 45 patients were examined in the free health camp at Shivkuti Police Station"
+                  className="mx-auto w-full rounded-2xl object-contain"
+                />
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-1">
+                  <p className="text-sm font-medium text-ink-700">Shivkuti Police Station · Satya Care Foundation</p>
+                  <Link
+                    to="/news"
+                    onClick={() => setPressOpen(false)}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline"
+                  >
+                    Open in News <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
 
       {createPortal(
         <AnimatePresence>

@@ -20,9 +20,36 @@ export interface NewsArticle {
   fullContent: string[];
   keyPoints: string[];
   badgeVariant: 'teal' | 'sky-blue' | 'mint' | 'warning' | 'neutral';
+  imageSrc?: string;
+  imageAlt?: string;
 }
 
 export const hospitalNewsArticles: NewsArticle[] = [
+  {
+    id: 'news-shivkuti-health-camp',
+    title: '45 patients were examined in the free health camp',
+    category: 'community',
+    categoryLabel: 'Community Health Camp · Press',
+    publishDate: 'Shivkuti Police Station, Prayagraj',
+    department: 'Satya Care Foundation · Satya Hospital Teliarganj',
+    readTime: '2 min read',
+    imageSrc: '/images/press/shivkuti-health-camp.jpg',
+    imageAlt: 'Newspaper clipping: 45 patients were examined in the free health camp organized by Satya Hospital Teliarganj and Satya Care Foundation at Shivkuti Police Station',
+    summary: 'Free health camp organized on Tuesday at Shivkuti Police Station by Satya Hospital Teliarganj (run by Satya Care Foundation), providing free checkups, blood tests, and consultations for 45 policemen.',
+    fullContent: [
+      'Reported by JE Correspondent (Prayagraj): A free health camp was organized on Tuesday at Shivkuti Police Station courtesy of Satya Hospital Teliarganj, run by Satya Care Foundation. Policemen from all police stations and nearby outposts received free medical checkups and treatment.',
+      'A team of doctors reached the police station at 8:00 AM and conducted health examinations until about 12:00 noon. During the examination, patients were checked for sugar, breathing, blood, and heart health, followed by free blood health tests conducted by specialist doctors.',
+      'A total of 45 policemen were examined in the camp and advised on their daily routine, medicines, and diet. The hospital team present included dental surgeon Dr. Malvika Singh, Dr. Ajit Singh, dietician Swati Singh, Krishna Sharma, and Sunil Yadav.',
+      'Everyone present appreciated the camp and found it beneficial for their health. Satya Care Foundation stated that it will organize similar health camps at other locations as well and continue offering free health services through the hospital.'
+    ],
+    keyPoints: [
+      '45 policemen from nearby stations and outposts examined (8:00 AM – 12:00 noon, Tuesday)',
+      'Free checkups for sugar, breathing, blood, and heart, plus free blood health tests',
+      'Team present: Dr. Malvika Singh (Dental Surgeon), Dr. Ajit Singh, dietician Swati Singh, Krishna Sharma & Sunil Yadav',
+      'Organized by Satya Hospital Teliarganj under Satya Care Foundation'
+    ],
+    badgeVariant: 'teal',
+  },
   {
     id: 'news-pediatric-fever',
     title: 'Seasonal Viral Illnesses & Fever: Pediatric Care Advisory for Parents',
@@ -119,7 +146,7 @@ export const News: React.FC = () => {
     { id: 'clinical', label: 'Clinical advisories' },
     { id: 'operational', label: 'OPD notices' },
     { id: 'lab', label: 'Laboratory' },
-    { id: 'community', label: 'Child health' },
+    { id: 'community', label: 'Community & health' },
   ];
 
   const q = query.trim().toLowerCase();
@@ -194,16 +221,26 @@ export const News: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActive(featured)}
-                  className="group flex h-full w-full flex-col justify-between rounded-3xl bg-ink-800 p-8 text-left text-white transition-shadow hover:shadow-lift sm:p-10 cursor-pointer"
+                  className="group flex h-full w-full flex-col justify-between overflow-hidden rounded-3xl bg-ink-800 p-6 text-left text-white transition-shadow hover:shadow-lift sm:p-8 cursor-pointer"
                 >
                   <div>
                     <p className="text-sm text-brand-300">
                       {featured.categoryLabel} · {featured.publishDate}
                     </p>
-                    <h2 className="mt-4 text-2xl font-semibold leading-snug tracking-tight sm:text-[1.9rem]">{featured.title}</h2>
-                    <p className="mt-4 text-[15px] leading-relaxed text-white/70">{featured.summary}</p>
+                    <h2 className="mt-3 text-2xl font-semibold leading-snug tracking-tight sm:text-[1.9rem]">{featured.title}</h2>
+                    <p className="mt-3 text-[15px] leading-relaxed text-white/75">{featured.summary}</p>
+                    {featured.imageSrc && (
+                      <div className="mt-5 overflow-hidden rounded-2xl bg-white p-2 ring-1 ring-white/15">
+                        <img
+                          src={featured.imageSrc}
+                          alt={featured.imageAlt || featured.title}
+                          className="max-h-72 w-full rounded-xl object-contain"
+                          loading="lazy"
+                        />
+                      </div>
+                    )}
                   </div>
-                  <span className="mt-10 inline-flex items-center gap-2 text-sm font-semibold">
+                  <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold">
                     Read bulletin <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                     <span className="ml-auto font-normal text-white/50">{featured.readTime}</span>
                   </span>
@@ -234,6 +271,15 @@ export const News: React.FC = () => {
       <Modal isOpen={Boolean(active)} onClose={() => setActive(null)} title={active?.title ?? ''} description={active ? `${active.categoryLabel} · ${active.publishDate} · ${active.department}` : ''} maxWidth="2xl">
         {active && (
           <article className="space-y-4 text-[15px] leading-relaxed text-ink-700">
+            {active.imageSrc && (
+              <div className="overflow-hidden rounded-2xl border border-line bg-ink-50 p-2">
+                <img
+                  src={active.imageSrc}
+                  alt={active.imageAlt || active.title}
+                  className="mx-auto max-h-[65vh] w-full rounded-xl object-contain"
+                />
+              </div>
+            )}
             {active.fullContent.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
