@@ -48,21 +48,26 @@ const STEPS = ['Sign in', 'Details', 'Payment', 'Confirmed'];
 
 /** Progress through the booking flow; shared with the confirmation page. */
 export const BookingSteps: React.FC<{ current: number; className?: string }> = ({ current, className }) => (
-  <ol className={cn('grid grid-cols-4 items-start gap-1 text-center text-xs font-semibold md:flex md:flex-wrap md:items-center md:gap-2 md:text-left md:text-[13px] md:font-medium', className)} aria-label="Booking progress">
+  <ol className={cn('grid grid-cols-4 items-start gap-1.5 text-center text-xs font-semibold md:text-[13px] md:font-medium', className)} aria-label="Booking progress">
     {STEPS.map((label, i) => (
-      <li key={label} className="flex min-w-0 flex-col items-center gap-1.5 md:flex-row md:gap-2" aria-current={i === current ? 'step' : undefined}>
+      <li key={label} className="relative flex min-w-0 flex-col items-center gap-1.5" aria-current={i === current ? 'step' : undefined}>
+        {i < STEPS.length - 1 && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-[calc(50%+16px)] right-[calc(-50%+16px)] top-3 hidden h-px bg-line-strong md:block"
+          />
+        )}
         <span
           className={cn(
-            'flex h-6 w-6 items-center justify-center rounded-full text-xs ring-1 ring-inset',
+            'relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ring-1 ring-inset',
             i < current && 'bg-leaf-800 text-white ring-leaf-800 md:bg-leaf-600 md:ring-leaf-600',
             i === current && 'bg-brand-700 text-white ring-brand-700',
-            i > current && 'bg-white text-ink-600 ring-line-strong md:text-ink-400'
+            i > current && 'bg-white text-ink-600 ring-line-strong md:text-ink-500'
           )}
         >
           {i < current ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : i + 1}
         </span>
-        <span className={i === current ? 'text-ink-900' : 'text-ink-500'}>{label}</span>
-        {i < STEPS.length - 1 && <span aria-hidden="true" className="mx-1 hidden h-px w-8 bg-line-strong md:block" />}
+        <span className={cn('whitespace-nowrap', i === current ? 'text-ink-900' : 'text-ink-500')}>{label}</span>
       </li>
     ))}
   </ol>
@@ -581,7 +586,7 @@ export const BookAppointment: React.FC = () => {
               <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-2 text-sm text-ink-600">
                 <span>Need a lab test?</span>
                 <Link to="/lab-tests" className="link inline-flex min-h-11 items-center gap-2">
-                  <FlaskConical className="size-4" aria-hidden="true" /> Book lab tests
+                  <FlaskConical className="size-4" aria-hidden="true" /> Lab tests &amp; prices
                 </Link>
               </div>
             </fieldset>

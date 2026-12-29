@@ -18,8 +18,8 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, description, image,
     <div data-tone={mobileTone} className="desktop-auth-shell mobile-photo-frame grid grid-cols-1 overflow-hidden rounded-[32px] border border-line bg-white md:shadow-card lg:grid-cols-2">
       <div className="relative hidden min-h-[640px] lg:block">
         <img src={image.src} alt={image.alt} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: image.position || 'center' }} />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/20 to-ink-950/10" />
-        <div className="absolute left-8 top-8">
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/25 to-ink-950/60" />
+        <div className="absolute left-8 top-8 rounded-2xl bg-ink-950/45 px-3.5 py-2 backdrop-blur-sm ring-1 ring-white/15">
           <BrandMark tone="dark" />
         </div>
         {quote && (

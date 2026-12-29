@@ -3,7 +3,7 @@
 // trusted on its own: we check the HMAC signature, then fetch the payment from
 // Razorpay to confirm order, currency and amount before confirming the booking.
 import { authenticate, serverClient } from '../_shared/auth.ts';
-import { corsHeaders, json, requireEnv } from '../_shared/http.ts';
+import { json, preflight, requireEnv } from '../_shared/http.ts';
 import { capturePayment, fetchPayment, isSettledPaymentForOrder, verifyPaymentSignature } from '../_shared/razorpay.ts';
 
 interface Body {
@@ -13,11 +13,11 @@ interface Body {
 }
 
 Deno.serve(async req => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
-  if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+  if (req.method === 'OPTIONS') return preflight(req);
+  if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, req);
 
   const session = await authenticate(req);
-  if (!session) return json({ error: 'Please sign in.' }, 401);
+  if (!session) return json({ error: 'Please sign in.' }, 401, req);
   const { asUser, userId } = session;
 
   const body = (await req.json().catch(() => ({}))) as Body;
@@ -29,7 +29,7 @@ Deno.serve(async req => {
   try {
     creds = { keyId: requireEnv('RAZORPAY_KEY_ID'), keySecret: requireEnv('RAZORPAY_KEY_SECRET') };
   } catch {
-    return json({ error: 'Online payment is not configured.' }, 503);
+    return json({ error: 'Online payment is not configured.' }, 503, req);
   }
   const { data: own } = await asUser
     .from('opd_payment_orders')
@@ -37,10 +37,10 @@ Deno.serve(async req => {
     .eq('razorpay_order_id', orderId)
     .eq('user_id', userId)
     .maybeSingle();
-  if (!own) return json({ error: 'Booking not found.' }, 404);
+  if (!own) return json({ error: 'Booking not found.' }, 404, req);
 
   if (!(await verifyPaymentSignature({ orderId, paymentId, signature, keySecret: creds.keySecret }))) {
-    return json({ error: 'Payment could not be verified.', bookingReference: own.booking_reference }, 400);
+    return json({ error: 'Payment could not be verified.', bookingReference: own.booking_reference }, 400, req);
   }
 
   let payment;
@@ -52,11 +52,11 @@ Deno.serve(async req => {
   } catch (e) {
     console.error('opd-verify-payment: Razorpay lookup failed', (e as Error).message);
     // Signature was valid; the webhook will confirm. Show a pending state.
-    return json({ status: 'pending_verification', bookingReference: own.booking_reference }, 202);
+    return json({ status: 'pending_verification', bookingReference: own.booking_reference }, 202, req);
   }
 
   if (!isSettledPaymentForOrder(payment, orderId)) {
-    return json({ status: 'not_paid', bookingReference: own.booking_reference }, 402);
+    return json({ status: 'not_paid', bookingReference: own.booking_reference }, 402, req);
   }
 
   const asServer = serverClient();
@@ -70,7 +70,7 @@ Deno.serve(async req => {
   if (!error && payment.method) await asServer.rpc('set_online_payment_method', { p_external_id: payment.id, p_method: payment.method });
   if (error) {
     console.error('opd-verify-payment: confirmation failed', error.code);
-    return json({ status: 'pending_verification', bookingReference: own.booking_reference }, 202);
+    return json({ status: 'pending_verification', bookingReference: own.booking_reference }, 202, req);
   }
 
   return json({
@@ -78,5 +78,5 @@ Deno.serve(async req => {
     bookingReference: result.booking_reference,
     tokenNumber: result.token_number ?? null,
     appointmentDate: result.appointment_date ?? null,
-  });
+  }, 200, req);
 });

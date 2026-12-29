@@ -142,7 +142,7 @@ export const MobileTestimonialsStrip: React.FC = () => {
           to="/testimonials"
           className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-brand-800 underline underline-offset-4"
         >
-          Read all {googleMapsPositiveReviews.length} positive reviews
+          Read all {googleMapsPositiveReviews.length} Google Maps positive reviews
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>

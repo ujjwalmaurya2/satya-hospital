@@ -202,11 +202,11 @@ export const Testimonials: React.FC = () => {
                   <StarRow count={5} size="md" />
                 </div>
               </div>
-              <span className="rounded-2xl bg-leaf-50 px-3.5 py-2 text-right ring-1 ring-inset ring-leaf-200">
+              <span className="shrink-0 rounded-2xl bg-leaf-50 px-3.5 py-2 text-right ring-1 ring-inset ring-leaf-200">
                 <span className="block text-lg font-bold text-leaf-700">
                   {GOOGLE_MAPS_RATING_SUMMARY.positiveReviews}
                 </span>
-                <span className="block text-[11px] font-medium text-leaf-700">Positive (4★–5★)</span>
+                <span className="block whitespace-nowrap text-[11px] font-medium text-leaf-700">Positive (4★–5★)</span>
               </span>
             </div>
             <div className="mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4 text-center text-xs">

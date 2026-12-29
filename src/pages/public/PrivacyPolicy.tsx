@@ -1,5 +1,4 @@
 import React from 'react';
-import { ShieldCheck, Lock, FileText, AlertCircle, Building } from 'lucide-react';
 import { PageHero, Section } from '../../components/site/Section';
 import { useHospital } from '../../context/HospitalContext';
 
@@ -10,20 +9,12 @@ export const PrivacyPolicy: React.FC = () => {
     <>
       <PageHero
         crumbs={[{ label: 'Satya Hospital Privacy Policy' }]}
-        eyebrow={'Statutory Compliance · DPDP Act 2023'}
+        eyebrow={'Privacy & Data Protection'}
         title={<>Satya Hospital Privacy Policy</>}
-        description={<>Effective Date: October 2026 &bull; Version 1.0 (Indian Healthcare Data Protection Aligned)</>}
+        description={<>Last updated: October 2026 &bull; Version 1.0 (Aligned with India&apos;s DPDP Act 2023)</>}
       />
       <Section size="md">
         <div className="mx-auto max-w-3xl space-y-8">
-
-      <div className="bg-warning-50 border border-warning-200 p-4 rounded-2xl text-[13px] leading-relaxed text-warning-700 flex items-start gap-2.5">
-        <AlertCircle className="w-4 h-4 text-warning-600 shrink-0 mt-0.5" />
-        <div>
-          <strong className="block mb-0.5">Notice for Legal &amp; Compliance Review:</strong>
-          This document establishes the digital privacy framework for Satya Hospital &amp; Pathology in accordance with India's Digital Personal Data Protection Act (DPDP Act 2023) and applicable medical record confidentiality guidelines. Specific entity registration numbers and nominated Data Protection Officers (DPO) must be reviewed and countersigned prior to public launch.
-        </div>
-      </div>
 
       <div className="legal-prose">
         {/* Section 1 */}

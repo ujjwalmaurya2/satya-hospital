@@ -1,0 +1,63 @@
+-- ============================================================================
+-- SATYA HOSPITAL & PATHOLOGY — AUDIT REMEDIATION DRAFT (DO NOT AUTO-APPLY)
+-- Generated: 2026-12-29
+-- Purpose:
+--   Review-ready SQL to align live production Supabase settings with verified
+--   application behavior and owner confirmations.
+--
+-- IMPORTANT:
+--   1. Back up hospital_settings, departments, and doctor_profiles BEFORE running.
+--   2. Run existing migration 20261130000013_hospital_brochure_profile.sql ONLY
+--      after confirming the official address, email, and doctor name spelling.
+--   3. Keep this file out of automated migration pushes until approved.
+-- ============================================================================
+
+-- ---- STEP 1: READ-ONLY INSPECTION BEFORE CHANGES ---------------------------
+-- SELECT address, phone, emergency_phone, email, notice_banner,
+--        online_booking_window_days, max_advance_booking_days,
+--        consultation_fee, is_online_payment_enabled,
+--        lab_online_payment_enabled, lab_home_collection_enabled
+--   FROM public.hospital_settings;
+--
+-- SELECT slug, name, is_active FROM public.departments ORDER BY display_order;
+-- SELECT full_name, department, is_active FROM public.doctor_profiles;
+
+-- ---- STEP 2: SAFE PATHOLOGY PAYMENT FLAG ALIGNMENT -------------------------
+-- Pathology online Razorpay checkout is disabled in the live frontend
+-- (WhatsApp & Call booking only). Turn off the unused DB flag so
+-- lab-create-order refuses accidental checkout requests even if invoked.
+--
+-- BEGIN;
+-- UPDATE public.hospital_settings
+--    SET lab_online_payment_enabled = false,
+--        updated_at = NOW();
+-- COMMIT;
+
+-- ---- STEP 3: OPTIONAL OWNER-CONFIRMED UPDATES ------------------------------
+-- Uncomment ONLY after owner confirms each value:
+--
+-- (a) If B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj 211004
+--     and satya.hospital23@gmail.com are the final official contact details,
+--     apply supabase/migrations/20261130000013_hospital_brochure_profile.sql
+--     (which updates address, email, brochure departments, and doctor_profiles).
+--
+-- (b) If FREE home sample collection is operationally active, enable its flag:
+-- UPDATE public.hospital_settings
+--    SET lab_home_collection_enabled = true,
+--        updated_at = NOW();
+--
+-- (c) Align notice_banner with max_advance_booking_days (currently 30 days):
+-- UPDATE public.hospital_settings
+--    SET notice_banner = '24x7 Hour Emergency Services available. OPD timings: 09:30 AM onwards (Mon-Sat); same-day online booking closes at 09:00 AM.',
+--        updated_at = NOW();
+
+-- ---- STEP 4: ROLLBACK SQL (IF NEEDED) --------------------------------------
+-- Replace placeholders with the exact snapshot values saved in Step 1.
+-- UPDATE public.hospital_settings
+--    SET address = '<PREVIOUS_ADDRESS>',
+--        phone = '<PREVIOUS_PHONE>',
+--        email = '<PREVIOUS_EMAIL>',
+--        notice_banner = '<PREVIOUS_NOTICE>',
+--        lab_online_payment_enabled = true,
+--        lab_home_collection_enabled = false,
+--        updated_at = NOW();

@@ -122,7 +122,7 @@ const navDropdowns: Record<string, NavDropdownConfig> = {
       { label: 'General medicine', description: 'Consultations for adults and older patients', path: '/services#department-medicine', icon: <Stethoscope className="w-4 h-4" />, tone: 'brand' },
       { label: 'Pediatric care', description: 'Infant, child & adolescent OPD', path: '/pediatric-care', icon: <Baby className="w-4 h-4" />, tone: 'leaf' },
       { label: 'Newborn & infant care', description: 'NICU, radiant warmers & monitoring', path: '/newborn-care', icon: <Sparkles className="w-4 h-4" />, tone: 'brand' },
-      { label: '24×7 Pathology lab', description: '33 verified tests & Tuesday free sugar test', path: '/pathology-lab', icon: <FlaskConical className="w-4 h-4" />, tone: 'leaf' },
+      { label: '24×7 Pathology lab', description: '33 verified diagnostic tests & transparent rates', path: '/pathology-lab', icon: <FlaskConical className="w-4 h-4" />, tone: 'leaf' },
     ],
     footerLabel: 'View all services',
     footerPath: '/services',
@@ -179,7 +179,7 @@ const navDropdowns: Record<string, NavDropdownConfig> = {
   '/pathology-lab': {
     heading: 'Satya Pathology',
     items: [
-      { label: '33-test official rate list', description: 'Transparent INR pricing & Tuesday offer', path: '/pathology-lab', icon: <FlaskConical className="w-4 h-4" />, tone: 'brand' },
+      { label: '33-test official rate list', description: 'Transparent INR pricing · WhatsApp & Call booking', path: '/pathology-lab', icon: <FlaskConical className="w-4 h-4" />, tone: 'brand' },
       { label: 'Download lab reports', description: 'Access verified reports in patient portal', path: '/patient/reports', icon: <UserRound className="w-4 h-4" />, tone: 'leaf' },
     ],
     footerLabel: 'Explore pathology lab',
@@ -322,31 +322,31 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-50">
       {/* Utility bar */}
-      <div className="desktop-utility hidden md:block bg-ink-800 text-[12.5px] text-white/70 whitespace-nowrap">
-        <div className="container-page xl:max-w-[1360px] min-[1680px]:max-w-[1660px] flex min-h-10 items-center justify-between gap-4">
-          <div className="flex items-center gap-5">
+      <div className="desktop-utility hidden md:block overflow-x-clip bg-ink-800 text-[12.5px] text-white/70 whitespace-nowrap">
+        <div className="container-page xl:max-w-[1360px] min-[1680px]:max-w-[1660px] flex min-h-10 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3 2xl:gap-5">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-brand-300" aria-hidden="true" />
               OPD from <strong className="font-semibold text-white">{to12h(settings.opdStartTime)}</strong>, Mon–Sat
             </span>
-            <span className="hidden xl:block h-3 w-px bg-white/15" aria-hidden="true" />
-            <span className="hidden xl:inline">
+            <span className="hidden min-[1440px]:block h-3 w-px bg-white/15" aria-hidden="true" />
+            <span className="hidden min-[1440px]:inline">
               Same-day online booking closes <strong className="font-semibold text-white">{to12h(settings.onlineCutoffTime)}</strong>
             </span>
-            <span className="hidden xl:block h-3 w-px bg-white/15" aria-hidden="true" />
-            <span className="hidden xl:inline-flex items-center gap-1.5">
+            <span className="hidden lg:block h-3 w-px bg-white/15" aria-hidden="true" />
+            <span className="hidden lg:inline-flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-leaf-400" aria-hidden="true" />
               Teliarganj, Prayagraj
             </span>
           </div>
-          <div className="flex items-center gap-3 xl:gap-5">
+          <div className="flex shrink-0 items-center gap-2.5 lg:gap-3.5 2xl:gap-5">
             <a href={phoneHref(settings.phone)} className="inline-flex items-center gap-1.5 hover:text-white transition-colors">
               <PhoneCall className="w-3.5 h-3.5 text-leaf-400" aria-hidden="true" />
-              <span className="hidden lg:inline">Reception</span> <span className="font-semibold text-white">{phoneDisplay(settings.phone)}</span>
+              <span className="hidden xl:inline">Reception</span> <span className="font-semibold text-white">{phoneDisplay(settings.phone)}</span>
             </a>
-            <span className="inline-flex xl:hidden"><InstallAppButton compact /></span>
-            <span className="hidden xl:inline-flex [&_button]:h-8"><InstallAppButton /></span>
-            <nav aria-label="Account access" className="flex items-center gap-3">
+            <span className="inline-flex 2xl:hidden"><InstallAppButton compact /></span>
+            <span className="hidden 2xl:inline-flex [&_button]:h-8"><InstallAppButton /></span>
+            <nav aria-label="Account access" className="flex items-center gap-2.5 lg:gap-3">
               {(!isAuthenticated || role === 'patient') && (
                 <Link
                   to={account.to}
@@ -376,7 +376,7 @@ export const Navbar: React.FC = () => {
           scrolled ? 'bg-white/92 backdrop-blur-md border-line shadow-[0_6px_20px_-12px_rgba(25,50,71,0.18)]' : 'bg-white border-transparent'
         )}
       >
-        <div className="container-page xl:max-w-[1360px] min-[1680px]:max-w-[1660px] flex h-16 items-center justify-between gap-4 lg:max-xl:gap-3">
+        <div className="container-page xl:max-w-[1360px] min-[1680px]:max-w-[1660px] flex h-16 items-center justify-between gap-2 max-[359px]:px-2.5 sm:gap-4 lg:max-xl:gap-3">
           <BrandMark compact hospitalName={settings.hospitalName} className="desktop-navbar-brand xl:hidden" />
           <BrandMark hospitalName={settings.hospitalName} className="desktop-navbar-brand hidden xl:inline-flex" />
 
@@ -538,9 +538,9 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Right actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 max-[359px]:gap-0.5 sm:gap-2">
             <LinkButton to="/lab-tests" size="sm" variant="outline" className="hidden md:inline-flex lg:hidden xl:inline-flex h-10 px-4 xl:bg-(--desktop-sage) xl:border-transparent" leftIcon={<FlaskConical className="w-4 h-4" />}>
-              Book lab tests
+              Lab tests &amp; prices
             </LinkButton>
             <motion.div
               whileHover={reduce ? undefined : { scale: 1.03, y: -1 }}
@@ -679,8 +679,8 @@ export const Navbar: React.FC = () => {
                 <LinkButton to="/book-appointment" size="lg" className="w-full" leftIcon={<CalendarCheck className="w-[18px] h-[18px]" />}>
                   Book appointment
                 </LinkButton>
-                <LinkButton to="/lab-tests" size="lg" variant="outline" className="w-full" leftIcon={<FlaskConical className="w-[18px] h-[18px]" />}>
-                  Book lab tests
+                <LinkButton to="/lab-tests" size="lg" variant="outline" className="w-full" leftIcon={<FlaskConical className="w-4 h-4" />}>
+                  Lab tests &amp; prices
                 </LinkButton>
                 <div className="grid grid-cols-2 gap-2.5">
                   <a

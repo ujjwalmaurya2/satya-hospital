@@ -7,7 +7,6 @@ import { FreeHomeCollectionStrip } from '../../components/lab/FreeHomeCollection
 import { LabCategorySelect, LabSearch } from '../../components/lab/LabFilters';
 import { MobileLabHero } from '../../components/lab/MobileLabHero';
 import { SpecialPackagesSection } from '../../components/lab/SpecialPackagesSection';
-import { TuesdaySugarBanner } from '../../components/lab/TuesdaySugarBanner';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/motion';
 import { PageHero, Section, SectionHeading } from '../../components/site/Section';
 import { useHospital } from '../../context/HospitalContext';
@@ -97,7 +96,6 @@ export const Pathology: React.FC = () => {
 
       <Section size="sm" className="md:hidden" aria-label="Home sample collection">
         <FreeHomeCollectionStrip />
-        <TuesdaySugarBanner className="mt-3" />
       </Section>
 
       <Section size="md" id="about-lab" className="max-md:pt-1">
@@ -252,7 +250,6 @@ export const Pathology: React.FC = () => {
           <LabCategorySelect categories={categories} value={activeCategory} onChange={setCategory} />
         </div>
         <FreeHomeCollectionStrip className="mt-8 hidden md:block" />
-        <TuesdaySugarBanner className="mt-4 hidden md:block" />
 
         <div role="tablist" aria-label="Test categories" className="desktop-filter-bar mt-8 hidden flex-wrap gap-2 md:flex">
           {categories.map(c => {

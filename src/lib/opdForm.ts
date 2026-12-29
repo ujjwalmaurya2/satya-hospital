@@ -18,12 +18,59 @@ export function getOpdDepartmentLabel(department: Department): string {
   return DEPARTMENT_LABELS[department.slug] ?? department.name;
 }
 
+const CANONICAL_TOKENS: Record<string, string> = {
+  pediatrics: 'pediatrics',
+  paediatrics: 'pediatrics',
+  pediatric: 'pediatrics',
+  paediatric: 'pediatrics',
+  neonatology: 'neonatology',
+  newborn: 'neonatology',
+  medicine: 'medicine',
+  'general medicine': 'medicine',
+  'internal medicine': 'medicine',
+  gyne: 'gynecology',
+  gynae: 'gynecology',
+  gynecology: 'gynecology',
+  gynaecology: 'gynecology',
+  obs: 'obstetrics',
+  obstetrics: 'obstetrics',
+  'ob gyn': 'gynecology',
+  dentistry: 'dentistry',
+  dental: 'dentistry',
+  'tb chest': 'tb_chest',
+  tb: 'tb_chest',
+  chest: 'tb_chest',
+  dermatology: 'dermatology',
+  skin: 'dermatology',
+  pathology: 'pathology',
+  lab: 'pathology',
+  laboratory: 'pathology',
+};
+
+function normalizeSpecialtyTokens(raw: string): Set<string> {
+  const parts = raw
+    .toLowerCase()
+    .replace(/[()]/g, ' ')
+    .split(/\s*(?:&|,|\/|\band\b|\+)\s*/i)
+    .map(p => p.replace(/[^a-z0-9]+/g, ' ').trim())
+    .filter(Boolean);
+
+  const tokens = new Set<string>();
+  for (const part of parts) {
+    tokens.add(CANONICAL_TOKENS[part] ?? part);
+  }
+  return tokens;
+}
+
 export function doctorConsultsIn(doctor: DoctorProfile, department: Department): boolean {
   if (!doctor.isActive) return false;
-  const listedSpecialty = doctor.department.trim().toLowerCase();
-  const departmentName = department.name.toLowerCase();
-  return listedSpecialty === departmentName ||
-    listedSpecialty.split(/\s*[&,/]\s*/).includes(departmentName);
+  const docTokens = normalizeSpecialtyTokens(doctor.department);
+  const deptTokens = normalizeSpecialtyTokens(`${department.name}`);
+  if (deptTokens.size === 0 || docTokens.size === 0) return false;
+  for (const token of deptTokens) {
+    if (docTokens.has(token)) return true;
+  }
+  return false;
 }
 
 // Keep consultation preferences with the existing reason shown to reception.

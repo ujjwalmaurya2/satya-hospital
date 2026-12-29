@@ -56,4 +56,38 @@ describe('OPD directory', () => {
     expect(departments.map(d => d.slug)).toEqual(['pediatrics', 'neonatology']);
     expect(doctorConsultsIn({ ...doctor, isActive: false }, departments[0])).toBe(false);
   });
+
+  it('matches British/American spellings and legacy department aliases without cross-matching unrelated specialties', () => {
+    const pedDoc = initialDoctors.find(d => d.id === 'doc-1')!; // Pediatrics & Neonatology
+    const medDoc = initialDoctors.find(d => d.id === 'doc-2')!; // Medicine
+    const gynDoc = initialDoctors.find(d => d.id === 'doc-3')!; // Gyne & Obs
+    const dentDoc = initialDoctors.find(d => d.id === 'doc-5')!; // Dentistry
+
+    const mkDept = (slug: string, name: string) => ({
+      id: slug,
+      slug,
+      name,
+      description: '',
+      iconName: 'Activity',
+      isActive: true,
+      displayOrder: 1,
+    });
+
+    const paedDept = mkDept('paediatrics', 'Paediatrics & Neonatology');
+    const genMedDept = mkDept('general-medicine', 'General Medicine');
+    const obsGynDept = mkDept('obstetrics-gynaecology', 'Obstetrics & Gynaecology');
+    const orthoDept = mkDept('orthopaedics', 'Orthopaedics & Joint Care');
+    const emptyDept = mkDept('empty', '   ');
+
+    expect(doctorConsultsIn(pedDoc, paedDept)).toBe(true);
+    expect(doctorConsultsIn(medDoc, genMedDept)).toBe(true);
+    expect(doctorConsultsIn(gynDoc, obsGynDept)).toBe(true);
+
+    // Must never cross-match unrelated specialties or blank departments
+    expect(doctorConsultsIn(pedDoc, genMedDept)).toBe(false);
+    expect(doctorConsultsIn(medDoc, obsGynDept)).toBe(false);
+    expect(doctorConsultsIn(gynDoc, orthoDept)).toBe(false);
+    expect(doctorConsultsIn(dentDoc, orthoDept)).toBe(false);
+    expect(doctorConsultsIn(pedDoc, emptyDept)).toBe(false);
+  });
 });

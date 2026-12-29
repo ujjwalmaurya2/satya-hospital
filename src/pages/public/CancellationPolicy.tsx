@@ -2,7 +2,7 @@ import React from 'react';
 import { CalendarX, AlertCircle, Clock } from 'lucide-react';
 import { PageHero, Section } from '../../components/site/Section';
 import { useHospital } from '../../context/HospitalContext';
-import { phoneDisplay, phoneHref } from '../../lib/contact';
+import { phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 
 export const CancellationPolicy: React.FC = () => {
   const { settings } = useHospital();
@@ -29,10 +29,10 @@ export const CancellationPolicy: React.FC = () => {
         <section className="space-y-2">
           <h2 className="text-base font-bold text-ink-900">2. Same-Day Online Cutoff &amp; Rescheduling</h2>
           <p>
-            Patients can reschedule or cancel their online booked token via their Patient Portal prior to <strong>{settings.onlineCutoffTime} AM IST</strong> on the appointment date without penalty.
+            Patients can reschedule or cancel their online booked token via their Patient Portal prior to <strong>{to12h(settings.onlineCutoffTime)} IST</strong> on the appointment date without penalty.
           </p>
           <p>
-            After {settings.onlineCutoffTime} AM, the OPD operational roster for the morning is locked and synchronized with doctor consulting rooms. For late changes, call reception at <a className="link" href={phoneHref(settings.phone)}>{phoneDisplay(settings.phone)}</a>.
+            After {to12h(settings.onlineCutoffTime)}, the OPD operational roster for the morning is locked and synchronized with doctor consulting rooms. For late changes, call reception at <a className="link" href={phoneHref(settings.phone)}>{phoneDisplay(settings.phone)}</a>.
           </p>
         </section>
 

@@ -11,7 +11,6 @@ import { FreeHomeCollectionStrip } from '../../components/lab/FreeHomeCollection
 import { LabCategorySelect, LabSearch } from '../../components/lab/LabFilters';
 import { MobileLabHero } from '../../components/lab/MobileLabHero';
 import { SpecialPackagesSection } from '../../components/lab/SpecialPackagesSection';
-import { TuesdaySugarBanner } from '../../components/lab/TuesdaySugarBanner';
 import { PageHero, Section } from '../../components/site/Section';
 import { sortPathologyCategories } from '../../data/pathologyRateList';
 import { cn } from '../../lib/cn';
@@ -57,7 +56,7 @@ export const LabTests: React.FC = () => {
       <MobileLabHero catalogue />
       <div className="desktop-lab-catalogue hidden md:block">
         <PageHero
-          crumbs={[{ label: 'Pathology lab', to: '/pathology-lab' }, { label: 'Book lab tests' }]}
+          crumbs={[{ label: 'Pathology lab', to: '/pathology-lab' }, { label: 'Lab tests & prices' }]}
           mobileTone="sage"
           eyebrow="Pathology lab"
           title="Lab tests & pricing"
@@ -66,8 +65,7 @@ export const LabTests: React.FC = () => {
         />
       </div>
       <Section size="md" className="max-md:pt-4 max-md:bg-(--mobile-canvas) md:pt-8">
-        <FreeHomeCollectionStrip className="mb-4 hidden md:block" />
-        <TuesdaySugarBanner className="mb-6 hidden md:block" />
+        <FreeHomeCollectionStrip className="mb-6 hidden md:block" />
         {loading ? (
           <MedicalLoader label="Loading tests…" />
         ) : error ? (
@@ -107,12 +105,11 @@ export const LabTests: React.FC = () => {
 
               <details className="group overflow-hidden rounded-2xl bg-(--mobile-peach) md:hidden">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-2 text-sm font-bold text-ink-900 [&::-webkit-details-marker]:hidden">
-                  Home collection &amp; Tuesday offer
+                  Free home sample collection
                   <ChevronDown className="size-4 shrink-0 group-open:rotate-180 motion-safe:transition-transform" aria-hidden="true" />
                 </summary>
                 <div className="space-y-2.5 px-2.5 pb-2.5">
                   <FreeHomeCollectionStrip />
-                  <TuesdaySugarBanner />
                 </div>
               </details>
 
