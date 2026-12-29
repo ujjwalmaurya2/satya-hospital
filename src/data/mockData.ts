@@ -179,6 +179,7 @@ export const initialDoctors: DoctorProfile[] = [
     consultationRoom: 'Dental Care Suite',
     availableDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     opdTimings: '09:30 AM – 02:00 PM',
+    photoUrl: '/images/dr-malvika-singh.jpg',
     isActive: true,
   },
 ];
