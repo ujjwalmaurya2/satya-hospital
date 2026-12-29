@@ -13,7 +13,7 @@ import { isSupabaseConfigured, isLocalSupabase } from '../../lib/supabase';
 import { checkOnlineBookingCutoff, getHospitalDateWithOffset, getHospitalTodayDate, getNextEligibleOpdDate } from '../../lib/tokens';
 import { phoneHref, to12h } from '../../lib/contact';
 import { formatInr } from '../../lib/queue';
-import { doctorConsultsIn, getOpdDepartmentLabel, isPathologyDepartment, newBookingKey, OPD_REASON_LIMIT, opdReasonPrefix, OpdFormErrors, OpdFormValues, validateOpdForm } from '../../lib/opdForm';
+import { getOpdDepartmentLabel, isPathologyDepartment, newBookingKey, OPD_REASON_LIMIT, opdReasonPrefix, OpdFormErrors, OpdFormValues, validateOpdForm } from '../../lib/opdForm';
 import { openRazorpayCheckout } from '../../lib/razorpayCheckout';
 import { Eligibility, MyBooking, opdBookingService, PaymentConfig } from '../../services/opdBookingService';
 import { cn } from '../../lib/cn';
@@ -76,7 +76,7 @@ export const BookingSteps: React.FC<{ current: number; className?: string }> = (
 export const BookAppointment: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { settings, departments, doctors, registerPatient, bookOnlineAppointment, searchPatients } = useHospital();
+  const { settings, departments, registerPatient, bookOnlineAppointment, searchPatients } = useHospital();
   const { user, patientProfile, role, isAuthenticated: anySession, isLiveSession, isLoading, authError, loginWithGoogle, loginLocalTestPatient, logout } = useAuth();
 
   const live = isSupabaseConfigured;
@@ -94,18 +94,14 @@ export const BookAppointment: React.FC = () => {
   const hasNeurology = opdDepartments.some(d => d.slug === 'neurology');
 
   const [values, setValues] = useState<OpdFormValues>(() => {
-    const requestedDoctor = doctors.find(d => d.id === searchParams.get('doctor') && d.isActive);
-    const requestedDepartment = opdDepartments.find(d => d.slug === searchParams.get('department')) ??
-      opdDepartments.find(d => requestedDoctor && doctorConsultsIn(requestedDoctor, d));
+    const requestedDepartment = opdDepartments.find(d => d.slug === searchParams.get('department'));
     return {
       appointmentDate: qDate && /^\d{4}-\d{2}-\d{2}$/.test(qDate) ? qDate : nextEligibleDate,
       patientName: patientProfile?.fullName || '',
       phone: patientProfile?.phone || user?.phone || '',
       gender: '',
       departmentSlug: requestedDepartment?.slug || '',
-      doctorId: requestedDoctor && requestedDepartment && doctorConsultsIn(requestedDoctor, requestedDepartment)
-        ? requestedDoctor.id
-        : '',
+      doctorId: '',
       reason: '',
     };
   });
@@ -119,13 +115,11 @@ export const BookAppointment: React.FC = () => {
   const [serverCheck, setServerCheck] = useState<Eligibility | null>(null);
 
   const department = opdDepartments.find(d => d.slug === values.departmentSlug);
-  const departmentDoctors = department ? doctors.filter(d => doctorConsultsIn(d, department)) : [];
-  const preferredDoctor = departmentDoctors.find(d => d.id === values.doctorId);
   const neurologyEnquiry = !hasNeurology && values.departmentSlug === NEUROLOGY_ENQUIRY;
   const departmentLabel = department
     ? getOpdDepartmentLabel(department)
     : values.departmentSlug === RECEPTION_GUIDANCE ? GUIDANCE_LABEL : '';
-  const reasonPrefix = departmentLabel ? opdReasonPrefix(departmentLabel, preferredDoctor?.fullName) : '';
+  const reasonPrefix = departmentLabel ? opdReasonPrefix(departmentLabel) : '';
   const reasonLimit = OPD_REASON_LIMIT - reasonPrefix.length;
 
   // Prefill once the profile arrives (e.g. after the Google redirect).
@@ -197,7 +191,6 @@ export const BookAppointment: React.FC = () => {
       else {
         const returnParams = new URLSearchParams({ date: values.appointmentDate });
         if (department) returnParams.set('department', department.slug);
-        if (preferredDoctor) returnParams.set('doctor', preferredDoctor.id);
         await loginWithGoogle(`/book-appointment?${returnParams}`);
       }
     } catch (e) {
@@ -217,7 +210,6 @@ export const BookAppointment: React.FC = () => {
     const res = bookOnlineAppointment({
       patientProfileId: patientId,
       appointmentDate: values.appointmentDate,
-      doctorId: preferredDoctor?.id ?? departmentDoctors[0]?.id,
       notes: reason,
       idempotencyKey,
     });
@@ -535,21 +527,18 @@ export const BookAppointment: React.FC = () => {
                   <Stethoscope className="size-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="text-lg font-semibold tracking-tight text-ink-900">Who would you like to see?</h2>
-                  <p className="mt-1 text-sm text-ink-600">Choose a department and, if listed, a preferred doctor.</p>
+                  <h2 className="text-lg font-semibold tracking-tight text-ink-900">Which department do you need?</h2>
+                  <p className="mt-1 text-sm text-ink-600">Choose the department for your visit.</p>
                 </div>
               </div>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <div className={cn('min-w-0', !departmentDoctors.length && 'sm:col-span-2')}>
+              <div className="mt-5">
+                <div className="min-w-0">
                   <label htmlFor="b-departmentSlug" className="field-label">Department</label>
                   <select
                     id="b-departmentSlug"
                     className="field-control min-h-11"
                     value={values.departmentSlug}
-                    onChange={event => {
-                      set('departmentSlug', event.target.value);
-                      set('doctorId', '');
-                    }}
+                    onChange={event => set('departmentSlug', event.target.value)}
                     aria-invalid={Boolean(errors.departmentSlug)}
                     aria-describedby={errors.departmentSlug ? 'b-department-error' : undefined}
                     required
@@ -561,17 +550,6 @@ export const BookAppointment: React.FC = () => {
                   </select>
                   {errors.departmentSlug && <p id="b-department-error" className="field-error">{errors.departmentSlug}</p>}
                 </div>
-                {departmentDoctors.length > 0 && (
-                  <div className="min-w-0">
-                    <label htmlFor="b-doctorId" className="field-label">
-                      Preferred doctor <span className="font-normal text-ink-500">(optional)</span>
-                    </label>
-                    <select id="b-doctorId" className="field-control min-h-11" value={preferredDoctor?.id || ''} onChange={event => set('doctorId', event.target.value)}>
-                      <option value="">No preference</option>
-                      {departmentDoctors.map(d => <option key={d.id} value={d.id}>{d.fullName}</option>)}
-                    </select>
-                  </div>
-                )}
               </div>
               {neurologyEnquiry ? (
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-brand-200 bg-white px-4 py-2 text-sm text-ink-700" role="status">
@@ -644,12 +622,6 @@ export const BookAppointment: React.FC = () => {
                     <dt className="text-ink-500">Department</dt>
                     <dd className="text-right font-medium text-ink-900">{neurologyEnquiry ? NEUROLOGY_LABEL : departmentLabel || '—'}</dd>
                   </div>
-                  {preferredDoctor && (
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-ink-500">Preferred doctor</dt>
-                      <dd className="text-right font-medium text-ink-900">{preferredDoctor.fullName}</dd>
-                    </div>
-                  )}
                   <div className="flex justify-between gap-4">
                     <dt className="text-ink-500">Reporting time</dt>
                     <dd className="text-right font-medium text-ink-900">{to12h(settings.opdStartTime)}</dd>

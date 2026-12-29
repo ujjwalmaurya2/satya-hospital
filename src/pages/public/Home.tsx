@@ -303,8 +303,8 @@ export const Home: React.FC = () => {
                   </div>
                 </dl>
                 <div className="mt-auto pt-6">
-                  <LinkButton to={`/book-appointment?doctor=${doc.id}`} variant="soft" className="w-full" leftIcon={<CalendarCheck className="h-4 w-4" />}>
-                    Book with {doc.fullName.replace(/^Dr\.?\s*/, 'Dr. ').split(' ').slice(0, 3).join(' ')}
+                  <LinkButton to="/book-appointment" variant="soft" className="w-full" leftIcon={<CalendarCheck className="h-4 w-4" />}>
+                    Book Now
                   </LinkButton>
                 </div>
               </article>

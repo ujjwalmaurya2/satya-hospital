@@ -97,8 +97,8 @@ export const Doctors: React.FC = () => {
                 </div>
 
                 <div className="mt-6 pt-2">
-                  <LinkButton to={`/book-appointment?doctor=${featured.id}`} className="max-md:w-full max-md:rounded-full" leftIcon={<CalendarCheck className="h-4 w-4" />}>
-                    Book with {featured.fullName}
+                  <LinkButton to="/book-appointment" className="max-md:w-full max-md:rounded-full" leftIcon={<CalendarCheck className="h-4 w-4" />}>
+                    Book Now
                   </LinkButton>
                 </div>
               </div>
@@ -164,8 +164,8 @@ export const Doctors: React.FC = () => {
                   </div>
 
                   <div className="mt-auto pt-6">
-                    <LinkButton to={`/book-appointment?doctor=${doc.id}`} className="w-full max-md:rounded-full" leftIcon={<CalendarCheck className="h-4 w-4" />}>
-                      Book a consultation
+                    <LinkButton to="/book-appointment" className="w-full max-md:rounded-full" leftIcon={<CalendarCheck className="h-4 w-4" />}>
+                      Book Now
                     </LinkButton>
                   </div>
                 </div>
