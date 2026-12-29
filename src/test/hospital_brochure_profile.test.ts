@@ -12,7 +12,7 @@ describe('Satya Hospital brochure doctors, departments, facilities, and contact 
     expect(initialDoctors.map(d => d.fullName)).toEqual([
       'Dr. Ajit Singh',
       'Dr. C. S. Singh',
-      'Dr. Deepika Notiyal',
+      'Dr. Deepika Nautiyal',
       'Dr. Shivagni Yadav',
       'Dr. Malvika Singh',
     ]);
@@ -109,7 +109,7 @@ describe('Satya Hospital brochure doctors, departments, facilities, and contact 
     expect(activeDoctors.map(d => d.full_name)).toEqual([
       'Dr. Ajit Singh',
       'Dr. C. S. Singh',
-      'Dr. Deepika Notiyal',
+      'Dr. Deepika Nautiyal',
       'Dr. Shivagni Yadav',
       'Dr. Malvika Singh',
     ]);

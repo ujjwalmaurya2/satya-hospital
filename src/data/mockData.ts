@@ -73,7 +73,7 @@ export const initialDepartments: Department[] = [
     name: 'Gyne & Obs',
     slug: 'gyne-obs',
     description: 'Antenatal care, maternity and women’s health consultations, obstetric evaluation, and gynecological procedures with OT support.',
-    headOfDepartment: 'Dr. Deepika Notiyal (MBBS, DNB Gyne.) & Dr. Shivagni Yadav (MBBS, DGO)',
+    headOfDepartment: 'Dr. Deepika Nautiyal (MBBS, DNB Gyne.) & Dr. Shivagni Yadav (MBBS, DGO)',
     iconName: 'Activity',
     isActive: true,
     displayOrder: 4,
@@ -148,7 +148,7 @@ export const initialDoctors: DoctorProfile[] = [
   {
     id: 'doc-3',
     profileId: 'usr-doc-deepika',
-    fullName: 'Dr. Deepika Notiyal',
+    fullName: 'Dr. Deepika Nautiyal',
     qualifications: 'MBBS, DNB (Gyne.)',
     department: 'Gyne & Obs',
     designation: 'Gynecologist & Obstetrician',

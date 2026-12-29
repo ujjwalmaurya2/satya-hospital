@@ -110,7 +110,7 @@ const navDropdowns: Record<string, NavDropdownConfig> = {
     items: [
       { label: 'All consultant doctors', description: 'View qualifications & OPD schedules', path: '/doctors', icon: <Stethoscope className="w-4 h-4" />, tone: 'brand' },
       { label: 'Pediatrics & Neonatology', description: 'Dr. Ajit Singh · MBBS, DNB, PGPN', path: '/doctors', icon: <Baby className="w-4 h-4" />, tone: 'leaf' },
-      { label: 'Gynecology & Obstetrics', description: 'Dr. Deepika Notiyal & Dr. Shivagni Yadav', path: '/doctors', icon: <HeartHandshake className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Gynecology & Obstetrics', description: 'Dr. Deepika Nautiyal & Dr. Shivagni Yadav', path: '/doctors', icon: <HeartHandshake className="w-4 h-4" />, tone: 'brand' },
       { label: 'Medicine & Dentistry', description: 'Dr. C. S. Singh & Dr. Malvika Singh', path: '/doctors', icon: <UserRound className="w-4 h-4" />, tone: 'leaf' },
     ],
     footerLabel: 'Meet all doctors',

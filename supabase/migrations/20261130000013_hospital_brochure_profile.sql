@@ -15,7 +15,7 @@
 --        plus Pathology & Diagnostic Laboratory.
 --     3. Adds optional photo_url column on doctor_profiles and upserts the 5 verified
 --        English-named doctors (Dr. Ajit Singh with photo, Dr. C. S. Singh,
---        Dr. Deepika Notiyal, Dr. Shivagni Yadav, Dr. Malvika Singh), deactivating
+--        Dr. Deepika Nautiyal, Dr. Shivagni Yadav, Dr. Malvika Singh), deactivating
 --        unverified placeholder doctor profiles without deleting referenced rows.
 --     4. Updates gallery_items with the enhanced Pediatric Consultation (Dr. Ajit Singh),
 --        Reception & Corridor, and NICU & PICU Intensive Care Ward photographs.
@@ -84,7 +84,7 @@ VALUES
   ('Pediatrics', 'pediatrics', 'Comprehensive infant, child, and adolescent healthcare, vaccination programs, growth monitoring, and PICU/OPD support.', 'Dr. Ajit Singh (M.B.B.S., DNB Pediatrics SDMH Jaipur, PGPN, MIAP)', 'Baby', true, 1),
   ('Neonatology', 'neonatology', 'Dedicated newborn and neonatal intensive care (NICU), phototherapy, CPAP/BiPAP, and ventilator-supported infant stabilisation.', 'Dr. Ajit Singh (Consultant Pediatrician & Neonatologist)', 'HeartPulse', true, 2),
   ('Medicine', 'medicine', 'General physician consultations, fever and infectious disease care, chronic illness management, and adult ICU/IPD admissions.', 'Dr. C. S. Singh (MBBS, MD)', 'Stethoscope', true, 3),
-  ('Gyne & Obs', 'gyne-obs', 'Antenatal care, maternity and women’s health consultations, obstetric evaluation, and gynecological procedures with OT support.', 'Dr. Deepika Notiyal (MBBS, DNB Gyne.) & Dr. Shivagni Yadav (MBBS, DGO)', 'Activity', true, 4),
+  ('Gyne & Obs', 'gyne-obs', 'Antenatal care, maternity and women’s health consultations, obstetric evaluation, and gynecological procedures with OT support.', 'Dr. Deepika Nautiyal (MBBS, DNB Gyne.) & Dr. Shivagni Yadav (MBBS, DGO)', 'Activity', true, 4),
   ('Dentistry', 'dentistry', 'Comprehensive oral and dental care including routine checkups, restorative dentistry, orthodontic guidance, and minor dental procedures.', 'Dr. Malvika Singh (B.D.S., M.I.D.A., Dental Surgeon)', 'Smile', true, 5),
   ('TB Chest', 'tb-chest', 'Respiratory, pulmonary, tuberculosis, and critical airway evaluation supported by CPAP, BiPAP, and ventilator care.', NULL, 'Wind', true, 6),
   ('Dermatology', 'dermatology', 'Outpatient skin, hair, and allergy consultations for pediatric and adult dermatological conditions.', NULL, 'Sparkles', true, 7),
@@ -110,7 +110,7 @@ BEGIN
     SELECT * FROM (VALUES
       (1, 'Dr. Ajit Singh', 'M.B.B.S., DNB (Pediatrics) SDMH Jaipur, PGPN, MIAP', 'Pediatrics & Neonatology', 'Consultant Pediatrician & Neonatologist', 'Pediatric Consultation Suite', '09:30 AM - 02:00 PM', '/images/dr-ajit-singh.jpg'),
       (2, 'Dr. C. S. Singh', 'MBBS, MD', 'Medicine', 'General Physician', 'Medicine Consultation Suite', '09:30 AM - 02:00 PM', NULL),
-      (3, 'Dr. Deepika Notiyal', 'MBBS, DNB (Gyne.)', 'Gyne & Obs', 'Gynecologist & Obstetrician', 'Gynecology Consultation Suite', '09:30 AM - 02:00 PM', NULL),
+      (3, 'Dr. Deepika Nautiyal', 'MBBS, DNB (Gyne.)', 'Gyne & Obs', 'Gynecologist & Obstetrician', 'Gynecology Consultation Suite', '09:30 AM - 02:00 PM', NULL),
       (4, 'Dr. Shivagni Yadav', 'MBBS, DGO', 'Gyne & Obs', 'Gynecologist & Obstetrician', 'Gynecology Consultation Suite', '09:30 AM - 02:00 PM', NULL),
       (5, 'Dr. Malvika Singh', 'B.D.S., M.I.D.A.', 'Dentistry', 'Dental Surgeon', 'Dental Care Suite', '09:30 AM - 02:00 PM', NULL)
     ) AS t(sort_order, full_name, qualifications, department, designation, consultation_room, opd_timings, photo_url)
