@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatPaise, previewCart } from '../lib/labCart';
+import { buildLabCartWhatsAppMessage, formatPaise, previewCart } from '../lib/labCart';
 import type { LabPackage, LabTest } from '../services/labService';
 
 const test = (id: string, price: number, active = true) => ({ id, name: id.toUpperCase(), price, is_active: active }) as LabTest;
@@ -27,5 +27,14 @@ describe('lab cart preview (mirrors lab_price_cart)', () => {
   it('formats paise as rupees', () => {
     expect(formatPaise(86000)).toBe('₹860');
     expect(formatPaise(12350)).toBe('₹123.50');
+  });
+
+  it('builds an itemised WhatsApp booking message with prices and total', () => {
+    const p = previewCart([{ type: 'test', id: 'cbc' }, { type: 'test', id: 'tsh' }], tests, packages, 'skip_individual');
+    const msg = buildLabCartWhatsAppMessage(p);
+    expect(msg).toContain('1. CBC - ₹350');
+    expect(msg).toContain('2. TSH - ₹360');
+    expect(msg).toContain('Total: ₹710');
+    expect(msg).toContain('FREE home sample collection');
   });
 });

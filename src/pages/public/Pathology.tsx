@@ -64,7 +64,7 @@ export const Pathology: React.FC = () => {
           actions={
             <>
               <LinkButton to="/lab-tests" className="desktop-primary-action" leftIcon={<FlaskConical className="h-4 w-4" />}>
-                Book lab tests
+                Select tests &amp; prices
               </LinkButton>
               <AnchorButton href={PATHOLOGY_LAB_INFO.homeCollectionHref} variant="outline" leftIcon={<PhoneCall className="h-4 w-4 text-brand-600" />}>
                 Call Pathology Lab · {PATHOLOGY_LAB_INFO.homeCollectionPhone}

@@ -60,6 +60,26 @@ export function previewCart(cart: CartEntry[], tests: LabTest[], packages: LabPa
 
 export const formatPaise = (p: number) => `₹${(p / 100).toLocaleString('en-IN', { minimumFractionDigits: p % 100 ? 2 : 0 })}`;
 
+/** Builds a clean pre-filled WhatsApp message containing every selected test/package and the total price. */
+export function buildLabCartWhatsAppMessage(preview: CartPreview): string {
+  if (preview.lines.length === 0) {
+    return 'Hello Satya Pathology, I would like to book pathology tests / home sample collection.';
+  }
+  const items = preview.lines.map((l, idx) => {
+    const pkgNote = l.entry.type === 'package' && l.testNames.length ? ` (${l.testNames.join(', ')})` : '';
+    return `${idx + 1}. ${l.name}${pkgNote} - ${formatPaise(l.pricePaise)}`;
+  });
+  return [
+    'Hello Satya Pathology, I would like to book the following test(s):',
+    '',
+    ...items,
+    '',
+    `Total: ${formatPaise(preview.totalPaise)}`,
+    '',
+    'Please confirm slot / FREE home sample collection.',
+  ].join('\n');
+}
+
 const KEY = 'satya_lab_cart';
 
 /** Cart kept in localStorage so it survives the Google sign-in redirect. */

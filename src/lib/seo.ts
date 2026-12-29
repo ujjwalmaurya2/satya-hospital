@@ -62,9 +62,9 @@ export const searchPages: Record<string, PageMeta> = {
     breadcrumb: 'Pathology Lab',
   },
   '/lab-tests': {
-    title: 'Pathology Test Prices & Home Collection in Prayagraj | Satya Pathology',
+    title: 'Pathology Test Prices & WhatsApp Booking in Prayagraj | Satya Pathology',
     description:
-      'View verified rates for 33 blood, serum & urine tests at Satya Pathology, Teliarganj, Prayagraj. Transparent INR pricing & free home sample collection.',
+      'View verified rates for 33 blood, serum & urine tests at Satya Pathology, Teliarganj, Prayagraj. Add tests to cart and book directly on WhatsApp or Call with free home sample collection.',
     breadcrumb: 'Lab Tests',
   },
   '/facilities': {

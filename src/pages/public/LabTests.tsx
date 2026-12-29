@@ -60,8 +60,8 @@ export const LabTests: React.FC = () => {
           crumbs={[{ label: 'Pathology lab', to: '/pathology-lab' }, { label: 'Book lab tests' }]}
           mobileTone="sage"
           eyebrow="Pathology lab"
-          title="Book lab tests"
-          description="Tests and health packages — no doctor appointment needed. Verified reports arrive in your account."
+          title="Lab tests & pricing"
+          description="Browse all tests and prices, add them to your cart, and book directly on WhatsApp or by Call (24×7 free home sample collection)."
           image={{ src: '/images/pathology/analyzer.webp', alt: 'Analyzers and sample racks at Satya Pathology', position: 'center 60%' }}
         />
       </div>

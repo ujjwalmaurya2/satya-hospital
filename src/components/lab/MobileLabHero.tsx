@@ -7,10 +7,10 @@ export const MobileLabHero: React.FC<{ catalogue?: boolean }> = ({ catalogue = f
   <header className="rounded-br-[3.5rem] bg-(--mobile-sage) md:hidden">
     <div className="container-page py-5">
       <h1 className="text-balance text-[clamp(2rem,8.2vw,2.75rem)] font-extrabold leading-[1.05] tracking-[-0.045em] text-leaf-900 motion-safe:animate-rise">
-        {catalogue ? 'Book lab tests' : 'Satya Pathology'}
+        {catalogue ? 'Lab tests & prices' : 'Satya Pathology'}
       </h1>
       <p className="mt-2 max-w-[36ch] text-[15px] leading-snug text-ink-800 motion-safe:animate-rise motion-safe:[animation-delay:60ms]">
-        {catalogue ? 'Choose your tests. Book online and find verified reports in your account.' : '24×7 diagnostics and free home sample collection in Teliarganj, Prayagraj.'}
+        {catalogue ? 'Add tests to your cart, then book directly on WhatsApp or Call.' : '24×7 diagnostics and free home sample collection in Teliarganj, Prayagraj.'}
       </p>
 
       <div className="relative mt-4 motion-safe:animate-fade motion-safe:[animation-delay:120ms]">
@@ -33,7 +33,7 @@ export const MobileLabHero: React.FC<{ catalogue?: boolean }> = ({ catalogue = f
       {!catalogue && (
         <div className="mt-3">
           <LinkButton to="/lab-tests" className="w-full bg-leaf-900" leftIcon={<FlaskConical className="size-4" />} rightIcon={<ArrowRight className="size-4" />}>
-            Find and book tests
+            View prices &amp; book on WhatsApp
           </LinkButton>
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3">
             <a href="#tests" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-leaf-900 underline underline-offset-4">
