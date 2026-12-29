@@ -154,6 +154,7 @@ export const initialDoctors: DoctorProfile[] = [
     consultationRoom: 'Gynecology Consultation Suite',
     availableDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     opdTimings: '09:30 AM – 02:00 PM',
+    photoUrl: '/images/dr-deepika-nautiyal.jpg',
     isActive: true,
   },
   {
