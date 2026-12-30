@@ -32,6 +32,7 @@ import { homePathForRole } from '../../lib/access';
 import { phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 import { cn } from '../../lib/cn';
 import { LinkButton } from '../common/Button';
+import { LanguageToggle } from '../common/LanguageToggle';
 import { BrandMark } from '../site/BrandMark';
 import { InstallAppButton } from '../../pwa/Pwa';
 
@@ -333,17 +334,18 @@ export const Navbar: React.FC = () => {
             <span className="hidden min-[1440px]:inline">
               Same-day online booking closes <strong className="font-semibold text-white">{to12h(settings.onlineCutoffTime)}</strong>
             </span>
-            <span className="hidden lg:block h-3 w-px bg-white/15" aria-hidden="true" />
-            <span className="hidden lg:inline-flex items-center gap-1.5">
+            <span className="hidden min-[1360px]:block h-3 w-px bg-white/15" aria-hidden="true" />
+            <span className="hidden min-[1360px]:inline-flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-leaf-400" aria-hidden="true" />
               Teliarganj, Prayagraj
             </span>
           </div>
-          <div className="flex shrink-0 items-center gap-2.5 lg:gap-3.5 2xl:gap-5">
+          <div className="flex shrink-0 items-center gap-2 lg:gap-3 2xl:gap-4">
             <a href={phoneHref(settings.phone)} className="inline-flex items-center gap-1.5 hover:text-white transition-colors">
               <PhoneCall className="w-3.5 h-3.5 text-leaf-400" aria-hidden="true" />
-              <span className="hidden xl:inline">Reception</span> <span className="font-semibold text-white">{phoneDisplay(settings.phone)}</span>
+              <span className="hidden xl:inline">Reception</span> <span translate="no" className="notranslate font-semibold text-white">{phoneDisplay(settings.phone)}</span>
             </a>
+            <LanguageToggle tone="dark" />
             <span className="inline-flex 2xl:hidden"><InstallAppButton compact /></span>
             <span className="hidden 2xl:inline-flex [&_button]:h-8"><InstallAppButton /></span>
             <nav aria-label="Account access" className="flex items-center gap-2.5 lg:gap-3">
@@ -676,6 +678,10 @@ export const Navbar: React.FC = () => {
               </div>
 
               <div className="shrink-0 space-y-2.5 border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                <div className="flex items-center justify-between rounded-2xl bg-brand-50/70 px-3.5 py-2">
+                  <span className="text-xs font-semibold text-ink-700">Language / भाषा</span>
+                  <LanguageToggle tone="light" />
+                </div>
                 <LinkButton to="/book-appointment" size="lg" className="w-full" leftIcon={<CalendarCheck className="w-[18px] h-[18px]" />}>
                   Book appointment
                 </LinkButton>

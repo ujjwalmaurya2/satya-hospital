@@ -49,7 +49,7 @@ export const PatientPrescriptions: React.FC = () => {
       <PageHeader title="Prescriptions" description="Scans of the prescriptions your doctor wrote during consultation." />
 
       <InlineNote icon={<Info className="h-4 w-4 text-brand-600" />}>
-        Doctors write prescriptions on hospital stationery during your visit. Staff scan each one, and your doctor verifies it before it appears here.
+        Doctors write prescriptions on hospital stationery during your visit. Once reception or staff uploads the scan, it appears here right away.
       </InlineNote>
 
       {docs.error && <Alert type="error">{docs.error}</Alert>}
@@ -58,7 +58,7 @@ export const PatientPrescriptions: React.FC = () => {
         {myPrescriptions.length === 0 ? (
           <EmptyState
             title="No prescriptions yet"
-            description="Prescriptions from your consultations will appear here once they are scanned and verified."
+            description="Prescriptions and visit documents appear here as soon as hospital staff upload them."
             icon={<FileText className="h-6 w-6" />}
           />
         ) : (
@@ -72,7 +72,7 @@ export const PatientPrescriptions: React.FC = () => {
                   <p className="font-semibold text-ink-900">{doc.title}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-500">
                     <span className="inline-flex items-center gap-1 text-leaf-700">
-                      <BadgeCheck className="h-4 w-4" aria-hidden="true" /> Verified by {doc.verifiedBy}
+                      <BadgeCheck className="h-4 w-4" aria-hidden="true" /> Shared by {doc.verifiedBy}
                     </span>
                     <span>{doc.type}</span>
                     <span>{prettyDate(doc.createdAt)}</span>

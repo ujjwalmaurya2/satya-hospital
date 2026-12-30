@@ -23,6 +23,7 @@ export const MIGRATIONS = [
   'migrations/20261030000009_reception_records.sql',
   'migrations/20261031000010_payment_ledger.sql',
   'migrations/20261209000014_private_r2_documents.sql',
+  'migrations/20261230000018_reception_auto_verify_documents.sql',
 ];
 
 const AUTH_STUB = `

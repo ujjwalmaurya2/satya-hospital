@@ -736,12 +736,16 @@ export const HospitalProvider: React.FC<{ children: ReactNode }> = ({ children }
     return newVisit;
   };
 
-  // Upload Medical Document / Scanned Prescription
+  // Upload Medical Document / Scanned Prescription (immediately visible to the patient)
   const uploadMedicalDocument = (docData: Omit<MedicalDocument, 'id' | 'createdAt'>): MedicalDocument => {
+    const now = new Date().toISOString();
     const newDoc: MedicalDocument = {
       ...docData,
+      verificationStatus: 'verified',
+      verifiedBy: docData.verifiedBy || docData.uploaderName,
+      verifiedAt: docData.verifiedAt || now,
       id: `doc-${Date.now()}`,
-      createdAt: new Date().toISOString(),
+      createdAt: now,
     };
 
     setMedicalDocuments(prev => [newDoc, ...prev]);

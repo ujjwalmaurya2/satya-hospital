@@ -3,6 +3,7 @@ import React, { Suspense } from 'react';
 import { BrowserRouter, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { HospitalProvider } from './context/HospitalContext';
+import { LanguageProvider } from './context/LanguageContext';
 
 // Layouts
 import { Navbar } from './components/layout/Navbar';
@@ -104,6 +105,7 @@ export const App: React.FC = () => {
     <BrowserRouter>
       <ScrollToTop />
       <PageSeo />
+      <LanguageProvider>
       <AuthProvider>
         <RoutePreloader />
         <HospitalProvider>
@@ -176,6 +178,7 @@ export const App: React.FC = () => {
           </ConnectedRoutes>
         </HospitalProvider>
       </AuthProvider>
+      </LanguageProvider>
     </BrowserRouter>
   );
 };

@@ -31,7 +31,6 @@ const NAV: Record<Exclude<UserRole, 'patient'>, NavItem[]> = {
   doctor: [
     { label: 'Today’s patients', short: 'Patients', path: '/doctor', icon: Stethoscope },
     { label: 'Consultation queue', short: 'Consults', path: '/doctor#consultations', icon: ListOrdered },
-    { label: 'Documents to verify', short: 'Verify', path: '/doctor#documents-to-verify', icon: ClipboardCheck },
   ],
   pathology: [
     { label: 'Pathology dashboard', short: 'Pathology', path: '/lab-orders', icon: FlaskConical },

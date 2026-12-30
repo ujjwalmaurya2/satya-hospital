@@ -185,7 +185,7 @@ export const PatientDashboard: React.FC = () => {
             }
           >
             {myPrescriptions.length === 0 ? (
-              <p className="px-6 py-8 text-center text-sm text-ink-500">Prescriptions appear here once your doctor has verified the scan.</p>
+              <p className="px-6 py-8 text-center text-sm text-ink-500">Prescriptions and visit documents appear here as soon as hospital staff upload them.</p>
             ) : (
               <ul className="divide-y divide-line">
                 {myPrescriptions.slice(0, 3).map(doc => (
@@ -193,7 +193,7 @@ export const PatientDashboard: React.FC = () => {
                     <div className="min-w-0">
                       <p className="truncate font-medium text-ink-900">{doc.title}</p>
                       <p className="text-[13px] text-ink-500">
-                        Verified by {doc.verifiedBy} · {prettyDate(doc.createdAt)}
+                        Uploaded by {doc.verifiedBy || 'Satya Hospital'} · {prettyDate(doc.createdAt)}
                       </p>
                     </div>
                     <Button variant="outline" size="sm" leftIcon={<Download className="h-4 w-4" />} onClick={() => openRx(doc.storageKey)}>

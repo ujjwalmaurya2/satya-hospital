@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BellRing, CheckCircle2, ClipboardCheck, Eye, FileText, History, PenLine, RefreshCw, Stethoscope, UserRound } from 'lucide-react';
+import { BellRing, CheckCircle2, ClipboardCheck, FileText, History, PenLine, RefreshCw, Stethoscope, UserRound } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
@@ -7,10 +7,8 @@ import { Alert } from '../../components/common/Alert';
 import { EmptyState } from '../../components/common/EmptyState';
 import { MedicalLoader } from '../../components/common/MedicalLoader';
 import { APPOINTMENT_BADGE, PageHeader, Panel, Segmented, StatCard } from '../../components/dashboard/Dashboard';
-import { useHospital } from '../../context/HospitalContext';
 import { useAuth } from '../../context/AuthContext';
 import { useQueueDesk } from '../../hooks/useQueueDesk';
-import { getAuthorizedSignedDocumentUrl } from '../../lib/storage';
 import { cn } from '../../lib/cn';
 import { VisitSummary } from '../../services/queueService';
 import { MedicalDocumentRow, receptionService } from '../../services/receptionService';
@@ -35,7 +33,6 @@ const timeOf = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString('en-IN'
  */
 export const DoctorDashboard: React.FC = () => {
   const { user } = useAuth();
-  const { medicalDocuments, verifyMedicalDocument } = useHospital();
   const desk = useQueueDesk();
   const { appointments, live, loading, syncError, viewDate, setViewDate, isToday, today } = desk;
 
@@ -48,7 +45,6 @@ export const DoctorDashboard: React.FC = () => {
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [modalError, setModalError] = useState<string | null>(null);
-  const [previewError, setPreviewError] = useState<string | null>(null);
   const [uploadFor, setUploadFor] = useState<Appointment | null>(null);
   const uploadPatient = useMemo(() => uploadFor && ({
     id: uploadFor.patientProfileId,
@@ -64,15 +60,6 @@ export const DoctorDashboard: React.FC = () => {
   const notArrived = appointments.filter(a => a.status === 'booked');
   const completed = appointments.filter(a => a.status === 'completed');
   const list = appointments.filter(VIEWS[view]);
-  // Demo sessions keep the local sample scans; live sessions load the real ones below.
-  const unverifiedPrescriptions = live ? [] : medicalDocuments.filter(d => d.verificationStatus === 'unverified');
-  const [pendingDocs, setPendingDocs] = useState<MedicalDocumentRow[] | null>(null);
-  const [pendingError, setPendingError] = useState<string | null>(null);
-  const loadPending = () =>
-    receptionService.documents({ unverifiedOnly: true }).then(d => { setPendingDocs(d); setPendingError(null); }).catch(e => setPendingError(e instanceof Error ? e.message : 'Could not load documents.'));
-  useEffect(() => {
-    if (live) void loadPending();
-  }, [live]);
 
   // Fresh appointment row (Realtime may have updated it while the modal is open).
   const current = open ? appointments.find(a => a.id === open.id) ?? open : null;
@@ -136,13 +123,6 @@ export const DoctorDashboard: React.FC = () => {
     setOpen(null);
   };
 
-  const preview = (storageKey: string) => {
-    setPreviewError(null);
-    const res = getAuthorizedSignedDocumentUrl(storageKey, 'doctor');
-    if (res.success && res.url) window.open(res.url, '_blank', 'noopener');
-    else setPreviewError(res.error || 'Could not open this document.');
-  };
-
   const canEditNotes = current?.status === 'in_consultation' || current?.status === 'checked_in';
 
   return (
@@ -173,7 +153,6 @@ export const DoctorDashboard: React.FC = () => {
         </Alert>
       )}
       {notice && <Alert type={notice.type}>{notice.text}</Alert>}
-      {previewError && <Alert type="error">{previewError}</Alert>}
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <StatCard label="Waiting" value={waiting.length} hint="Arrived, checked in" tone="warning" icon={<UserRound className="h-4 w-4" />} />
@@ -182,47 +161,6 @@ export const DoctorDashboard: React.FC = () => {
         <StatCard label="Completed" value={completed.length} hint="Notes saved" tone="leaf" icon={<ClipboardCheck className="h-4 w-4" />} />
       </div>
 
-      {unverifiedPrescriptions.length > 0 && (
-        <Panel
-          flush
-          className="border-warning-200"
-          title={
-            <span className="inline-flex items-center gap-2">
-              <FileText className="h-4 w-4 text-warning-600" aria-hidden="true" />
-              Prescription scans awaiting your sign-off
-            </span>
-          }
-          actions={<Badge variant="warning">{unverifiedPrescriptions.length} pending</Badge>}
-        >
-          <ul className="divide-y divide-line">
-            {unverifiedPrescriptions.map(doc => (
-              <li key={doc.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-ink-900">{doc.title}</p>
-                  <p className="mt-0.5 text-[13px] text-ink-500">Uploaded by {doc.uploaderName}</p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Button variant="outline" size="sm" leftIcon={<Eye className="h-4 w-4" />} onClick={() => preview(doc.storageKey)}>Preview</Button>
-                  <Button variant="accent" size="sm" leftIcon={<CheckCircle2 className="h-4 w-4" />} onClick={() => verifyMedicalDocument(doc.id, user?.fullName || 'Consulting Physician')}>
-                    Verify for patient
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      )}
-
-      <section id="documents-to-verify" className="scroll-mt-20">
-      {live && (
-        <Panel title="Documents awaiting your sign-off" description="Scans uploaded at reception. Verifying one makes it visible to the patient.">
-          <div className="p-4 sm:p-5">
-            <RecordsList docs={pendingDocs} error={pendingError} showPatient onVerify={async d => { await receptionService.verifyDocument(d.id); await loadPending(); }} />
-          </div>
-        </Panel>
-      )}
-
-      </section>
       <Panel id="consultations" className="scroll-mt-20" flush title="OPD queue" description="Same list as the reception desk, in token order. Updates automatically.">
         <div className="border-b border-line px-5 py-3 sm:px-6">
           <Segmented

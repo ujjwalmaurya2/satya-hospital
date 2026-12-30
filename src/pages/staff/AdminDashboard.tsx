@@ -190,7 +190,7 @@ export const AdminDashboard: React.FC = () => {
   const scope: Record<UserRole, string> = {
     admin: 'Settings, audit logs and every desk',
     developer: 'Public website content and prices',
-    doctor: 'Consultations and prescription sign-off',
+    doctor: 'Consultations and visit notes',
     reception: 'Queue, walk-ins and scan uploads',
     pathology: 'Report upload, verification and publishing',
     patient: 'Own records only',

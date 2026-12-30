@@ -58,9 +58,9 @@ export const RecordsList: React.FC<{
                   {d.superseded_by_id ? (
                     <Badge size="sm" variant="neutral">Replaced</Badge>
                   ) : d.verification_status === 'verified' ? (
-                    <Badge size="sm" variant="success">Doctor verified</Badge>
+                    <Badge size="sm" variant="success">Shared with patient</Badge>
                   ) : (
-                    <Badge size="sm" variant="warning">Awaiting doctor</Badge>
+                    <Badge size="sm" variant="warning">Pending</Badge>
                   )}
                 </p>
                 <p className="mt-0.5 text-[13px] text-ink-500">
@@ -207,9 +207,7 @@ export const UploadRecordModal: React.FC<{
         setStage
       );
       const size = r.finalSize < r.originalSize ? `${formatBytes(r.originalSize)} → ${formatBytes(r.finalSize)}` : formatBytes(r.finalSize);
-      setDone(consultationPdf
-        ? `Uploaded for ${patient.full_name} (${size}). The PDF is available in the patient’s records.`
-        : `Uploaded for ${patient.full_name} (${size}).`);
+      setDone(`Uploaded for ${patient.full_name} (${size}). It is now visible in the patient’s portal.`);
       setFile(null);
       onUploaded();
     } catch (err) {
