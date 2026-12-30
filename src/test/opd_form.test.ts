@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initialDepartments, initialDoctors } from '../data/mockData';
-import { doctorConsultsIn, isPathologyDepartment, OPD_REASON_LIMIT, opdReasonPrefix, validateOpdForm, OpdFormValues } from '../lib/opdForm';
+import { doctorConsultsIn, formatOpdReason, isPathologyDepartment, OPD_REASON_LIMIT, opdReasonPrefix, validateOpdForm, OpdFormValues } from '../lib/opdForm';
 
 const base: OpdFormValues = {
   appointmentDate: '2026-10-26',
@@ -22,18 +22,23 @@ describe('OPD booking form validation', () => {
     expect(validateOpdForm({ ...base, phone: '12345' }).phone).toMatch(/valid 10-digit/);
   });
 
-  it('requires a reason for visit and a patient name', () => {
-    expect(validateOpdForm({ ...base, reason: '   ' }).reason).toBeDefined();
+  it('requires only date, patient name and mobile; department, gender and reason are optional', () => {
+    expect(validateOpdForm({ ...base, departmentSlug: '', reason: '', gender: '' })).toEqual({});
+    expect(validateOpdForm({ ...base, reason: '   ' })).toEqual({});
+    expect(validateOpdForm({ ...base, departmentSlug: 'reception-guidance' })).toEqual({});
     expect(validateOpdForm({ ...base, patientName: '' }).patientName).toBeDefined();
+    expect(validateOpdForm({ ...base, phone: '' }).phone).toMatch(/mobile number/);
   });
 
   it('requires a date', () => {
     expect(validateOpdForm({ ...base, appointmentDate: '' }).appointmentDate).toBeDefined();
   });
 
-  it('requires a department choice and accepts reception guidance', () => {
-    expect(validateOpdForm({ ...base, departmentSlug: '' }).departmentSlug).toBeDefined();
-    expect(validateOpdForm({ ...base, departmentSlug: 'reception-guidance' })).toEqual({});
+  it('formats a non-empty reason string cleanly for backend storage', () => {
+    expect(formatOpdReason('', '')).toBe('OPD consultation');
+    expect(formatOpdReason('Pediatrics', '')).toBe('Department: Pediatrics');
+    expect(formatOpdReason('', 'Fever')).toBe('Fever');
+    expect(formatOpdReason('Pediatrics', 'Fever')).toBe('Department: Pediatrics · Reason: Fever');
   });
 
   it('leaves room for preferences within the existing reason limit', () => {

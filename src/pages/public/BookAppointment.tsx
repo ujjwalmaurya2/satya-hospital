@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, CalendarCheck, Check, CreditCard, FlaskConical, LogOut, Phone, ShieldCheck, Stethoscope } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CalendarCheck, Check, ChevronDown, CreditCard, FlaskConical, LogOut, Phone, ShieldCheck, Stethoscope } from 'lucide-react';
 import { Button, LinkButton } from '../../components/common/Button';
 import { Alert } from '../../components/common/Alert';
 import { GoogleIcon } from '../../components/common/GoogleIcon';
@@ -13,7 +13,7 @@ import { isSupabaseConfigured, isLocalSupabase } from '../../lib/supabase';
 import { checkOnlineBookingCutoff, getHospitalDateWithOffset, getHospitalTodayDate, getNextEligibleOpdDate } from '../../lib/tokens';
 import { phoneHref, to12h } from '../../lib/contact';
 import { formatInr } from '../../lib/queue';
-import { getOpdDepartmentLabel, isPathologyDepartment, newBookingKey, OPD_REASON_LIMIT, opdReasonPrefix, OpdFormErrors, OpdFormValues, validateOpdForm } from '../../lib/opdForm';
+import { formatOpdReason, getOpdDepartmentLabel, isPathologyDepartment, newBookingKey, OPD_REASON_LIMIT, opdReasonPrefix, OpdFormErrors, OpdFormValues, validateOpdForm } from '../../lib/opdForm';
 import { openRazorpayCheckout } from '../../lib/razorpayCheckout';
 import { Eligibility, MyBooking, opdBookingService, PaymentConfig } from '../../services/opdBookingService';
 import { cn } from '../../lib/cn';
@@ -107,6 +107,7 @@ export const BookAppointment: React.FC = () => {
   });
   const [errors, setErrors] = useState<OpdFormErrors>({});
   const [agree, setAgree] = useState(false);
+  const [showOptionalMobile, setShowOptionalMobile] = useState(() => Boolean(searchParams.get('department')));
   const [phase, setPhase] = useState<Phase>('idle');
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -251,7 +252,7 @@ export const BookAppointment: React.FC = () => {
       patientName: values.patientName.trim(),
       phone: values.phone,
       gender: values.gender || null,
-      reason: reasonPrefix + values.reason.trim(),
+      reason: formatOpdReason(departmentLabel, values.reason),
       idempotencyKey,
     };
 
@@ -393,74 +394,16 @@ export const BookAppointment: React.FC = () => {
               {notice && <Alert type="info">{notice}</Alert>}
             </div>
 
-            {/* 1. Date */}
-            <fieldset data-tone="sky" className="desktop-panel mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-brand-50 md:p-8" disabled={busy}>
-              <legend className="sr-only">Appointment date</legend>
-              <h2 className="text-lg font-semibold tracking-tight text-ink-900">When would you like to visit?</h2>
-              <p className="mt-1 text-sm text-ink-500">
-                OPD starts at {to12h(settings.opdStartTime)}. Same-day online booking closes at {to12h(settings.onlineCutoffTime)} IST.
-              </p>
-              <div className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-7" role="radiogroup" aria-label="Choose a date">
-                {dateOptions.map(d => {
-                  const { top, bottom } = chipDate(d, todayStr);
-                  const selected = d === values.appointmentDate;
-                  return (
-                    <button
-                      key={d}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => set('appointmentDate', d)}
-                      className={cn(
-                        'flex cursor-pointer flex-col items-center rounded-2xl border px-2 py-3 text-center transition-colors',
-                        selected ? 'border-brand-800 bg-brand-800 text-white ring-1 ring-brand-800 md:border-brand-600 md:bg-brand-50 md:text-brand-900 md:ring-brand-600' : 'border-line bg-white text-ink-700 hover:border-brand-300'
-                      )}
-                    >
-                      <span className={cn('text-xs font-medium', selected ? 'text-white md:text-ink-500' : 'text-ink-500')}>{top}</span>
-                      <span className="mt-0.5 text-[15px] font-semibold">{bottom}</span>
-                    </button>
-                  );
-                })}
+            {/* 1. Essential details: Name, Mobile & Date (compact mobile-first!) */}
+            <fieldset data-tone="sage" className="desktop-panel mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-brand-50/70 md:p-7" disabled={busy}>
+              <legend className="sr-only">Required booking details</legend>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-lg font-semibold tracking-tight text-ink-900">Quick OPD booking</h2>
+                <span className="text-xs font-medium text-ink-500">Only name &amp; mobile required</span>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <label htmlFor="b-appointmentDate" className="text-sm text-ink-600">
-                  Or pick another date
-                </label>
-                <input
-                  id="b-appointmentDate"
-                  type="date"
-                  min={todayStr}
-                  max={getHospitalDateWithOffset(maxDays, todayStr)}
-                  value={values.appointmentDate}
-                  onChange={e => set('appointmentDate', e.target.value)}
-                  className={cn('field-control w-auto py-2', otherDate && 'border-brand-600 ring-1 ring-brand-600')}
-                  aria-invalid={Boolean(errors.appointmentDate) || !dateCheck.allowed}
-                />
-              </div>
-              {errors.appointmentDate && <p className="field-error">{errors.appointmentDate}</p>}
-              {!dateCheck.allowed && (
-                <div className="mt-4 rounded-2xl border border-warning-200 bg-warning-50 p-4 text-sm text-warning-700" role="status">
-                  <p className="flex items-start gap-2 font-medium">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    {dateCheck.reason}
-                  </p>
-                  {dateCheck.nextEligibleDate && dateCheck.nextEligibleDate !== values.appointmentDate && (
-                    <button type="button" onClick={() => set('appointmentDate', dateCheck.nextEligibleDate!)} className="link mt-2 inline-flex cursor-pointer items-center gap-1">
-                      Book {prettyDate(dateCheck.nextEligibleDate)} instead <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              )}
-            </fieldset>
-
-            {/* 2. Patient */}
-            <fieldset data-tone="sage" className="desktop-panel mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-leaf-50 md:p-8" disabled={busy}>
-              <legend className="sr-only">Patient details</legend>
-              <h2 className="text-lg font-semibold tracking-tight text-ink-900">Who is visiting?</h2>
-              <p className="mt-1 text-sm text-ink-500">Enter the details of the person coming for the appointment.</p>
-              <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <label htmlFor="b-patientName" className="field-label">Patient’s full name</label>
+              <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:gap-5">
+                <div>
+                  <label htmlFor="b-patientName" className="field-label">Patient’s full name <span className="text-danger-600">*</span></label>
                   <input
                     id="b-patientName"
                     autoComplete="off"
@@ -474,7 +417,7 @@ export const BookAppointment: React.FC = () => {
                   {errors.patientName && <p className="field-error">{errors.patientName}</p>}
                 </div>
                 <div>
-                  <label htmlFor="b-phone" className="field-label">Contact mobile</label>
+                  <label htmlFor="b-phone" className="field-label">Contact mobile <span className="text-danger-600">*</span></label>
                   <div className="relative">
                     <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-ink-500">+91</span>
                     <input
@@ -492,116 +435,199 @@ export const BookAppointment: React.FC = () => {
                       required
                     />
                   </div>
-                  <p id="b-phone-hint" className="field-hint">Reception will call this number if anything changes.</p>
+                  <p id="b-phone-hint" className="field-hint hidden sm:block">Reception will call this number if anything changes.</p>
                   {errors.phone && <p className="field-error">{errors.phone}</p>}
                 </div>
-                <div>
-                  <span id="b-gender-label" className="field-label">
-                    Gender <span className="font-normal text-ink-400">(optional)</span>
-                  </span>
-                  <div className="grid grid-cols-4 gap-1.5 rounded-2xl bg-ink-50 p-1" role="radiogroup" aria-labelledby="b-gender-label">
-                    {GENDERS.map(g => (
+              </div>
+
+              {/* Date strip (scrollable single row on phone, 7-column grid on desktop) */}
+              <div className="mt-4 border-t border-line/80 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-ink-800">Visit date</span>
+                  <span className="text-xs text-ink-500">OPD {to12h(settings.opdStartTime)} · cutoff {to12h(settings.onlineCutoffTime)} IST</span>
+                </div>
+                <div className="no-scrollbar -mx-1 mt-2.5 flex gap-2 overflow-x-auto px-1 pb-0.5 md:mx-0 md:grid md:grid-cols-7 md:overflow-visible md:px-0" role="radiogroup" aria-label="Choose a date">
+                  {dateOptions.map(d => {
+                    const { top, bottom } = chipDate(d, todayStr);
+                    const selected = d === values.appointmentDate;
+                    return (
                       <button
-                        key={g.label}
+                        key={d}
                         type="button"
                         role="radio"
-                        aria-checked={values.gender === g.value}
-                        onClick={() => set('gender', g.value)}
+                        aria-checked={selected}
+                        onClick={() => set('appointmentDate', d)}
                         className={cn(
-                          'cursor-pointer rounded-xl py-2 text-sm font-medium transition-colors',
-                          values.gender === g.value ? 'bg-white text-ink-900 shadow-soft' : 'text-ink-500 hover:text-ink-800'
+                          'flex min-w-[74px] shrink-0 cursor-pointer flex-col items-center rounded-2xl border px-2 py-2 text-center transition-colors md:min-w-0 md:py-2.5',
+                          selected ? 'border-brand-800 bg-brand-800 text-white ring-1 ring-brand-800 md:border-brand-600 md:bg-brand-50 md:text-brand-900 md:ring-brand-600' : 'border-line bg-white text-ink-700 hover:border-brand-300'
                         )}
                       >
-                        {g.label}
+                        <span className={cn('text-[11px] font-medium', selected ? 'text-white md:text-ink-500' : 'text-ink-500')}>{top}</span>
+                        <span className="mt-0.5 text-[13.5px] font-semibold whitespace-nowrap">{bottom}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                  <label htmlFor="b-appointmentDate" className="text-xs font-medium text-ink-600">
+                    Other date
+                  </label>
+                  <input
+                    id="b-appointmentDate"
+                    type="date"
+                    min={todayStr}
+                    max={getHospitalDateWithOffset(maxDays, todayStr)}
+                    value={values.appointmentDate}
+                    onChange={e => set('appointmentDate', e.target.value)}
+                    className={cn('field-control w-auto py-1.5 text-xs', otherDate && 'border-brand-600 ring-1 ring-brand-600')}
+                    aria-invalid={Boolean(errors.appointmentDate) || !dateCheck.allowed}
+                  />
+                </div>
+                {errors.appointmentDate && <p className="field-error">{errors.appointmentDate}</p>}
+                {!dateCheck.allowed && (
+                  <div className="mt-3 rounded-2xl border border-warning-200 bg-warning-50 p-3 text-sm text-warning-700" role="status">
+                    <p className="flex items-start gap-2 font-medium">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      {dateCheck.reason}
+                    </p>
+                    {dateCheck.nextEligibleDate && dateCheck.nextEligibleDate !== values.appointmentDate && (
+                      <button type="button" onClick={() => set('appointmentDate', dateCheck.nextEligibleDate!)} className="link mt-1.5 inline-flex cursor-pointer items-center gap-1">
+                        Book {prettyDate(dateCheck.nextEligibleDate)} instead <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </fieldset>
+
+            {/* Mobile toggle for optional fields so the Pay & book button sits right up on screen */}
+            <button
+              type="button"
+              onClick={() => setShowOptionalMobile(v => !v)}
+              aria-expanded={showOptionalMobile}
+              className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-left text-sm font-semibold text-ink-800 shadow-soft md:hidden"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Stethoscope className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                <span>
+                  Optional details
+                  <span className="ml-1.5 font-normal text-ink-500">
+                    {(departmentLabel || values.gender || values.reason.trim()) ? 'Added' : 'Dept, gender, reason'}
+                  </span>
+                </span>
+              </span>
+              <ChevronDown className={cn('h-4 w-4 text-ink-500 transition-transform duration-200', showOptionalMobile && 'rotate-180')} aria-hidden="true" />
+            </button>
+
+            {/* 2. Optional details (collapsed by default on mobile, open on desktop) */}
+            <div className={cn('space-y-4 md:block md:space-y-5', !showOptionalMobile && 'hidden')}>
+              <fieldset data-tone="sky" className="desktop-panel mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-(--mobile-sky) md:p-7" disabled={busy}>
+                <legend className="sr-only">Optional consultation details</legend>
+                <div className="flex items-start gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-800">
+                    <Stethoscope className="size-4.5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-semibold tracking-tight text-ink-900">
+                      Additional details <span className="font-normal text-ink-400">(all optional)</span>
+                    </h2>
+                    <p className="mt-0.5 text-xs text-ink-600">You can skip these — reception can confirm at the desk.</p>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="min-w-0">
+                    <label htmlFor="b-departmentSlug" className="field-label">
+                      Which department do you need? <span className="font-normal text-ink-400">(optional)</span>
+                    </label>
+                    <select
+                      id="b-departmentSlug"
+                      className="field-control min-h-11"
+                      value={values.departmentSlug}
+                      onChange={event => set('departmentSlug', event.target.value)}
+                      aria-invalid={Boolean(errors.departmentSlug)}
+                      aria-describedby={errors.departmentSlug ? 'b-department-error' : undefined}
+                    >
+                      <option value="">Skip / Not sure (optional)</option>
+                      {opdDepartments.map(d => <option key={d.id} value={d.slug}>{getOpdDepartmentLabel(d)}</option>)}
+                      {!hasNeurology && <option value={NEUROLOGY_ENQUIRY}>{NEUROLOGY_LABEL}</option>}
+                      <option value={RECEPTION_GUIDANCE}>{GUIDANCE_LABEL}</option>
+                    </select>
+                    {errors.departmentSlug && <p id="b-department-error" className="field-error">{errors.departmentSlug}</p>}
+                  </div>
+                  <div>
+                    <span id="b-gender-label" className="field-label">
+                      Gender <span className="font-normal text-ink-400">(optional)</span>
+                    </span>
+                    <div className="grid grid-cols-4 gap-1.5 rounded-2xl bg-ink-50 p-1" role="radiogroup" aria-labelledby="b-gender-label">
+                      {GENDERS.map(g => (
+                        <button
+                          key={g.label}
+                          type="button"
+                          role="radio"
+                          aria-checked={values.gender === g.value}
+                          onClick={() => set('gender', g.value)}
+                          className={cn(
+                            'cursor-pointer rounded-xl py-2 text-sm font-medium transition-colors',
+                            values.gender === g.value ? 'bg-white text-ink-900 shadow-soft' : 'text-ink-500 hover:text-ink-800'
+                          )}
+                        >
+                          {g.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {neurologyEnquiry && (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-brand-200 bg-white px-4 py-2 text-sm text-ink-700" role="status">
+                    <p>Call reception to check whether a neurology consultation can be arranged.</p>
+                    <a href={phoneHref(settings.phone)} className="link inline-flex min-h-11 items-center gap-2">
+                      <Phone className="size-4" aria-hidden="true" /> Call reception
+                    </a>
+                  </div>
+                )}
+
+                <div className="mt-5 border-t border-line/80 pt-4">
+                  <label htmlFor="b-reason" className="field-label">
+                    What’s the visit for? <span className="font-normal text-ink-400">(optional)</span>
+                  </label>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {REASONS.map(r => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => addReason(r)}
+                        className="cursor-pointer rounded-full border border-line bg-white px-3 py-1 text-xs text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-700"
+                      >
+                        + {r}
                       </button>
                     ))}
                   </div>
+                  <textarea
+                    id="b-reason"
+                    rows={2}
+                    maxLength={reasonLimit}
+                    placeholder="Optional — leave blank or add a short note"
+                    value={values.reason}
+                    onChange={e => set('reason', e.target.value)}
+                    className="field-control mt-3 resize-y"
+                    aria-invalid={Boolean(errors.reason)}
+                  />
+                  <div className="mt-1 flex justify-between gap-3">
+                    {errors.reason ? <p className="field-error mt-0">{errors.reason}</p> : <span />}
+                    <span className="text-xs text-ink-500">{values.reason.length}/{reasonLimit}</span>
+                  </div>
                 </div>
-              </div>
-            </fieldset>
 
-            <fieldset data-tone="sky" className="desktop-panel mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-(--mobile-sky) md:p-8" disabled={busy}>
-              <legend className="sr-only">Consultation preferences</legend>
-              <div className="flex items-start gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-800">
-                  <Stethoscope className="size-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-lg font-semibold tracking-tight text-ink-900">Which department do you need?</h2>
-                  <p className="mt-1 text-sm text-ink-600">Choose the department for your visit.</p>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-2 text-xs text-ink-600">
+                  <span>Need a lab test? Book on WhatsApp / Call.</span>
+                  <Link to="/lab-tests" className="link inline-flex min-h-10 items-center gap-1.5">
+                    <FlaskConical className="size-3.5" aria-hidden="true" /> Lab tests &amp; prices
+                  </Link>
                 </div>
-              </div>
-              <div className="mt-5">
-                <div className="min-w-0">
-                  <label htmlFor="b-departmentSlug" className="field-label">Department</label>
-                  <select
-                    id="b-departmentSlug"
-                    className="field-control min-h-11"
-                    value={values.departmentSlug}
-                    onChange={event => set('departmentSlug', event.target.value)}
-                    aria-invalid={Boolean(errors.departmentSlug)}
-                    aria-describedby={errors.departmentSlug ? 'b-department-error' : undefined}
-                    required
-                  >
-                    <option value="" disabled>Select a department</option>
-                    {opdDepartments.map(d => <option key={d.id} value={d.slug}>{getOpdDepartmentLabel(d)}</option>)}
-                    {!hasNeurology && <option value={NEUROLOGY_ENQUIRY}>{NEUROLOGY_LABEL}</option>}
-                    <option value={RECEPTION_GUIDANCE}>{GUIDANCE_LABEL}</option>
-                  </select>
-                  {errors.departmentSlug && <p id="b-department-error" className="field-error">{errors.departmentSlug}</p>}
-                </div>
-              </div>
-              {neurologyEnquiry ? (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-brand-200 bg-white px-4 py-2 text-sm text-ink-700" role="status">
-                  <p>Call reception to check whether a neurology consultation can be arranged.</p>
-                  <a href={phoneHref(settings.phone)} className="link inline-flex min-h-11 items-center gap-2">
-                    <Phone className="size-4" aria-hidden="true" /> Call reception
-                  </a>
-                </div>
-              ) : (
-                <p className="field-hint mt-3">Reception confirms the consultant based on availability.</p>
-              )}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-2 text-sm text-ink-600">
-                <span>Need a lab test?</span>
-                <Link to="/lab-tests" className="link inline-flex min-h-11 items-center gap-2">
-                  <FlaskConical className="size-4" aria-hidden="true" /> Lab tests &amp; prices
-                </Link>
-              </div>
-            </fieldset>
-
-            {/* Reason */}
-            <fieldset data-tone="peach" className="desktop-panel mobile-photo-frame min-w-0 rounded-3xl border border-line bg-white p-4 max-md:bg-(--mobile-canvas) md:p-8" disabled={busy}>
-              <legend className="sr-only">Reason for visit</legend>
-              <h2 className="text-lg font-semibold tracking-tight text-ink-900">What’s the visit for?</h2>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {REASONS.map(r => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => addReason(r)}
-                    className="cursor-pointer rounded-full border border-line bg-white px-3.5 py-1.5 text-sm text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-700"
-                  >
-                    + {r}
-                  </button>
-                ))}
-              </div>
-              <label htmlFor="b-reason" className="sr-only">Reason for visit</label>
-              <textarea
-                id="b-reason"
-                rows={3}
-                maxLength={reasonLimit}
-                placeholder="Choose a reason above or tell us briefly about your visit"
-                value={values.reason}
-                onChange={e => set('reason', e.target.value)}
-                className="field-control mt-4 resize-y"
-                aria-invalid={Boolean(errors.reason)}
-                required
-              />
-              <div className="mt-1 flex justify-between gap-3">
-                {errors.reason ? <p className="field-error mt-0">{errors.reason}</p> : <span />}
-                <span className="text-xs text-ink-500">{values.reason.length}/{reasonLimit}</span>
-              </div>
-            </fieldset>
+              </fieldset>
+            </div>
           </div>
 
           {/* Summary + pay */}
@@ -620,7 +646,7 @@ export const BookAppointment: React.FC = () => {
                   </div>
                   <div className="flex justify-between gap-4">
                     <dt className="text-ink-500">Department</dt>
-                    <dd className="text-right font-medium text-ink-900">{neurologyEnquiry ? NEUROLOGY_LABEL : departmentLabel || '—'}</dd>
+                    <dd className="text-right font-medium text-ink-900">{neurologyEnquiry ? NEUROLOGY_LABEL : departmentLabel || 'Optional'}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
                     <dt className="text-ink-500">Reporting time</dt>

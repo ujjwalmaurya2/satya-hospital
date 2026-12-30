@@ -85,6 +85,16 @@ export function opdReasonPrefix(department: string, doctorName?: string): string
   return `Department: ${department}${doctor} · Reason: `;
 }
 
+/** Build a non-empty summary for backend storage even when optional fields are skipped. */
+export function formatOpdReason(departmentLabel: string, reason: string): string {
+  const trimmedDept = departmentLabel.trim();
+  const trimmedReason = reason.trim();
+  if (trimmedDept && trimmedReason) return `${opdReasonPrefix(trimmedDept)}${trimmedReason}`;
+  if (trimmedDept) return `Department: ${trimmedDept}`;
+  if (trimmedReason) return trimmedReason;
+  return 'OPD consultation';
+}
+
 export interface OpdFormValues {
   appointmentDate: string;
   patientName: string;
@@ -97,7 +107,7 @@ export interface OpdFormValues {
 
 export type OpdFormErrors = Partial<Record<keyof OpdFormValues, string>>;
 
-/** Client-side checks for instant feedback. The database re-validates everything. */
+/** Client-side checks for instant feedback. Only date, name and mobile are required. */
 export function validateOpdForm(v: OpdFormValues, reasonLimit = OPD_REASON_LIMIT): OpdFormErrors {
   const errors: OpdFormErrors = {};
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v.appointmentDate)) errors.appointmentDate = 'Choose an appointment date.';
@@ -105,9 +115,7 @@ export function validateOpdForm(v: OpdFormValues, reasonLimit = OPD_REASON_LIMIT
   else if (v.patientName.trim().length > 120) errors.patientName = 'Name is too long.';
   if (!v.phone.trim()) errors.phone = 'Enter a mobile number so the hospital can reach you.';
   else if (!isValidIndianPhone(v.phone)) errors.phone = 'Enter a valid 10-digit Indian mobile number.';
-  if (!v.departmentSlug) errors.departmentSlug = 'Choose a department or ask reception to guide you.';
-  if (!v.reason.trim()) errors.reason = 'Tell us briefly why you are visiting.';
-  else if (v.reason.trim().length > reasonLimit) errors.reason = `Please keep the reason to ${reasonLimit} characters or fewer.`;
+  if (v.reason.trim().length > reasonLimit) errors.reason = `Please keep the reason to ${reasonLimit} characters or fewer.`;
   return errors;
 }
 
