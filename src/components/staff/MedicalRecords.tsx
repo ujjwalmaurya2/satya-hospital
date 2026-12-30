@@ -259,7 +259,8 @@ export const UploadRecordModal: React.FC<{
         setStage
       );
       const size = r.finalSize < r.originalSize ? `${formatBytes(r.originalSize)} → ${formatBytes(r.finalSize)}` : formatBytes(r.finalSize);
-      setDone(`Uploaded for ${patient.full_name} (${size}). It is now visible in the patient’s portal.`);
+      const targetNote = r.finalSize > 100 * 1024 ? ' (smallest readable copy kept)' : '';
+      setDone(`Uploaded for ${patient.full_name} (${size}${targetNote}). It is now visible in the patient’s portal.`);
       resetFileInput();
       onUploaded();
     } catch (err) {

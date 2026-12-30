@@ -146,3 +146,19 @@ describe('preparePdf (upload pipeline)', () => {
     await expect(preparePdf(huge)).rejects.toThrow(/The limit is/);
   });
 });
+
+describe('unfilterPngRows (FlateDecode predictor decoder)', () => {
+  it('reverses None, Sub, Up, Average and Paeth PNG row filters accurately', async () => {
+    const { unfilterPngRows } = await import('../lib/pdfTargetCompress');
+    // 2x5 grayscale (bpp=1)
+    const encoded = new Uint8Array([
+      0, 10, 20,  // None    -> [10, 20]
+      1, 5, 7,    // Sub     -> [5, 12]
+      2, 3, 4,    // Up      -> [8, 16]
+      3, 2, 1,    // Average -> [2 + floor((0+8)/2)=6, 1 + floor((6+16)/2)=12]
+      4, 1, 2,    // Paeth   -> [7, 14]
+    ]);
+    expect(Array.from(unfilterPngRows(encoded, 2, 5, 1) ?? [])).toEqual([10, 20, 5, 12, 8, 16, 6, 12, 7, 14]);
+    expect(unfilterPngRows(encoded.slice(0, 4), 2, 5, 1)).toBeNull();
+  });
+});

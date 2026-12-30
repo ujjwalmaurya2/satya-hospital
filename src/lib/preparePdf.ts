@@ -59,8 +59,8 @@ export async function preparePdf(file: File): Promise<PdfCompressResult> {
     }
   }
 
-  // If still above ~100 KB in the browser, shrink embedded scanned JPEG images inside the PDF.
-  if (result.finalSize > TARGET_UPLOAD_BYTES && typeof document !== 'undefined' && typeof createImageBitmap !== 'undefined') {
+  // If still above ~100 KB in the browser, shrink embedded JPEG / FlateDecode images inside the PDF.
+  if (result.finalSize > TARGET_UPLOAD_BYTES && typeof document !== 'undefined') {
     try {
       const { compressPdfImagesToTarget } = await import('./pdfTargetCompress');
       const shrunk = await compressPdfImagesToTarget(result.bytes, TARGET_UPLOAD_BYTES);
