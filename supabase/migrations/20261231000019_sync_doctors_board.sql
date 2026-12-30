@@ -70,16 +70,16 @@ UPDATE public.doctor_profiles
 
 -- 2. Add missing specialists from the official doctors board (idempotent)
 INSERT INTO public.doctor_profiles (
-  full_name, qualifications, department, designation, consultation_room, available_days, opd_timings, is_active
+  full_name, qualifications, department, designation, consultation_room, available_days, opd_timings, photo_url, is_active
 )
 SELECT
-  v.full_name, v.qualifications, v.department, v.designation, v.consultation_room, v.available_days, v.opd_timings, true
+  v.full_name, v.qualifications, v.department, v.designation, v.consultation_room, v.available_days, v.opd_timings, v.photo_url, true
 FROM (
   VALUES
-    ('Dr. Anil Kumar', 'MBBS, Aesthetic and Dermatologist', 'Dermatology', 'Dermatologist & Aesthetic Physician', 'Dermatology Consultation Suite', ARRAY['Tuesday','Saturday'], ''),
-    ('Dr. K. Rao', 'MBBS, MD (Chest), CCEBDM (Diabetes), T.B.', 'TB Chest', 'Chest, TB & Diabetes Specialist', 'Chest & TB Consultation Suite', ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], ''),
-    ('Dr. Swati Singh', 'M.Sc. Nutrition Science, HCAH Specialized in Obesity, Diabetes, Child Nutrition and CHD', 'Clinical Nutrition & Dietetics', 'Clinical Nutritionist', 'Nutrition Consultation Suite', ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], '')
-) AS v(full_name, qualifications, department, designation, consultation_room, available_days, opd_timings)
+    ('Dr. Anil Kumar', 'MBBS, Aesthetic and Dermatologist', 'Dermatology', 'Dermatologist & Aesthetic Physician', 'Dermatology Consultation Suite', ARRAY['Tuesday','Saturday'], '', '/images/dr-anil-kumar.jpg'),
+    ('Dr. K. Rao', 'MBBS, MD (Chest), CCEBDM (Diabetes), T.B.', 'TB Chest', 'Chest, TB & Diabetes Specialist', 'Chest & TB Consultation Suite', ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], '', '/images/dr-k-rao.jpg'),
+    ('Dr. Swati Singh', 'M.Sc. Nutrition Science, HCAH Specialized in Obesity, Diabetes, Child Nutrition and CHD', 'Clinical Nutrition & Dietetics', 'Clinical Nutritionist', 'Nutrition Consultation Suite', ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], '', '/images/dr-swati-singh.jpg')
+) AS v(full_name, qualifications, department, designation, consultation_room, available_days, opd_timings, photo_url)
 WHERE NOT EXISTS (
   SELECT 1 FROM public.doctor_profiles d WHERE d.full_name = v.full_name
 );
@@ -92,6 +92,7 @@ UPDATE public.doctor_profiles
        consultation_room = 'Dermatology Consultation Suite',
        available_days = ARRAY['Tuesday','Saturday'],
        opd_timings = '',
+       photo_url = '/images/dr-anil-kumar.jpg',
        is_active = true
  WHERE full_name = 'Dr. Anil Kumar';
 
@@ -102,6 +103,7 @@ UPDATE public.doctor_profiles
        consultation_room = 'Chest & TB Consultation Suite',
        available_days = ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
        opd_timings = '',
+       photo_url = '/images/dr-k-rao.jpg',
        is_active = true
  WHERE full_name = 'Dr. K. Rao';
 
@@ -112,6 +114,7 @@ UPDATE public.doctor_profiles
        consultation_room = 'Nutrition Consultation Suite',
        available_days = ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
        opd_timings = '',
+       photo_url = '/images/dr-swati-singh.jpg',
        is_active = true
  WHERE full_name = 'Dr. Swati Singh';
 

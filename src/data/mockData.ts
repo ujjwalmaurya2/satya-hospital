@@ -206,6 +206,7 @@ export const initialDoctors: DoctorProfile[] = [
     consultationRoom: 'Dermatology Consultation Suite',
     availableDays: ['Tuesday', 'Saturday'],
     opdTimings: '',
+    photoUrl: '/images/dr-anil-kumar.jpg',
     isActive: true,
   },
   {
@@ -218,6 +219,7 @@ export const initialDoctors: DoctorProfile[] = [
     consultationRoom: 'Chest & TB Consultation Suite',
     availableDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     opdTimings: '',
+    photoUrl: '/images/dr-k-rao.jpg',
     isActive: true,
   },
   {
@@ -230,6 +232,7 @@ export const initialDoctors: DoctorProfile[] = [
     consultationRoom: 'Nutrition Consultation Suite',
     availableDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     opdTimings: '',
+    photoUrl: '/images/dr-swati-singh.jpg',
     isActive: true,
   },
 ];

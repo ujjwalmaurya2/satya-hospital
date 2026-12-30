@@ -93,7 +93,7 @@ describe('Satya Hospital brochure doctors, departments, facilities, and contact 
   });
 
   it('includes all cropped & AI-enhanced hospital photographs on disk', () => {
-    for (const file of ['dr-ajit-singh.jpg', 'satya-reception-corridor.jpg', 'satya-nicu-ward.jpg']) {
+    for (const file of ['dr-ajit-singh.jpg', 'dr-anil-kumar.jpg', 'dr-k-rao.jpg', 'dr-swati-singh.jpg', 'satya-reception-corridor.jpg', 'satya-nicu-ward.jpg']) {
       expect(existsSync(resolve(__dirname, '../../public/images', file))).toBe(true);
     }
   });
