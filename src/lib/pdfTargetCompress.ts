@@ -4,7 +4,7 @@
  * text, fonts, page sizes, and page order stay sharp and intact.
  * Runs completely locally in the browser; never touches digitally signed PDFs.
  */
-import { PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream } from '@cantoo/pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream } from '@cantoo/pdf-lib';
 import { compressJpegBytes, TARGET_UPLOAD_BYTES } from './imageCompress';
 
 const PDF_IMAGE_STEPS: ReadonlyArray<{ maxDim: number; quality: number }> = [
@@ -20,12 +20,16 @@ function isDigitallySigned(doc: PDFDocument): boolean {
   return sigFlags instanceof PDFNumber && sigFlags.asNumber() > 0;
 }
 
+function isSingleDctDecode(filter: unknown): boolean {
+  if (filter === PDFName.of('DCTDecode')) return true;
+  return filter instanceof PDFArray && filter.size() === 1 && filter.get(0) === PDFName.of('DCTDecode');
+}
+
 function isJpegImageStream(obj: unknown): obj is PDFRawStream {
   if (!(obj instanceof PDFRawStream)) return false;
   if (obj.dict.get(PDFName.of('Subtype')) !== PDFName.of('Image')) return false;
-  const filter = obj.dict.get(PDFName.of('Filter'));
-  // Only re-encode plain single-filter JPEG images; skip JPX, Flate, CCITT, masks, or filter arrays.
-  if (filter !== PDFName.of('DCTDecode')) return false;
+  // Only re-encode plain single-filter JPEG images; skip JPX, Flate, CCITT, masks, or multi-filter chains.
+  if (!isSingleDctDecode(obj.dict.get(PDFName.of('Filter')))) return false;
   if (obj.dict.has(PDFName.of('SMask')) || obj.dict.has(PDFName.of('Mask'))) return false;
   return obj.getContents().byteLength > 8 * 1024;
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Eye, FileImage, FileText, Replace, Search, Upload } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Eye, FileImage, FileText, Replace, Search, Upload } from 'lucide-react';
 import { Alert } from '../common/Alert';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
@@ -177,9 +177,20 @@ export const UploadRecordModal: React.FC<{
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  // Fresh form each time it opens.
+  // Track the exact modal session so parent re-renders (e.g. refreshing the list
+  // inside onUploaded, or Realtime ticks) never wipe the form or Done state.
+  const openKey = isOpen ? `${fixedPatient?.id ?? ''}|${appointment?.id ?? ''}|${replaces?.id ?? ''}|${consultationPdf}` : null;
+  const lastOpenKeyRef = useRef<string | null>(null);
+
+  // Fresh form only when opening or switching to a different patient/record.
   useEffect(() => {
-    if (!isOpen) return;
+    if (openKey === null) {
+      lastOpenKeyRef.current = null;
+      return;
+    }
+    if (lastOpenKeyRef.current === openKey) return;
+    lastOpenKeyRef.current = openKey;
+
     setPatient(fixedPatient ?? null);
     setAppointmentId(appointment?.id ?? replaces?.appointment_id ?? '');
     setType((replaces?.document_type as RecordType) ?? (consultationPdf ? 'other' : 'prescription'));
@@ -189,7 +200,7 @@ export const UploadRecordModal: React.FC<{
     resetFileInput();
     setError(null);
     setDone(null);
-  }, [isOpen, fixedPatient, appointment, replaces, consultationPdf, today]);
+  }, [openKey, fixedPatient, appointment, replaces, consultationPdf, today]);
 
   useEffect(() => {
     if (!patient || consultationPdf) return setAppointments([]);
@@ -303,9 +314,12 @@ export const UploadRecordModal: React.FC<{
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="rec-type" className="field-label">Record type</label>
-                <select id="rec-type" value={type} onChange={e => setType(e.target.value as RecordType)} className="field-control" disabled={stage !== null}>
-                  {RECORD_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
-                </select>
+                <div className="relative">
+                  <select id="rec-type" value={type} onChange={e => setType(e.target.value as RecordType)} className="field-control appearance-none pr-9" disabled={stage !== null}>
+                    {RECORD_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" aria-hidden="true" />
+                </div>
               </div>
               <div>
                 <label htmlFor="rec-date" className="field-label">Record date</label>
@@ -316,12 +330,15 @@ export const UploadRecordModal: React.FC<{
               ) : (
                 <div className="sm:col-span-2">
                   <label htmlFor="rec-appt" className="field-label">Linked appointment <span className="font-normal text-ink-400">(optional)</span></label>
-                  <select id="rec-appt" value={appointmentId} onChange={e => setAppointmentId(e.target.value)} className="field-control" disabled={!patient || stage !== null}>
-                    <option value="">Not linked — general medical record</option>
-                    {appointments.map(a => (
-                      <option key={a.id} value={a.id}>{fmtDate(a.appointmentDate)} · token #{a.tokenNumber}{a.bookingReference ? ` · ${a.bookingReference}` : ''}</option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select id="rec-appt" value={appointmentId} onChange={e => setAppointmentId(e.target.value)} className="field-control appearance-none pr-9" disabled={!patient || stage !== null}>
+                      <option value="">Not linked — general medical record</option>
+                      {appointments.map(a => (
+                        <option key={a.id} value={a.id}>{fmtDate(a.appointmentDate)} · token #{a.tokenNumber}{a.bookingReference ? ` · ${a.bookingReference}` : ''}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" aria-hidden="true" />
+                  </div>
                 </div>
               )}
               {replaces && (
@@ -345,13 +362,17 @@ export const UploadRecordModal: React.FC<{
                   disabled={stage !== null}
                   className="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-800"
                 />
-                {file && <p className="field-hint">{file.name} · {formatBytes(file.size)}</p>}
+                {file ? (
+                  <p className="field-hint">{file.name} · {formatBytes(file.size)}</p>
+                ) : (
+                  <p className="field-hint">Choose a {consultationPdf ? 'PDF' : 'PDF, JPG or PNG'} file to enable Upload.</p>
+                )}
               </div>
             </div>
           </>
         )}
 
-        <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+        <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-wrap justify-end gap-2 border-t border-line bg-white px-5 pb-4 pt-3 sm:-mx-6 sm:px-6 sm:pb-5">
           {done ? (
             <>
               {!replaces && (
