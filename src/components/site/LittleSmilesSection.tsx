@@ -222,7 +222,7 @@ const JuniorDoctorVideoCard: React.FC<{
           onPause={() => setPlaying(false)}
           onClick={togglePlay}
           className="h-full w-full cursor-pointer object-cover object-top"
-          aria-label="Junior doctor check-up video with Dr. Ajit Singh"
+          aria-label="Junior doctor check-up video with Dr. Ajeet Singh"
         />
         <div
           aria-hidden="true"
@@ -267,7 +267,7 @@ const JuniorDoctorVideoCard: React.FC<{
               {littleSmileVideo.title}
             </p>
             <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-white/75">
-              Our little visitor checks Dr. Ajit Singh’s heartbeat.
+              Our little visitor checks Dr. Ajeet Singh’s heartbeat.
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">

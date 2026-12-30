@@ -33,8 +33,8 @@ export const PediatricCare: React.FC = () => {
         crumbs={[{ label: 'Services', to: '/services' }, { label: 'Pediatric care' }]}
         eyebrow="Pediatric & adolescent care"
         title="Child-centred care, with empathy and medical rigour"
-        description="Led by Dr. Ajit Singh (M.B.B.S., DNB Pediatrics SDMH Jaipur, PGPN, MIAP), with dedicated Pediatrics OPD, NICU, PICU and 24×7 child emergency care."
-        image={{ src: '/images/dr-ajit-singh.jpg', mobileSrc: '/images/mobile-home/pediatric-visit.webp', alt: 'Dr. Ajit Singh, Consultant Pediatrician and Neonatologist, smiling with a young child at Satya Hospital', position: '50% 18%' }}
+        description="Led by Dr. Ajeet Singh (M.B.B.S., DNB Pediatrics SDMH Jaipur, PGPN, MIAP), with dedicated Pediatrics OPD, NICU, PICU and 24×7 child emergency care."
+        image={{ src: '/images/dr-ajit-singh.jpg', mobileSrc: '/images/mobile-home/pediatric-visit.webp', alt: 'Dr. Ajeet Singh, Consultant Pediatrician and Neonatologist, smiling with a young child at Satya Hospital', position: '50% 18%' }}
         actions={
           <>
             <LinkButton to="/book-appointment" leftIcon={<CalendarCheck className="h-4 w-4" />}>
@@ -79,7 +79,7 @@ export const PediatricCare: React.FC = () => {
         variant="compact"
         highlightIds={['ls-05', 'ls-10', 'ls-11', 'ls-12']}
         title="Happy moments from Pediatric OPD"
-        description="Gentle check-ups, curious hands on the stethoscope, and smiling goodbyes with Dr. Ajit Singh."
+        description="Gentle check-ups, curious hands on the stethoscope, and smiling goodbyes with Dr. Ajeet Singh."
       />
 
       <Section size="lg" tone="tint">

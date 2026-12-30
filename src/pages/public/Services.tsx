@@ -3,16 +3,19 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Activity,
+  Apple,
   ArrowRight,
   ArrowUpRight,
   Baby,
   Bone,
   CalendarCheck,
+  Clock,
   HeartPulse,
   Microscope,
   Smile,
   Sparkles,
   Stethoscope,
+  UserRound,
   Wind,
 } from 'lucide-react';
 import { LinkButton } from '../../components/common/Button';
@@ -22,12 +25,13 @@ import { CtaBand } from '../../components/site/CtaBand';
 import { hospitalPhotos } from '../../data/hospitalPhotos';
 import { useHospital } from '../../context/HospitalContext';
 import { cleanSettingText, isPlaceholder } from '../../lib/contact';
-import { isPathologyDepartment } from '../../lib/opdForm';
+import { doctorConsultsIn, isPathologyDepartment } from '../../lib/opdForm';
 import { cn } from '../../lib/cn';
 
 const deptIcon: Record<string, React.ReactNode> = {
   Stethoscope: <Stethoscope className="h-5 w-5" />,
   Activity: <Activity className="h-5 w-5" />,
+  Apple: <Apple className="h-5 w-5" />,
   HeartPulse: <HeartPulse className="h-5 w-5" />,
   Bone: <Bone className="h-5 w-5" />,
   Baby: <Baby className="h-5 w-5" />,
@@ -98,7 +102,7 @@ const AnimatedDeptIcon: React.FC<{ iconName: string; isLeaf: boolean }> = ({ ico
 };
 
 export const Services: React.FC = () => {
-  const { departments } = useHospital();
+  const { departments, doctors } = useHospital();
   const [selected, setSelected] = useState('all');
   const ordered = [...departments].sort((a, b) => Number(b.slug === 'medicine') - Number(a.slug === 'medicine'));
   const visible = selected === 'all' ? ordered : ordered.filter(d => d.id === selected);
@@ -109,7 +113,7 @@ export const Services: React.FC = () => {
         crumbs={[{ label: 'Services' }]}
         desktopTone="sky"
         title="Specialist care for all ages"
-        description="Find general medicine, pediatric and newborn care, women’s health, dentistry and in-house diagnostics at Satya Hospital."
+        description="Find general medicine, pediatric and newborn care, women’s health, TB & chest, dermatology, dentistry, clinical nutrition and in-house diagnostics at Satya Hospital."
         image={{ ...hospitalPhotos.consultationRoom, position: 'center 56%' }}
         actions={
           <>
@@ -148,11 +152,13 @@ export const Services: React.FC = () => {
         <StaggerContainer key={selected} className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2" staggerDelay={0.05}>
           {visible.map(dept => {
             const head = cleanSettingText(dept.headOfDepartment);
+            const matchedDoctors = doctors.filter(doc => doctorConsultsIn(doc, dept));
             const isLeaf =
               dept.slug.includes('path') ||
               dept.slug.includes('paed') ||
               dept.slug.includes('pediatr') ||
-              dept.slug.includes('neonat');
+              dept.slug.includes('neonat') ||
+              dept.slug.includes('nutrition');
             return (
               <StaggerItem key={dept.id} distance={10} className="h-full">
                 <article id={`department-${dept.slug}`} className="scroll-mt-32 group/dept flex h-full flex-col rounded-3xl border border-line bg-white p-7 shadow-soft transition-[border-color,box-shadow] duration-200 hover:border-brand-200 hover:shadow-card">
@@ -163,7 +169,39 @@ export const Services: React.FC = () => {
                       <p className="mt-2 text-[15px] leading-relaxed text-ink-600">{dept.description}</p>
                     </div>
                   </div>
-                  {head && (
+                  {matchedDoctors.length > 0 ? (
+                    <div className="mt-6 space-y-2.5 border-t border-line pt-5">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+                        {matchedDoctors.length === 1 ? 'Assigned Doctor' : 'Assigned Doctors'}
+                      </p>
+                      <ul className="space-y-2.5">
+                        {matchedDoctors.map(doc => (
+                          <li key={doc.id} className="flex items-start gap-3 rounded-2xl bg-ink-50/70 px-3.5 py-2.5 ring-1 ring-inset ring-line">
+                            {doc.photoUrl ? (
+                              <img
+                                src={doc.photoUrl}
+                                alt={doc.fullName}
+                                className="h-10 w-10 shrink-0 rounded-full object-cover object-top ring-1 ring-line"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700" aria-hidden="true">
+                                <UserRound className="h-4 w-4" />
+                              </span>
+                            )}
+                            <div className="min-w-0 flex-1 text-sm">
+                              <p className="font-semibold text-ink-900">{doc.fullName}</p>
+                              <p className="text-xs leading-snug text-ink-600">{doc.qualifications}</p>
+                              <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-brand-700">
+                                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                <span>{doc.opdTimings}</span>
+                              </p>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : head ? (
                     <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-5 text-sm">
                       <span className="text-ink-500">Consultant / Lead</span>
                       <span className="font-medium text-ink-900">{head}</span>
@@ -171,7 +209,7 @@ export const Services: React.FC = () => {
                         <span className="rounded-full bg-ink-50 px-2 py-0.5 text-[11px] font-medium text-ink-500">To be confirmed</span>
                       )}
                     </div>
-                  )}
+                  ) : null}
                   <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
                     {isPathologyDepartment(dept) ? (
                       <Link to="/pathology-lab" className="link inline-flex items-center gap-1 text-sm">

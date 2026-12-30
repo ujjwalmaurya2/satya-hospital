@@ -178,7 +178,7 @@ export function processRazorpayPayment(
     queueType: 'online',
     status: 'booked',
     doctorId: 'doc-1',
-    doctorName: 'Dr. Ajit Singh',
+    doctorName: 'Dr. Ajeet Singh',
     bookedByRole: 'patient',
     idempotencyKey: payload.idempotencyKey,
     paymentStatus: status,

@@ -8,6 +8,7 @@ const DEPARTMENT_LABELS: Record<string, string> = {
   neonatology: 'Neonatology (Newborn Care)',
   'gyne-obs': 'Gynecology & Obstetrics',
   'tb-chest': 'TB & Chest Medicine',
+  'clinical-nutrition': 'Clinical Nutrition & Dietetics',
 };
 
 export function isPathologyDepartment({ name, slug }: Department): boolean {
@@ -42,6 +43,11 @@ const CANONICAL_TOKENS: Record<string, string> = {
   chest: 'tb_chest',
   dermatology: 'dermatology',
   skin: 'dermatology',
+  'clinical nutrition': 'nutrition',
+  nutrition: 'nutrition',
+  dietetics: 'nutrition',
+  dietician: 'nutrition',
+  nutritionist: 'nutrition',
   pathology: 'pathology',
   lab: 'pathology',
   laboratory: 'pathology',

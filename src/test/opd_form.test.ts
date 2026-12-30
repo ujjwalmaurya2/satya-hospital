@@ -37,9 +37,9 @@ describe('OPD booking form validation', () => {
   });
 
   it('leaves room for preferences within the existing reason limit', () => {
-    const prefix = opdReasonPrefix('Pediatrics', 'Dr. Ajit Singh');
+    const prefix = opdReasonPrefix('Pediatrics', 'Dr. Ajeet Singh');
     const limit = OPD_REASON_LIMIT - prefix.length;
-    expect(prefix).toBe('Department: Pediatrics · Preferred doctor: Dr. Ajit Singh · Reason: ');
+    expect(prefix).toBe('Department: Pediatrics · Preferred doctor: Dr. Ajeet Singh · Reason: ');
     expect(validateOpdForm({ ...base, reason: 'a'.repeat(limit) }, limit)).toEqual({});
     expect(validateOpdForm({ ...base, reason: 'a'.repeat(limit + 1) }, limit).reason).toBeDefined();
   });

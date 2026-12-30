@@ -34,7 +34,7 @@ export const searchPages: Record<string, PageMeta> = {
   '/doctors': {
     title: 'Doctors & Specialists in Prayagraj | Satya Hospital',
     description:
-      'Consult Dr. Ajit Singh (MBBS, DNB Pediatrics, Neonatologist) and specialist physicians at Satya Hospital, Teliarganj, Prayagraj. View qualifications & OPD timings.',
+      'Consult Dr. Ajeet Singh (MBBS, DNB Pediatrics, Neonatologist) and specialist physicians at Satya Hospital, Teliarganj, Prayagraj. View qualifications & OPD timings.',
     breadcrumb: 'Doctors',
   },
   '/services': {
@@ -46,7 +46,7 @@ export const searchPages: Record<string, PageMeta> = {
   '/pediatric-care': {
     title: 'Best Children Hospital & Pediatrician in Prayagraj | Satya Hospital',
     description:
-      'Trusted child specialist & pediatric hospital in Teliarganj, Prayagraj led by Dr. Ajit Singh (DNB Pediatrics). OPD, growth tracking, vaccination, PICU & 24×7 child emergency.',
+      'Trusted child specialist & pediatric hospital in Teliarganj, Prayagraj led by Dr. Ajeet Singh (DNB Pediatrics). OPD, growth tracking, vaccination, PICU & 24×7 child emergency.',
     breadcrumb: 'Pediatric Care',
   },
   '/newborn-care': {
@@ -82,7 +82,7 @@ export const searchPages: Record<string, PageMeta> = {
   '/testimonials': {
     title: 'Patient Reviews (4.8★ on Google Maps) | Satya Hospital Prayagraj',
     description:
-      'Read verified 4★ & 5★ Google Maps reviews from Prayagraj families about Satya Hospital, Dr. Ajit Singh, NICU care, nursing staff & pathology services.',
+      'Read verified 4★ & 5★ Google Maps reviews from Prayagraj families about Satya Hospital, Dr. Ajeet Singh, NICU care, nursing staff & pathology services.',
     breadcrumb: 'Testimonials',
   },
   '/about': {
@@ -298,7 +298,7 @@ function buildPageSchema(canonicalPath: string) {
   if (canonicalPath === '/doctors' || canonicalPath === '/pediatric-care' || canonicalPath === '/newborn-care') {
     graph.push({
       '@type': 'Physician',
-      name: 'Dr. Ajit Singh',
+      name: 'Dr. Ajeet Singh',
       medicalSpecialty: ['Pediatrics', 'Neonatology'],
       jobTitle: 'Consultant Pediatrician & Neonatologist',
       description: 'M.B.B.S., DNB Pediatrics (SDMH Jaipur), PGPN, MIAP — leading pediatric, newborn, NICU & PICU care at Satya Hospital, Teliarganj, Prayagraj.',

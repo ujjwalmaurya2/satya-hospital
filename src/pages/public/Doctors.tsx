@@ -29,7 +29,7 @@ export const Doctors: React.FC = () => {
         desktopTone="peach"
         eyebrow="Consulting doctors"
         title="Doctors for every age"
-        description="Meet our consultants across General Medicine, Pediatrics, Neonatology, Gynecology & Obstetrics, and Dentistry in Teliarganj, Prayagraj."
+        description="Meet our consultants across General Medicine, Pediatrics, Neonatology, Gynecology & Obstetrics, TB & Chest, Dermatology, Dentistry, and Clinical Nutrition & Dietetics in Teliarganj, Prayagraj."
       />
 
       <Section size="md" className="md:pt-9">

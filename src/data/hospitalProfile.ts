@@ -41,5 +41,6 @@ export const HOSPITAL_PROFILE_INFO = {
     'TB Chest',
     'Dermatology',
     'Dentistry',
+    'Clinical Nutrition & Dietetics',
   ] as const,
 } as const;

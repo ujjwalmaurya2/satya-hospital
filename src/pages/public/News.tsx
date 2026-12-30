@@ -39,13 +39,13 @@ export const hospitalNewsArticles: NewsArticle[] = [
     fullContent: [
       'Reported by JE Correspondent (Prayagraj): A free health camp was organized on Tuesday at Shivkuti Police Station courtesy of Satya Hospital Teliarganj, run by Satya Care Foundation. Policemen from all police stations and nearby outposts received free medical checkups and treatment.',
       'A team of doctors reached the police station at 8:00 AM and conducted health examinations until about 12:00 noon. During the examination, patients were checked for sugar, breathing, blood, and heart health, followed by free blood health tests conducted by specialist doctors.',
-      'A total of 45 policemen were examined in the camp and advised on their daily routine, medicines, and diet. The hospital team present included dental surgeon Dr. Malvika Singh, Dr. Ajit Singh, dietician Swati Singh, Krishna Sharma, and Sunil Yadav.',
+      'A total of 45 policemen were examined in the camp and advised on their daily routine, medicines, and diet. The hospital team present included dental surgeon Dr. Malvika Singh, Dr. Ajeet Singh, dietician Swati Singh, Krishna Sharma, and Sunil Yadav.',
       'Everyone present appreciated the camp and found it beneficial for their health. Satya Care Foundation stated that it will organize similar health camps at other locations as well and continue offering free health services through the hospital.'
     ],
     keyPoints: [
       '45 policemen from nearby stations and outposts examined (8:00 AM – 12:00 noon, Tuesday)',
       'Free checkups for sugar, breathing, blood, and heart, plus free blood health tests',
-      'Team present: Dr. Malvika Singh (Dental Surgeon), Dr. Ajit Singh, dietician Swati Singh, Krishna Sharma & Sunil Yadav',
+      'Team present: Dr. Malvika Singh (Dental Surgeon), Dr. Ajeet Singh, dietician Swati Singh, Krishna Sharma & Sunil Yadav',
       'Organized by Satya Hospital Teliarganj under Satya Care Foundation'
     ],
     badgeVariant: 'teal',

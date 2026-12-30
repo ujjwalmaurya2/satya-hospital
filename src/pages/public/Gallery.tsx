@@ -288,7 +288,7 @@ export const Gallery: React.FC = () => {
                 Tiny visits, happy memories
               </h2>
               <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-600">
-                Real moments of infants and children visiting Dr. Ajit Singh and our pediatric team — including our adorable Junior Doctor check-up video. Tap any card to view full-size.
+                Real moments of infants and children visiting Dr. Ajeet Singh and our pediatric team — including our adorable Junior Doctor check-up video. Tap any card to view full-size.
               </p>
             </div>
             <LittleSmilesSection variant="grid" />
@@ -426,7 +426,7 @@ export const Gallery: React.FC = () => {
                   </li>
                   <li className="flex items-start gap-2 sm:col-span-2">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-leaf-600" aria-hidden="true" />
-                    <span>Team: Dr. Malvika Singh (Dental Surgeon), Dr. Ajit Singh, dietician Swati Singh, Krishna Sharma &amp; Sunil Yadav</span>
+                    <span>Team: Dr. Malvika Singh (Dental Surgeon), Dr. Ajeet Singh, dietician Swati Singh, Krishna Sharma &amp; Sunil Yadav</span>
                   </li>
                 </ul>
                 <div className="mt-6 flex flex-wrap items-center gap-3">

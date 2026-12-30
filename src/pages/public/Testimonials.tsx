@@ -411,7 +411,7 @@ export const Testimonials: React.FC = () => {
               type="search"
               value={query}
               onChange={e => setQuery(e.target.value)}
-              placeholder="Search by reviewer name or keyword (e.g. Dr. Ajit, NICU, pathology)…"
+              placeholder="Search by reviewer name or keyword (e.g. Dr. Ajeet, NICU, pathology)…"
               className="field-control pl-10"
             />
           </div>

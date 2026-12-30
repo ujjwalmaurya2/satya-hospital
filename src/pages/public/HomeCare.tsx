@@ -20,7 +20,7 @@ const heroSlides: HeroSlide[] = [
   {
     id: 'hero-pediatrics',
     src: '/images/dr-ajit-singh.jpg',
-    alt: 'Dr. Ajit Singh smiling with a young child dressed as a junior doctor at Satya Hospital',
+    alt: 'Dr. Ajeet Singh smiling with a young child dressed as a junior doctor at Satya Hospital',
     tag: 'Pediatrics & Neonatology',
     title: 'Warm care for every young smile',
     position: '50% 22%',
@@ -309,7 +309,7 @@ const careAreas = [
   {
     title: 'Children & newborns',
     description: 'Pediatric checkups, immunisation and dedicated care for newborns.',
-    photo: { src: '/images/dr-ajit-singh.jpg', alt: 'Dr. Ajit Singh, Consultant Pediatrician and Neonatologist, smiling with a young child at Satya Hospital' },
+    photo: { src: '/images/dr-ajit-singh.jpg', alt: 'Dr. Ajeet Singh, Consultant Pediatrician and Neonatologist, smiling with a young child at Satya Hospital' },
     to: '/pediatric-care',
     action: 'Explore pediatrics',
     extra: { to: '/newborn-care', label: 'Newborn care' },

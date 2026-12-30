@@ -92,12 +92,12 @@ export const hospitalGalleryItems: GalleryItem[] = [
   },
   {
     id: 'gal-pediatric',
-    title: 'Pediatric consultation with Dr. Ajit Singh',
+    title: 'Pediatric consultation with Dr. Ajeet Singh',
     category: 'chambers',
     categoryLabel: 'Pediatrics & Neonatology',
     roomInfo: 'Pediatric Consultation Suite',
     description:
-      'Dr. Ajit Singh (M.B.B.S., DNB Pediatrics SDMH Jaipur, PGPN, MIAP) — Consultant Pediatrician & Neonatologist — making young children feel comfortable during outpatient visits.',
+      'Dr. Ajeet Singh (M.B.B.S., DNB Pediatrics SDMH Jaipur, PGPN, MIAP) — Consultant Pediatrician & Neonatologist — making young children feel comfortable during outpatient visits.',
     equipment: ['Child-friendly consultation approach', 'Growth, development & immunisation care', 'Direct PICU & NICU support'],
     icon: <Baby className="h-6 w-6" />,
     imageSrc: '/images/dr-ajit-singh.jpg',
@@ -223,13 +223,13 @@ export const hospitalGalleryItems: GalleryItem[] = [
   },
   {
     id: 'gm-dr-ajit-opd',
-    title: 'Dr. Ajit Singh in Pediatric OPD chamber',
+    title: 'Dr. Ajeet Singh in Pediatric OPD chamber',
     category: 'chambers',
     categoryLabel: 'OPD consultation · Google Maps',
     roomInfo: 'Pediatric consultation suite',
-    description: 'Dr. Ajit Singh seated at the outpatient consultation desk welcoming parents and young patients.',
+    description: 'Dr. Ajeet Singh seated at the outpatient consultation desk welcoming parents and young patients.',
     imageSrc: '/images/google-maps/gm-18.jpg',
-    imageAlt: 'Dr. Ajit Singh in his outpatient consultation room at Satya Hospital',
+    imageAlt: 'Dr. Ajeet Singh in his outpatient consultation room at Satya Hospital',
   },
   {
     id: 'gm-doctor-library',

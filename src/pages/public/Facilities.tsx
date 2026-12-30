@@ -45,7 +45,7 @@ export const hospitalFacilities: HospitalFacility[] = [
     badge: 'NICU · PICU · CPAP · BiPAP',
     location: 'Pediatric & Neonatal Intensive Care Unit',
     timing: '24×7 Hours Open',
-    description: 'Dedicated Neonatal Intensive Care Unit (NICU) and Pediatric Intensive Care Unit (PICU) supervised under Dr. Ajit Singh for newborns and acutely unwell children.',
+    description: 'Dedicated Neonatal Intensive Care Unit (NICU) and Pediatric Intensive Care Unit (PICU) supervised under Dr. Ajeet Singh for newborns and acutely unwell children.',
     features: [
       'Neonatal radiant warmers, phototherapy units, and temperature control',
       'Non-invasive and invasive airway support including CPAP, BiPAP & Ventilator',
@@ -75,8 +75,8 @@ export const hospitalFacilities: HospitalFacility[] = [
     title: 'Outpatient Consultation Suites (OPD)',
     badge: 'OPD · Multispecialty Clinics',
     location: 'Ground & First Floor OPD Wing',
-    timing: '09:30 AM – 02:00 PM (Mon–Sat)',
-    description: 'Dedicated OPD consultation suites across Pediatrics, Neonatology, Medicine, Gynecology & Obstetrics, TB Chest, and Dermatology.',
+    timing: 'OPD slots vary by consultant (Mon–Sat)',
+    description: 'Dedicated OPD consultation suites across Pediatrics, Neonatology, Medicine, Gynecology & Obstetrics, TB Chest, Dermatology, and Clinical Nutrition & Dietetics.',
     features: [
       'Child-friendly Pediatric & Newborn consultation rooms',
       'Private Medicine and Gynecology & Obstetrics examination suites',
@@ -89,9 +89,9 @@ export const hospitalFacilities: HospitalFacility[] = [
     id: 'fac-dentistry',
     category: 'opd',
     title: 'Dentistry & Oral Care Unit',
-    badge: 'Dentistry · B.D.S., M.I.D.A.',
+    badge: 'Dentistry · BDS, MIDA',
     location: 'Dental Care Suite, Satya Hospital',
-    timing: '09:30 AM – 02:00 PM (Mon–Sat)',
+    timing: '10:00 AM – 12:00 PM · 06:00 PM – 08:30 PM (Mon–Sat)',
     description: 'Complete dental consultation and procedure suite led by Dr. Malvika Singh (Dental Surgeon) for pediatric and adult dental care.',
     features: [
       'Routine dental examination, scaling, and preventive oral hygiene care',

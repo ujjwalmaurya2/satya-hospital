@@ -110,9 +110,9 @@ const navDropdowns: Record<string, NavDropdownConfig> = {
     heading: 'Specialist Medical Team',
     items: [
       { label: 'All consultant doctors', description: 'View qualifications & OPD schedules', path: '/doctors', icon: <Stethoscope className="w-4 h-4" />, tone: 'brand' },
-      { label: 'Pediatrics & Neonatology', description: 'Dr. Ajit Singh · MBBS, DNB, PGPN', path: '/doctors', icon: <Baby className="w-4 h-4" />, tone: 'leaf' },
-      { label: 'Gynecology & Obstetrics', description: 'Dr. Deepika Nautiyal & Dr. Shivagni Yadav', path: '/doctors', icon: <HeartHandshake className="w-4 h-4" />, tone: 'brand' },
-      { label: 'Medicine & Dentistry', description: 'Dr. C. S. Singh & Dr. Malvika Singh', path: '/doctors', icon: <UserRound className="w-4 h-4" />, tone: 'leaf' },
+      { label: 'Pediatrics & Neonatology', description: 'Dr. Ajeet Singh · MBBS, DNB, PGPN', path: '/doctors', icon: <Baby className="w-4 h-4" />, tone: 'leaf' },
+      { label: 'Gynecology & Obstetrics', description: 'Dr. Deepika Nautiyal & Dr. Shivangini Yadav', path: '/doctors', icon: <HeartHandshake className="w-4 h-4" />, tone: 'brand' },
+      { label: 'Medicine, TB Chest, Derm & Nutrition', description: 'Dr. C. S. Singh, Dr. K. Rao, Dr. Anil Kumar, Dr. Swati Singh & Dr. Malvika Singh', path: '/doctors', icon: <UserRound className="w-4 h-4" />, tone: 'leaf' },
     ],
     footerLabel: 'Meet all doctors',
     footerPath: '/doctors',

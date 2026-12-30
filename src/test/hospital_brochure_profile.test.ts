@@ -8,13 +8,16 @@ import { createDb } from './sql/harness';
 const DEVANAGARI_RE = /[\u0900-\u097F]/;
 
 describe('Satya Hospital brochure doctors, departments, facilities, and contact profile', () => {
-  it('stores all 5 official English-named doctors with verified qualifications and specialties', () => {
+  it('stores all 8 official English-named doctors with verified qualifications and specialties', () => {
     expect(initialDoctors.map(d => d.fullName)).toEqual([
-      'Dr. Ajit Singh',
+      'Dr. Ajeet Singh',
       'Dr. C. S. Singh',
       'Dr. Deepika Nautiyal',
-      'Dr. Shivagni Yadav',
+      'Dr. Shivangini Yadav',
       'Dr. Malvika Singh',
+      'Dr. Anil Kumar',
+      'Dr. K. Rao',
+      'Dr. Swati Singh',
     ]);
 
     // User requirement: all names must be in English, not Hindi/Devanagari
@@ -25,21 +28,33 @@ describe('Satya Hospital brochure doctors, departments, facilities, and contact 
       expect(DEVANAGARI_RE.test(doc.department)).toBe(false);
     }
 
-    const ajit = initialDoctors.find(d => d.fullName === 'Dr. Ajit Singh');
-    expect(ajit?.qualifications).toContain('SDMH Jaipur');
-    expect(ajit?.qualifications).toContain('DNB (Pediatrics)');
-    expect(ajit?.qualifications).toContain('PGPN');
-    expect(ajit?.qualifications).toContain('MIAP');
-    expect(ajit?.designation).toBe('Consultant Pediatrician & Neonatologist');
-    expect(ajit?.photoUrl).toBe('/images/dr-ajit-singh.jpg');
+    const ajeet = initialDoctors.find(d => d.fullName === 'Dr. Ajeet Singh');
+    expect(ajeet?.qualifications).toContain('SDMH Jaipur');
+    expect(ajeet?.qualifications).toContain('DNB (Pediatrics)');
+    expect(ajeet?.qualifications).toContain('PGPN');
+    expect(ajeet?.qualifications).toContain('MIAP');
+    expect(ajeet?.designation).toBe('Consultant Pediatrician & Neonatologist');
+    expect(ajeet?.photoUrl).toBe('/images/dr-ajit-singh.jpg');
 
     const malvika = initialDoctors.find(d => d.fullName === 'Dr. Malvika Singh');
-    expect(malvika?.qualifications).toContain('B.D.S.');
-    expect(malvika?.qualifications).toContain('M.I.D.A.');
+    expect(malvika?.qualifications).toContain('BDS');
+    expect(malvika?.qualifications).toContain('MIDA');
     expect(malvika?.designation).toBe('Dental Surgeon');
+
+    const anil = initialDoctors.find(d => d.fullName === 'Dr. Anil Kumar');
+    expect(anil?.availableDays).toEqual(['Tuesday', 'Saturday']);
+    expect(anil?.qualifications).toContain('Dermatologist');
+
+    const rao = initialDoctors.find(d => d.fullName === 'Dr. K. Rao');
+    expect(rao?.qualifications).toContain('MD (Chest)');
+    expect(rao?.qualifications).toContain('CCEBDM (Diabetes)');
+
+    const swati = initialDoctors.find(d => d.fullName === 'Dr. Swati Singh');
+    expect(swati?.designation).toBe('Clinical Nutritionist');
+    expect(swati?.qualifications).toContain('M.Sc. Nutrition Science');
   });
 
-  it('includes all 7 brochure clinical departments plus Pathology Lab without placeholders', () => {
+  it('includes all 8 clinical departments plus Pathology Lab without placeholders', () => {
     expect(initialDepartments.map(d => d.name)).toEqual([
       'Pediatrics',
       'Neonatology',
@@ -48,6 +63,7 @@ describe('Satya Hospital brochure doctors, departments, facilities, and contact 
       'Dentistry',
       'TB Chest',
       'Dermatology',
+      'Clinical Nutrition & Dietetics',
       'Pathology & Diagnostic Laboratory',
     ]);
   });
@@ -101,17 +117,27 @@ describe('Satya Hospital brochure doctors, departments, facilities, and contact 
     expect(settings.emergency_phone).toBe('+91 75258 63035');
     expect(settings.email).toBe('satya.hospital23@gmail.com');
 
+    const sql2 = readFileSync(
+      resolve(__dirname, '../../supabase/migrations/20261231000019_sync_doctors_board.sql'),
+      'utf8'
+    );
+    await db.exec(sql2);
+    await db.exec(sql2);
+
     const activeDoctors = (
       await db.query<{ full_name: string; photo_url: string | null }>(
         `SELECT full_name, photo_url FROM public.doctor_profiles WHERE is_active = true ORDER BY created_at ASC, full_name ASC`
       )
     ).rows;
     expect(activeDoctors.map(d => d.full_name)).toEqual([
-      'Dr. Ajit Singh',
+      'Dr. Ajeet Singh',
       'Dr. C. S. Singh',
       'Dr. Deepika Nautiyal',
-      'Dr. Shivagni Yadav',
+      'Dr. Shivangini Yadav',
       'Dr. Malvika Singh',
+      'Dr. Anil Kumar',
+      'Dr. K. Rao',
+      'Dr. Swati Singh',
     ]);
     expect(activeDoctors[0].photo_url).toBe('/images/dr-ajit-singh.jpg');
 
@@ -128,6 +154,7 @@ describe('Satya Hospital brochure doctors, departments, facilities, and contact 
       'Dentistry',
       'TB Chest',
       'Dermatology',
+      'Clinical Nutrition & Dietetics',
       'Pathology & Diagnostic Laboratory',
     ]);
 
@@ -137,7 +164,7 @@ describe('Satya Hospital brochure doctors, departments, facilities, and contact 
       )
     ).rows;
     const titles = new Map(gallery.map(g => [g.title, g.image_src]));
-    expect(titles.get('Pediatric consultation with Dr. Ajit Singh')).toBe('/images/dr-ajit-singh.jpg');
+    expect(titles.get('Pediatric consultation with Dr. Ajeet Singh')).toBe('/images/dr-ajit-singh.jpg');
     expect(titles.get('NICU & PICU Intensive Care Ward')).toBe('/images/satya-nicu-ward.jpg');
     expect(titles.get('Central reception & outpatient corridor')).toBe('/images/satya-reception-corridor.jpg');
   }, 120_000);
