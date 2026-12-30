@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 export type AppLanguage = 'en' | 'hi';
 
@@ -6,6 +6,7 @@ interface LanguageContextValue {
   lang: AppLanguage;
   isTranslating: boolean;
   setLanguage: (next: AppLanguage) => void;
+  preloadTranslate: () => void;
 }
 
 const STORAGE_KEY = 'satya_lang';
@@ -87,6 +88,8 @@ function applyTranslateCombo(target: AppLanguage): boolean {
   if (combo.value !== target) {
     combo.value = target;
     combo.dispatchEvent(new Event('change', { bubbles: true }));
+  } else if (target === 'hi' && !document.documentElement.classList.contains('translated-ltr')) {
+    combo.dispatchEvent(new Event('change', { bubbles: true }));
   }
   return true;
 }
@@ -109,12 +112,32 @@ function ensureContainer() {
   return el;
 }
 
-function loadGoogleTranslate(onReady: () => void, onError: () => void) {
+type ReadyWaiter = { onReady: () => void; onError: () => void };
+const pendingWaiters: ReadyWaiter[] = [];
+
+function flushWaiters(ok: boolean) {
+  while (pendingWaiters.length) {
+    const w = pendingWaiters.shift()!;
+    if (ok) w.onReady();
+    else w.onError();
+  }
+}
+
+function loadGoogleTranslate(onReady?: () => void, onError?: () => void) {
   patchDomForReactTranslate();
   ensureContainer();
 
   if (window.__satyaTranslateLoaded && document.querySelector('select.goog-te-combo')) {
-    onReady();
+    onReady?.();
+    return;
+  }
+
+  if (onReady || onError) {
+    pendingWaiters.push({ onReady: onReady ?? (() => undefined), onError: onError ?? (() => undefined) });
+  }
+
+  if (document.getElementById(SCRIPT_ID)) {
+    if (window.__satyaTranslateLoaded) flushWaiters(true);
     return;
   }
 
@@ -131,23 +154,18 @@ function loadGoogleTranslate(onReady: () => void, onError: () => void) {
         );
         window.__satyaTranslateLoaded = true;
       }
-      onReady();
+      flushWaiters(true);
     } catch {
-      onError();
+      flushWaiters(false);
     }
   };
-
-  const existing = document.getElementById(SCRIPT_ID);
-  if (existing) {
-    if (window.__satyaTranslateLoaded) onReady();
-    return;
-  }
 
   const script = document.createElement('script');
   script.id = SCRIPT_ID;
   script.src = 'https://translate.google.com/translate_a/element.js?cb=satyaGoogleTranslateInit';
   script.async = true;
-  script.onerror = onError;
+  script.defer = true;
+  script.onerror = () => flushWaiters(false);
   document.head.appendChild(script);
 }
 
@@ -155,43 +173,106 @@ const LanguageContext = createContext<LanguageContextValue>({
   lang: 'en',
   isTranslating: false,
   setLanguage: () => undefined,
+  preloadTranslate: () => undefined,
 });
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLang] = useState<AppLanguage>(readStoredLanguage);
   const [isTranslating, setIsTranslating] = useState(false);
+  const observerRef = useRef<MutationObserver | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  const stopTracking = useCallback(() => {
+    observerRef.current?.disconnect();
+    observerRef.current = null;
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const preloadTranslate = useCallback(() => {
+    loadGoogleTranslate();
+  }, []);
 
   const triggerHindi = useCallback(() => {
+    stopTracking();
     setIsTranslating(true);
     setGoogTransCookie('/en/hi');
+
+    const watchCompletion = () => {
+      if (document.documentElement.classList.contains('translated-ltr')) {
+        setIsTranslating(false);
+        return;
+      }
+      const obs = new MutationObserver(() => {
+        if (document.documentElement.classList.contains('translated-ltr')) {
+          stopTracking();
+          setIsTranslating(false);
+        }
+      });
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      observerRef.current = obs;
+      timerRef.current = window.setTimeout(() => {
+        stopTracking();
+        setIsTranslating(false);
+      }, 2500);
+    };
+
+    // Fast-path: if already preloaded, switch instantly with 0ms script wait.
+    if (applyTranslateCombo('hi')) {
+      watchCompletion();
+      return;
+    }
 
     let attempts = 0;
     const poll = () => {
       if (applyTranslateCombo('hi')) {
-        window.setTimeout(() => setIsTranslating(false), 350);
+        watchCompletion();
         return;
       }
       attempts += 1;
-      if (attempts < 40) {
-        window.setTimeout(poll, 150);
+      if (attempts < 100) {
+        window.setTimeout(poll, 40);
       } else {
         setIsTranslating(false);
       }
     };
 
-    loadGoogleTranslate(poll, () => setIsTranslating(false));
-  }, []);
+    loadGoogleTranslate(poll, () => {
+      stopTracking();
+      setIsTranslating(false);
+    });
+  }, [stopTracking]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
     document.body.dataset.lang = lang;
   }, [lang]);
 
-  // If the visitor previously chose Hindi, re-apply Google Translate automatically on load.
+  // Apply saved Hindi right away, or silently warm up Google Translate during
+  // idle time so clicking "हिंदी" translates instantaneously without cold download lag.
   useEffect(() => {
     if (lang === 'hi') {
       triggerHindi();
+      return;
     }
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(() => loadGoogleTranslate(), { timeout: 1500 });
+      return () => {
+        win.cancelIdleCallback?.(id);
+        stopTracking();
+      };
+    }
+    const id = window.setTimeout(() => loadGoogleTranslate(), 800);
+    return () => {
+      window.clearTimeout(id);
+      stopTracking();
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setLanguage = useCallback(
@@ -209,17 +290,18 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       } else {
         setLang('en');
         setGoogTransCookie(null);
+        stopTracking();
         // Reload cleanly so React restores 100% original English text nodes without leftover <font> wrappers.
-        if (window.__satyaTranslateLoaded || document.documentElement.classList.contains('translated-ltr')) {
+        if (window.__satyaTranslateLoaded && document.documentElement.classList.contains('translated-ltr')) {
           window.location.reload();
         }
       }
     },
-    [lang, triggerHindi]
+    [lang, triggerHindi, stopTracking]
   );
 
   return (
-    <LanguageContext.Provider value={{ lang, isTranslating, setLanguage }}>
+    <LanguageContext.Provider value={{ lang, isTranslating, setLanguage, preloadTranslate }}>
       {children}
     </LanguageContext.Provider>
   );

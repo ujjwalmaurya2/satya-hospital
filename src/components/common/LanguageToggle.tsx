@@ -13,7 +13,7 @@ interface LanguageToggleProps {
  * regardless of the active Google Translate state.
  */
 export const LanguageToggle: React.FC<LanguageToggleProps> = ({ tone = 'dark', className }) => {
-  const { lang, isTranslating, setLanguage } = useLanguage();
+  const { lang, isTranslating, setLanguage, preloadTranslate } = useLanguage();
   const isDark = tone === 'dark';
 
   const btnBase =
@@ -62,6 +62,9 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({ tone = 'dark', c
       <button
         type="button"
         onClick={() => setLanguage('hi')}
+        onMouseEnter={preloadTranslate}
+        onFocus={preloadTranslate}
+        onTouchStart={preloadTranslate}
         aria-pressed={lang === 'hi'}
         aria-label="भाषा हिंदी में बदलें"
         className={cn(
