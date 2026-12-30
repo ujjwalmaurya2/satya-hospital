@@ -648,10 +648,6 @@ export const BookAppointment: React.FC = () => {
                     <dt className="text-ink-500">Department</dt>
                     <dd className="text-right font-medium text-ink-900">{neurologyEnquiry ? NEUROLOGY_LABEL : departmentLabel || 'Optional'}</dd>
                   </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-ink-500">Reporting time</dt>
-                    <dd className="text-right font-medium text-ink-900">{to12h(settings.opdStartTime)}</dd>
-                  </div>
                   <div className="flex justify-between gap-4 border-t border-line pt-3">
                     <dt className="font-medium text-ink-900">Consultation fee</dt>
                     <dd className="text-right font-semibold text-ink-900">{payment === null ? 'Checking…' : payOnline ? fee : 'Pay at reception'}</dd>
