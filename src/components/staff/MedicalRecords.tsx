@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Eye, FileImage, FileText, Replace, Search, Upload } from 'lucide-react';
 import { Alert } from '../common/Alert';
 import { Badge } from '../common/Badge';
@@ -7,7 +7,7 @@ import { Modal } from '../common/Modal';
 import { SkeletonRows } from '../common/Skeleton';
 import { getHospitalTodayDate } from '../../lib/tokens';
 import { formatBytes } from '../../lib/preparePdf';
-import { MedicalDocumentRow, PatientRow, RECORD_TYPES, RecordType, recordTypeLabel, receptionService, UploadStage } from '../../services/receptionService';
+import { MAX_RECORD_BYTES, MedicalDocumentRow, PatientRow, RECORD_TYPES, RecordType, recordTypeLabel, receptionService, UploadStage } from '../../services/receptionService';
 import { Appointment } from '../../types';
 
 const fmtDate = (iso?: string | null) => (iso ? new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '—');
@@ -159,11 +159,11 @@ export const UploadRecordModal: React.FC<{
   consultationPdf?: boolean;
 }> = ({ isOpen, onClose, onUploaded, patient: fixedPatient, appointment, replaces, consultationPdf = false }) => {
   const today = getHospitalTodayDate();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [patient, setPatient] = useState<PatientLabel | null>(fixedPatient ?? null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [appointmentId, setAppointmentId] = useState<string>(appointment?.id ?? '');
   const [type, setType] = useState<RecordType>((replaces?.document_type as RecordType) ?? 'prescription');
-  const [title, setTitle] = useState(replaces?.title ?? '');
   const [recordDate, setRecordDate] = useState(appointment?.appointmentDate && appointment.appointmentDate <= today ? appointment.appointmentDate : today);
   const [notes, setNotes] = useState('');
   const [reason, setReason] = useState('');
@@ -172,17 +172,21 @@ export const UploadRecordModal: React.FC<{
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
+  const resetFileInput = () => {
+    setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   // Fresh form each time it opens.
   useEffect(() => {
     if (!isOpen) return;
     setPatient(fixedPatient ?? null);
     setAppointmentId(appointment?.id ?? replaces?.appointment_id ?? '');
     setType((replaces?.document_type as RecordType) ?? (consultationPdf ? 'other' : 'prescription'));
-    setTitle(replaces?.title ?? (consultationPdf ? 'OPD consultation report' : ''));
     setRecordDate(appointment?.appointmentDate && appointment.appointmentDate <= today ? appointment.appointmentDate : today);
     setNotes('');
     setReason('');
-    setFile(null);
+    resetFileInput();
     setError(null);
     setDone(null);
   }, [isOpen, fixedPatient, appointment, replaces, consultationPdf, today]);
@@ -192,23 +196,60 @@ export const UploadRecordModal: React.FC<{
     receptionService.patientAppointments(patient.id).then(setAppointments).catch(() => setAppointments([]));
   }, [patient, consultationPdf]);
 
+  const handleClose = () => {
+    if (stage !== null) return;
+    onClose();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setError(null);
+    const picked = e.target.files?.[0] ?? null;
+    if (!picked) {
+      setFile(null);
+      return;
+    }
+    if (picked.size === 0) {
+      resetFileInput();
+      setError('This file is empty. Please choose a valid PDF, JPG or PNG file.');
+      return;
+    }
+    if (consultationPdf && !/\.pdf$/i.test(picked.name)) {
+      resetFileInput();
+      setError('Choose a PDF for this consultation.');
+      return;
+    }
+    if (!/\.pdf$/i.test(picked.name) && picked.size > MAX_RECORD_BYTES) {
+      resetFileInput();
+      setError('Image files must be 10 MB or smaller.');
+      return;
+    }
+    setFile(picked);
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (stage !== null) return;
     setError(null);
     setDone(null);
     if (!patient) return setError('Choose the patient first.');
     if (!file) return setError('Choose a PDF, JPG or PNG file.');
     if (consultationPdf && !/\.pdf$/i.test(file.name)) return setError('Choose a PDF for this consultation.');
-    if (!title.trim()) return setError('Give the document a short name, e.g. “OPD prescription”.');
     if (replaces && !reason.trim()) return setError('Say why the earlier file is being replaced.');
+
+    // Automatically generate a clean, readable title without requiring manual typing.
+    const autoTitle = (
+      replaces?.title ||
+      (consultationPdf ? 'OPD consultation report' : `${recordTypeLabel(type)} — ${fmtDate(recordDate || today)}`)
+    ).slice(0, 200);
+
     try {
       const r = await receptionService.uploadDocument(
-        { patientProfileId: patient.id, appointmentId: appointmentId || null, type, title: title.trim(), file, recordDate: recordDate || null, notes, replacesId: replaces?.id, replaceReason: reason },
+        { patientProfileId: patient.id, appointmentId: appointmentId || null, type, title: autoTitle, file, recordDate: recordDate || null, notes, replacesId: replaces?.id, replaceReason: reason },
         setStage
       );
       const size = r.finalSize < r.originalSize ? `${formatBytes(r.originalSize)} → ${formatBytes(r.finalSize)}` : formatBytes(r.finalSize);
       setDone(`Uploaded for ${patient.full_name} (${size}). It is now visible in the patient’s portal.`);
-      setFile(null);
+      resetFileInput();
       onUploaded();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed.');
@@ -218,73 +259,97 @@ export const UploadRecordModal: React.FC<{
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={replaces ? 'Replace document' : consultationPdf ? 'Upload OPD PDF' : 'Upload record'} description={replaces ? 'The earlier file is kept in the history and marked as replaced.' : consultationPdf ? 'Attach the final PDF for this consultation. Up to 10 MB.' : 'PDF, JPG or PNG, up to 10 MB. Stored privately.'} maxWidth="xl">
+    <Modal isOpen={isOpen} onClose={handleClose} title={replaces ? 'Replace document' : consultationPdf ? 'Upload OPD PDF' : 'Upload record'} description={replaces ? 'The earlier file is kept in the history and marked as replaced.' : consultationPdf ? 'Attach the final PDF for this consultation. Up to 10 MB.' : 'PDF, JPG or PNG, up to 10 MB. Stored privately.'} maxWidth="xl">
       <form onSubmit={submit} className="space-y-4" noValidate>
         {error && <Alert type="error">{error}</Alert>}
         {done && <Alert type="success">{done}</Alert>}
 
-        {patient ? (
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-ink-50 p-3 text-sm ring-1 ring-line">
-            <span>
-              <strong className="text-ink-900">{patient.full_name}</strong> <span className="font-mono text-ink-500">{patient.patient_id}</span> · +91 {patient.phone}
-            </span>
-            {!fixedPatient && !replaces && <Button type="button" size="sm" variant="ghost" onClick={() => setPatient(null)}>Change</Button>}
-          </div>
+        {done ? (
+          <p className="text-sm text-ink-600">
+            Click <strong>Done</strong> to close this window and continue with the next patient, or upload another document for <strong>{patient?.full_name}</strong>.
+          </p>
         ) : (
-          <div>
-            <span className="field-label">Patient</span>
-            <PatientPicker onPick={setPatient} autoFocus />
-          </div>
-        )}
+          <>
+            {patient ? (
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-ink-50 p-3 text-sm ring-1 ring-line">
+                <span>
+                  <strong className="text-ink-900">{patient.full_name}</strong>{' '}
+                  <span className="font-mono text-ink-500">{patient.patient_id}</span>
+                  {patient.phone ? ` · +91 ${patient.phone}` : ''}
+                </span>
+                {!fixedPatient && !replaces && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={stage !== null}
+                    onClick={() => {
+                      setPatient(null);
+                      setAppointmentId('');
+                      setError(null);
+                    }}
+                  >
+                    Change
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <div>
+                <span className="field-label">Patient</span>
+                <PatientPicker onPick={p => { setPatient(p); setAppointmentId(''); setError(null); }} autoFocus />
+              </div>
+            )}
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="rec-type" className="field-label">Record type</label>
-            <select id="rec-type" value={type} onChange={e => setType(e.target.value as RecordType)} className="field-control">
-              {RECORD_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="rec-date" className="field-label">Record date</label>
-            <input id="rec-date" type="date" max={today} value={recordDate} onChange={e => setRecordDate(e.target.value)} className="field-control" />
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="rec-title" className="field-label">Document name</label>
-            <input id="rec-title" value={title} maxLength={200} onChange={e => setTitle(e.target.value)} placeholder="e.g. OPD prescription — Dr Sharma" className="field-control" />
-          </div>
-          {consultationPdf && appointment ? (
-            <p className="text-sm text-ink-600 sm:col-span-2">Linked to token #{appointment.tokenNumber} · {fmtDate(appointment.appointmentDate)}</p>
-          ) : <div className="sm:col-span-2">
-            <label htmlFor="rec-appt" className="field-label">Linked appointment <span className="font-normal text-ink-400">(optional)</span></label>
-            <select id="rec-appt" value={appointmentId} onChange={e => setAppointmentId(e.target.value)} className="field-control" disabled={!patient}>
-              <option value="">Not linked — general medical record</option>
-              {appointments.map(a => (
-                <option key={a.id} value={a.id}>{fmtDate(a.appointmentDate)} · token #{a.tokenNumber}{a.bookingReference ? ` · ${a.bookingReference}` : ''}</option>
-              ))}
-            </select>
-          </div>}
-          {replaces && (
-            <div className="sm:col-span-2">
-              <label htmlFor="rec-reason" className="field-label">Reason for replacing “{replaces.title}”</label>
-              <input id="rec-reason" value={reason} onChange={e => setReason(e.target.value)} placeholder="e.g. Wrong page scanned" className="field-control" />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="rec-type" className="field-label">Record type</label>
+                <select id="rec-type" value={type} onChange={e => setType(e.target.value as RecordType)} className="field-control" disabled={stage !== null}>
+                  {RECORD_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="rec-date" className="field-label">Record date</label>
+                <input id="rec-date" type="date" max={today} value={recordDate} onChange={e => setRecordDate(e.target.value)} className="field-control" disabled={stage !== null} />
+              </div>
+              {consultationPdf && appointment ? (
+                <p className="text-sm text-ink-600 sm:col-span-2">Linked to token #{appointment.tokenNumber} · {fmtDate(appointment.appointmentDate)}</p>
+              ) : (
+                <div className="sm:col-span-2">
+                  <label htmlFor="rec-appt" className="field-label">Linked appointment <span className="font-normal text-ink-400">(optional)</span></label>
+                  <select id="rec-appt" value={appointmentId} onChange={e => setAppointmentId(e.target.value)} className="field-control" disabled={!patient || stage !== null}>
+                    <option value="">Not linked — general medical record</option>
+                    {appointments.map(a => (
+                      <option key={a.id} value={a.id}>{fmtDate(a.appointmentDate)} · token #{a.tokenNumber}{a.bookingReference ? ` · ${a.bookingReference}` : ''}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              {replaces && (
+                <div className="sm:col-span-2">
+                  <label htmlFor="rec-reason" className="field-label">Reason for replacing “{replaces.title}”</label>
+                  <input id="rec-reason" value={reason} onChange={e => setReason(e.target.value)} placeholder="e.g. Wrong page scanned" className="field-control" disabled={stage !== null} />
+                </div>
+              )}
+              <div className="sm:col-span-2">
+                <label htmlFor="rec-notes" className="field-label">Notes <span className="font-normal text-ink-400">(optional)</span></label>
+                <input id="rec-notes" value={notes} maxLength={500} onChange={e => setNotes(e.target.value)} className="field-control" disabled={stage !== null} />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="rec-file" className="field-label">File</label>
+                <input
+                  ref={fileInputRef}
+                  id="rec-file"
+                  type="file"
+                  accept={consultationPdf ? '.pdf,application/pdf' : '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'}
+                  onChange={handleFileChange}
+                  disabled={stage !== null}
+                  className="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-800"
+                />
+                {file && <p className="field-hint">{file.name} · {formatBytes(file.size)}</p>}
+              </div>
             </div>
-          )}
-          <div className="sm:col-span-2">
-            <label htmlFor="rec-notes" className="field-label">Notes <span className="font-normal text-ink-400">(optional)</span></label>
-            <input id="rec-notes" value={notes} maxLength={500} onChange={e => setNotes(e.target.value)} className="field-control" />
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="rec-file" className="field-label">File</label>
-            <input
-              id="rec-file"
-              type="file"
-              accept={consultationPdf ? '.pdf,application/pdf' : '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'}
-              onChange={e => setFile(e.target.files?.[0] ?? null)}
-              className="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-800"
-            />
-            {file && <p className="field-hint">{file.name} · {formatBytes(file.size)}</p>}
-          </div>
-        </div>
+          </>
+        )}
 
         <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
           {done ? (
@@ -296,9 +361,8 @@ export const UploadRecordModal: React.FC<{
                   onClick={() => {
                     setDone(null);
                     setError(null);
-                    setFile(null);
+                    resetFileInput();
                     setNotes('');
-                    if (!consultationPdf) setTitle('');
                   }}
                 >
                   Upload another
@@ -308,14 +372,14 @@ export const UploadRecordModal: React.FC<{
                 type="button"
                 variant="accent"
                 leftIcon={<CheckCircle2 className="h-4 w-4" />}
-                onClick={onClose}
+                onClick={handleClose}
               >
                 Done
               </Button>
             </>
           ) : (
             <>
-              <Button type="button" variant="ghost" onClick={onClose} disabled={stage !== null}>Close</Button>
+              <Button type="button" variant="ghost" onClick={handleClose} disabled={stage !== null}>Close</Button>
               <Button type="submit" leftIcon={<Upload className="h-4 w-4" />} isLoading={stage !== null} loadingText={stage ? STAGE[stage] : 'Working…'} disabled={!patient || !file}>
                 {replaces ? 'Upload replacement' : 'Upload'}
               </Button>
