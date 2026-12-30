@@ -1,6 +1,7 @@
 import React from 'react';
 import { Baby, Clock, HeartPulse, Microscope, ShieldCheck } from 'lucide-react';
 import { JourneyMotionTimeline } from '../../components/motion';
+import { JourneyHeroGraphic } from '../../components/motion/JourneyHeroGraphic';
 import { PageHero, Section } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
 
@@ -69,6 +70,7 @@ export const Journey: React.FC = () => (
       eyebrow="Our journey"
       title="How Satya Hospital grew, step by step"
       description="From a community clinic to a multi-specialty hospital in Teliarganj, Prayagraj, with clinical care and diagnostics for the whole family."
+      aside={<JourneyHeroGraphic />}
     />
 
     <Section size="lg">

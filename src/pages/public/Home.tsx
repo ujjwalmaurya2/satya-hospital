@@ -27,6 +27,7 @@ import { useHospital } from '../../context/HospitalContext';
 import { HospitalPhotoCarousel } from '../../components/site/HospitalPhotoCarousel';
 import { useHospitalGallery } from '../../hooks/useHospitalGallery';
 import { formatInr, PATHOLOGY_LAB_INFO } from '../../data/pathologyRateList';
+import { HOSPITAL_FAQS } from '../../data/faqs';
 import { checkOnlineBookingCutoff, getHospitalDateWithOffset, getHospitalTodayDate, getNextEligibleOpdDate } from '../../lib/tokens';
 import { cleanSettingText, hospitalMapLinks, phoneDisplay, phoneHref, to12h } from '../../lib/contact';
 import { LittleSmilesSection } from '../../components/site/LittleSmilesSection';
@@ -95,31 +96,24 @@ export const Home: React.FC = () => {
     { title: 'Reports online', text: 'Verified pathology reports can be downloaded as PDFs from the patient portal — no waiting for printouts.' },
   ];
 
-  const faqs = [
-    {
-      q: 'What time does online OPD booking close?',
-      a: `Online booking for a given day closes at ${cutoffTime} IST on that day, so the morning list can be finalised. Walk-in registration at reception continues once OPD begins at ${opd}.`,
-    },
-    {
-      q: 'How does the shared token queue work?',
-      a: 'Online bookings and walk-ins share one sequential daily queue. No token is issued twice, and patients are called strictly in order.',
-    },
-    {
-      q: "What should I bring to an appointment?",
-      a: 'Bring any previous reports, prescriptions and a list of current medicines. For a child’s visit, bring vaccination records if available.',
-    },
-    {
-      q: 'When can I see my pathology report?',
-      a: 'After processing, every report is reviewed and signed off by the pathologist. It is then published to your patient portal as a downloadable PDF.',
-    },
-    {
-      q: 'Do I need to pay online to book a token?',
-      a:
-        settings.isOnlinePaymentEnabled && settings.isPolicyApprovedByHospital && settings.consultationFee
-          ? `Yes. The OPD consultation fee is paid securely online when you book, and your token is issued once the payment is verified.`
-          : 'No online payment is required at present. Consultation fees are paid at the reception desk when you arrive.',
-    },
-  ];
+  const faqs = HOSPITAL_FAQS.filter(item => item.featuredOnHome).map(item => {
+    if (item.id === 'opd-cutoff') {
+      return {
+        q: item.q,
+        a: `Online booking for a given day closes at ${cutoffTime} IST on that day, so the morning list can be finalised. Walk-in registration at reception continues once OPD begins at ${opd}.`,
+      };
+    }
+    if (item.id === 'opd-payment') {
+      return {
+        q: item.q,
+        a:
+          settings.isOnlinePaymentEnabled && settings.isPolicyApprovedByHospital && settings.consultationFee
+            ? 'Yes. The OPD consultation fee is paid securely online when you book, and your token is issued once the payment is verified.'
+            : 'No online payment is required at present. Consultation fees are paid at the reception desk when you arrive.',
+      };
+    }
+    return { q: item.q, a: item.a };
+  });
 
   return (
     <div className="overflow-x-clip">
@@ -415,10 +409,15 @@ export const Home: React.FC = () => {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
             <h2 className="display-2">Frequently asked questions</h2>
-            <p className="lead mt-4 hidden sm:block">OPD timings, the token queue and pathology reports.</p>
-            <LinkButton to="/contact" variant="outline" className="mt-7 hidden lg:inline-flex" rightIcon={<ArrowRight className="h-4 w-4" />}>
-              Ask the reception desk
-            </LinkButton>
+            <p className="lead mt-4 hidden sm:block">OPD timings, the token queue, doctors, pathology booking and reports.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <LinkButton to="/faq" variant="soft" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                View all {HOSPITAL_FAQS.length} FAQs
+              </LinkButton>
+              <LinkButton to="/contact" variant="outline" className="hidden sm:inline-flex">
+                Ask reception
+              </LinkButton>
+            </div>
           </div>
           <div className="lg:col-span-8 divide-y divide-line border-y border-line">
             {faqs.map((f, i) => {

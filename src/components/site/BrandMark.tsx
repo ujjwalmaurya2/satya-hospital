@@ -60,15 +60,11 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
           className={cn(
             'brand-wordmark font-bold tracking-[-0.02em] whitespace-nowrap',
             compact ? 'text-[17px]' : 'text-[19px]',
-            tone === 'light' ? 'text-ink-900' : 'text-white',
+            tone === 'light' ? 'text-black' : 'text-white',
             customName && 'max-w-[min(18ch,43vw)] truncate'
           )}
         >
-          {customName || (
-            <>
-              Satya<span className={cn('brand-wordmark-accent', tone === 'light' ? 'text-brand-600' : 'text-brand-300')}> Hospital</span>
-            </>
-          )}
+          {customName || 'Satya Hospital'}
         </span>
         {!compact && (
           <span className={cn('brand-wordmark-subtitle mt-1 text-[11.5px] font-medium whitespace-nowrap', tone === 'light' ? 'text-ink-500' : 'text-white/60')}>

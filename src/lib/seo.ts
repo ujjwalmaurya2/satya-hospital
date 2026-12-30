@@ -1,4 +1,5 @@
 import { HOSPITAL_PROFILE_INFO as hospital } from '../data/hospitalProfile';
+import { HOSPITAL_FAQS } from '../data/faqs';
 
 export const siteUrl = 'https://www.satyahospital.org.in';
 const ogImage = `${siteUrl}/images/satya-hospital-building-800.webp`;
@@ -108,6 +109,12 @@ export const searchPages: Record<string, PageMeta> = {
     description:
       'Visit Satya Hospital at B113, Bishanpur, Mehdauri Colony, Rasulabad, Teliarganj, Prayagraj 211004. Call +91 75258 63035 or 0532 40 30 111. Google Maps directions inside.',
     breadcrumb: 'Contact',
+  },
+  '/faq': {
+    title: 'Frequently Asked Questions (FAQs) | Satya Hospital & Pathology',
+    description:
+      'Answers to common questions about OPD booking, shared token queue, doctors, 24×7 emergency care, NICU/PICU, WhatsApp pathology booking, reports, privacy and payments at Satya Hospital, Prayagraj.',
+    breadcrumb: 'FAQs',
   },
   '/privacy-policy': {
     title: 'Privacy Policy | Satya Hospital & Pathology',
@@ -285,6 +292,21 @@ function buildPageSchema(canonicalPath: string) {
       '@type': 'FAQPage',
       '@id': `${siteUrl}/#faq`,
       mainEntity: HOME_FAQS.map(item => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    });
+  }
+
+  if (canonicalPath === '/faq') {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${siteUrl}/faq#faq`,
+      mainEntity: HOSPITAL_FAQS.map(item => ({
         '@type': 'Question',
         name: item.q,
         acceptedAnswer: {

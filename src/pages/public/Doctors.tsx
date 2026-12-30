@@ -2,6 +2,7 @@ import React from 'react';
 import { CalendarCheck, DoorOpen, Info } from 'lucide-react';
 import { LinkButton } from '../../components/common/Button';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/motion';
+import { DoctorsHeroGraphic } from '../../components/motion/DoctorsHeroGraphic';
 import { PageHero, Section } from '../../components/site/Section';
 import { CtaBand } from '../../components/site/CtaBand';
 import { useHospital } from '../../context/HospitalContext';
@@ -30,6 +31,7 @@ export const Doctors: React.FC = () => {
         eyebrow="Consulting doctors"
         title="Doctors for every age"
         description="Meet our consultants across General Medicine, Pediatrics, Neonatology, Gynecology & Obstetrics, TB & Chest, Dermatology, Dentistry, and Clinical Nutrition & Dietetics in Teliarganj, Prayagraj."
+        aside={<DoctorsHeroGraphic doctors={doctors} />}
       />
 
       <Section size="md" className="md:pt-9">

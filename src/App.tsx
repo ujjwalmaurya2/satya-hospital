@@ -21,6 +21,7 @@ const Services = lazyRoute(['/services', '/departments'], () => import('./pages/
 const Doctors = lazyRoute('/doctors', () => import('./pages/public/Doctors').then(m => ({ default: m.Doctors })));
 const Pathology = lazyRoute(['/pathology-lab', '/pathology'], () => import('./pages/public/Pathology').then(m => ({ default: m.Pathology })));
 const Contact = lazyRoute('/contact', () => import('./pages/public/Contact').then(m => ({ default: m.Contact })));
+const Faq = lazyRoute('/faq', () => import('./pages/public/Faq').then(m => ({ default: m.Faq })));
 const BookAppointment = lazyRoute('/book-appointment', () => import('./pages/public/BookAppointment').then(m => ({ default: m.BookAppointment })));
 const BookingStatus = lazyRoute('/booking/:reference', () => import('./pages/public/BookingStatus').then(m => ({ default: m.BookingStatus })));
 const Journey = lazyRoute('/journey', () => import('./pages/public/Journey').then(m => ({ default: m.Journey })));
@@ -126,6 +127,7 @@ export const App: React.FC = () => {
             <Route path="/testimonials" element={<PublicLayout><Testimonials /></PublicLayout>} />
             <Route path="/news" element={<PublicLayout><News /></PublicLayout>} />
             <Route path="/contact" element={<PublicLayout><Contact /></PublicLayout>} />
+            <Route path="/faq" element={<PublicLayout><Faq /></PublicLayout>} />
             <Route path="/book-appointment" element={<PublicLayout><BookAppointment /></PublicLayout>} />
             <Route path="/booking/:reference" element={<PublicLayout><BookingStatus /></PublicLayout>} />
             <Route path="/lab-tests" element={<PublicLayout><LabTests /></PublicLayout>} />

@@ -30,6 +30,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useHospital } from '../../context/HospitalContext';
 import { homePathForRole } from '../../lib/access';
 import { phoneDisplay, phoneHref, to12h } from '../../lib/contact';
+import { HOSPITAL_PROFILE_INFO } from '../../data/hospitalProfile';
 import { cn } from '../../lib/cn';
 import { LinkButton } from '../common/Button';
 import { LanguageToggle } from '../common/LanguageToggle';
@@ -47,9 +48,9 @@ export const primaryNavItems: PrimaryNavItem[] = [
   { label: 'About', path: '/about' },
   { label: 'Doctor', path: '/doctors' },
   { label: 'Services', path: '/services' },
-  { label: 'Journey', path: '/journey' },
-  { label: 'Facilities', path: '/facilities' },
   { label: 'Gallery', path: '/gallery' },
+  { label: 'Facilities', path: '/facilities' },
+  { label: 'Journey', path: '/journey' },
   { label: 'Testimonials', path: '/testimonials' },
   { label: 'Contact', path: '/contact' },
   { label: 'Pathology', path: '/pathology-lab' },
@@ -60,6 +61,7 @@ const careLinks = [
   { label: 'Pediatric care', path: '/pediatric-care' },
   { label: 'Newborn & infant care', path: '/newborn-care' },
   { label: 'Hospital news', path: '/news' },
+  { label: 'FAQs', path: '/faq' },
 ];
 
 const patientLinks = [
@@ -340,11 +342,32 @@ export const Navbar: React.FC = () => {
               Teliarganj, Prayagraj
             </span>
           </div>
-          <div className="flex shrink-0 items-center gap-2 lg:gap-3 2xl:gap-4">
-            <a href={phoneHref(settings.phone)} className="inline-flex items-center gap-1.5 hover:text-white transition-colors">
-              <PhoneCall className="w-3.5 h-3.5 text-leaf-400" aria-hidden="true" />
-              <span className="hidden xl:inline">Reception</span> <span translate="no" className="notranslate font-semibold text-white">{phoneDisplay(settings.phone)}</span>
-            </a>
+          <div className="flex shrink-0 items-center gap-2 lg:gap-2.5 2xl:gap-4">
+            {(() => {
+              const primaryRaw = phoneDisplay(settings.phone) || HOSPITAL_PROFILE_INFO.landline;
+              const secondaryRaw = phoneDisplay(settings.emergencyPhone) || HOSPITAL_PROFILE_INFO.mobileDisplay;
+              const primaryDigits = primaryRaw.replace(/\D/g, '');
+              const secondaryDigits = secondaryRaw.replace(/\D/g, '');
+              const first = primaryDigits === secondaryDigits ? HOSPITAL_PROFILE_INFO.landline : primaryRaw;
+              const second = secondaryRaw;
+              return (
+                <div className="inline-flex items-center gap-1.5">
+                  <PhoneCall className="w-3.5 h-3.5 text-leaf-400 shrink-0" aria-hidden="true" />
+                  <span className="hidden 2xl:inline">Reception</span>
+                  <a href={phoneHref(first)} translate="no" className="notranslate font-semibold text-white hover:text-brand-200 transition-colors">
+                    {first}
+                  </a>
+                  {first.replace(/\D/g, '') !== second.replace(/\D/g, '') && (
+                    <>
+                      <span className="hidden lg:inline text-white/35" aria-hidden="true">·</span>
+                      <a href={phoneHref(second)} translate="no" className="hidden lg:inline notranslate font-semibold text-white hover:text-brand-200 transition-colors">
+                        {second}
+                      </a>
+                    </>
+                  )}
+                </div>
+              );
+            })()}
             <LanguageToggle tone="dark" />
             <span className="inline-flex 2xl:hidden"><InstallAppButton compact /></span>
             <span className="hidden 2xl:inline-flex [&_button]:h-8"><InstallAppButton /></span>
