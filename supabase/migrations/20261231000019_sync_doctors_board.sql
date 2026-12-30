@@ -22,7 +22,7 @@ UPDATE public.doctor_profiles
        department = 'Pediatrics & Neonatology',
        designation = 'Consultant Pediatrician & Neonatologist',
        consultation_room = 'Pediatric Consultation Suite',
-       opd_timings = '02:00 PM – 04:00 PM · 05:30 PM – 09:00 PM',
+       opd_timings = '',
        available_days = ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
        is_active = true
  WHERE full_name IN ('Dr. Ajit Singh', 'Dr. Ajeet Singh');
@@ -32,7 +32,7 @@ UPDATE public.doctor_profiles
        department = 'Medicine',
        designation = 'General Physician',
        consultation_room = 'Medicine Consultation Suite',
-       opd_timings = '07:00 PM – 08:00 PM',
+       opd_timings = '',
        available_days = ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
        is_active = true
  WHERE full_name = 'Dr. C. S. Singh';
@@ -42,7 +42,7 @@ UPDATE public.doctor_profiles
        department = 'Gyne & Obs',
        designation = 'Gynecologist & Obstetrician',
        consultation_room = 'Gynecology Consultation Suite',
-       opd_timings = '09:30 AM – 10:00 PM · 04:00 PM – 06:00 PM',
+       opd_timings = '',
        available_days = ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
        is_active = true
  WHERE full_name IN ('Dr. Deepika Notiyal', 'Dr. Deepika Nautiyal');
@@ -53,6 +53,7 @@ UPDATE public.doctor_profiles
        department = 'Gyne & Obs',
        designation = 'Gynecologist & Obstetrician',
        consultation_room = 'Gynecology Consultation Suite',
+       opd_timings = '',
        available_days = ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
        is_active = true
  WHERE full_name IN ('Dr. Shivagni Yadav', 'Dr. Shivangini Yadav');
@@ -62,7 +63,7 @@ UPDATE public.doctor_profiles
        department = 'Dentistry',
        designation = 'Dental Surgeon',
        consultation_room = 'Dental Care Suite',
-       opd_timings = '10:00 AM – 12:00 PM · 06:00 PM – 08:30 PM',
+       opd_timings = '',
        available_days = ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
        is_active = true
  WHERE full_name = 'Dr. Malvika Singh';
@@ -75,9 +76,9 @@ SELECT
   v.full_name, v.qualifications, v.department, v.designation, v.consultation_room, v.available_days, v.opd_timings, true
 FROM (
   VALUES
-    ('Dr. Anil Kumar', 'MBBS, Aesthetic and Dermatologist', 'Dermatology', 'Dermatologist & Aesthetic Physician', 'Dermatology Consultation Suite', ARRAY['Tuesday','Saturday'], '01:00 PM – 02:00 PM (Tue & Sat)'),
-    ('Dr. K. Rao', 'MBBS, MD (Chest), CCEBDM (Diabetes), T.B.', 'TB Chest', 'Chest, TB & Diabetes Specialist', 'Chest & TB Consultation Suite', ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], '01:00 PM – 02:30 PM'),
-    ('Dr. Swati Singh', 'M.Sc. Nutrition Science, HCAH Specialized in Obesity, Diabetes, Child Nutrition and CHD', 'Clinical Nutrition & Dietetics', 'Clinical Nutritionist', 'Nutrition Consultation Suite', ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], '12:00 PM – 02:00 PM')
+    ('Dr. Anil Kumar', 'MBBS, Aesthetic and Dermatologist', 'Dermatology', 'Dermatologist & Aesthetic Physician', 'Dermatology Consultation Suite', ARRAY['Tuesday','Saturday'], ''),
+    ('Dr. K. Rao', 'MBBS, MD (Chest), CCEBDM (Diabetes), T.B.', 'TB Chest', 'Chest, TB & Diabetes Specialist', 'Chest & TB Consultation Suite', ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], ''),
+    ('Dr. Swati Singh', 'M.Sc. Nutrition Science, HCAH Specialized in Obesity, Diabetes, Child Nutrition and CHD', 'Clinical Nutrition & Dietetics', 'Clinical Nutritionist', 'Nutrition Consultation Suite', ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], '')
 ) AS v(full_name, qualifications, department, designation, consultation_room, available_days, opd_timings)
 WHERE NOT EXISTS (
   SELECT 1 FROM public.doctor_profiles d WHERE d.full_name = v.full_name
@@ -90,7 +91,7 @@ UPDATE public.doctor_profiles
        designation = 'Dermatologist & Aesthetic Physician',
        consultation_room = 'Dermatology Consultation Suite',
        available_days = ARRAY['Tuesday','Saturday'],
-       opd_timings = '01:00 PM – 02:00 PM (Tue & Sat)',
+       opd_timings = '',
        is_active = true
  WHERE full_name = 'Dr. Anil Kumar';
 
@@ -100,7 +101,7 @@ UPDATE public.doctor_profiles
        designation = 'Chest, TB & Diabetes Specialist',
        consultation_room = 'Chest & TB Consultation Suite',
        available_days = ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
-       opd_timings = '01:00 PM – 02:30 PM',
+       opd_timings = '',
        is_active = true
  WHERE full_name = 'Dr. K. Rao';
 
@@ -110,7 +111,7 @@ UPDATE public.doctor_profiles
        designation = 'Clinical Nutritionist',
        consultation_room = 'Nutrition Consultation Suite',
        available_days = ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
-       opd_timings = '12:00 PM – 02:00 PM',
+       opd_timings = '',
        is_active = true
  WHERE full_name = 'Dr. Swati Singh';
 

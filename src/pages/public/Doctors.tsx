@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarCheck, Clock, DoorOpen, Info } from 'lucide-react';
+import { CalendarCheck, DoorOpen, Info } from 'lucide-react';
 import { LinkButton } from '../../components/common/Button';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../../components/motion';
 import { PageHero, Section } from '../../components/site/Section';
@@ -67,11 +67,6 @@ export const Doctors: React.FC = () => {
                       <dt className="sr-only">Consultation suite</dt>
                       <dd>{featured.consultationRoom}</dd>
                     </div>
-                    <div className="flex items-center gap-2.5 text-ink-700">
-                      <Clock className="h-4 w-4 text-ink-400" aria-hidden="true" />
-                      <dt className="sr-only">OPD hours</dt>
-                      <dd>{featured.opdTimings}</dd>
-                    </div>
                   </dl>
 
                   <div className="mt-5">
@@ -134,11 +129,6 @@ export const Doctors: React.FC = () => {
                       <DoorOpen className="h-4 w-4 text-ink-400" aria-hidden="true" />
                       <dt className="sr-only">Consultation room</dt>
                       <dd>{doc.consultationRoom}</dd>
-                    </div>
-                    <div className="flex items-center gap-2.5 text-ink-700">
-                      <Clock className="h-4 w-4 text-ink-400" aria-hidden="true" />
-                      <dt className="sr-only">OPD hours</dt>
-                      <dd>{doc.opdTimings}</dd>
                     </div>
                   </dl>
 

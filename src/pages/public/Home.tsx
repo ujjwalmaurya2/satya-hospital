@@ -297,10 +297,6 @@ export const Home: React.FC = () => {
                     <dt className="w-24 shrink-0 text-ink-500">Department</dt>
                     <dd className="font-medium text-ink-800">{doc.department}</dd>
                   </div>
-                  <div className="flex gap-3">
-                    <dt className="w-24 shrink-0 text-ink-500">OPD</dt>
-                    <dd className="font-medium text-ink-800">{doc.opdTimings}</dd>
-                  </div>
                 </dl>
                 <div className="mt-auto pt-6">
                   <LinkButton to="/book-appointment" variant="soft" className="w-full" leftIcon={<CalendarCheck className="h-4 w-4" />}>
@@ -316,7 +312,7 @@ export const Home: React.FC = () => {
               <div>
                 <h3 className="text-xl font-semibold tracking-tight text-ink-900">Full specialist directory</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-600">
-                  Consultations across Medicine, Pediatrics, Neonatology, Gyne &amp; Obs, TB Chest, Dermatology &amp; Dentistry, backed by 24×7 Emergency, ICU, NICU, PICU, O.T. &amp; Laboratory.
+                  Consultations across Medicine, Pediatrics, Neonatology, Gyne &amp; Obs, TB Chest, Dermatology, Dentistry &amp; Clinical Nutrition, backed by 24×7 Emergency, ICU, NICU, PICU, O.T. &amp; Laboratory.
                 </p>
               </div>
               <div className="mt-6 space-y-2.5 pt-4">

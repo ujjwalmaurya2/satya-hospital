@@ -9,7 +9,6 @@ import {
   Baby,
   Bone,
   CalendarCheck,
-  Clock,
   HeartPulse,
   Microscope,
   Smile,
@@ -192,10 +191,6 @@ export const Services: React.FC = () => {
                             <div className="min-w-0 flex-1 text-sm">
                               <p className="font-semibold text-ink-900">{doc.fullName}</p>
                               <p className="text-xs leading-snug text-ink-600">{doc.qualifications}</p>
-                              <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-brand-700">
-                                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                <span>{doc.opdTimings}</span>
-                              </p>
                             </div>
                           </li>
                         ))}

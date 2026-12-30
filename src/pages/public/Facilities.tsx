@@ -75,7 +75,7 @@ export const hospitalFacilities: HospitalFacility[] = [
     title: 'Outpatient Consultation Suites (OPD)',
     badge: 'OPD · Multispecialty Clinics',
     location: 'Ground & First Floor OPD Wing',
-    timing: 'OPD slots vary by consultant (Mon–Sat)',
+    timing: 'Mon–Sat',
     description: 'Dedicated OPD consultation suites across Pediatrics, Neonatology, Medicine, Gynecology & Obstetrics, TB Chest, Dermatology, and Clinical Nutrition & Dietetics.',
     features: [
       'Child-friendly Pediatric & Newborn consultation rooms',
@@ -91,7 +91,7 @@ export const hospitalFacilities: HospitalFacility[] = [
     title: 'Dentistry & Oral Care Unit',
     badge: 'Dentistry · BDS, MIDA',
     location: 'Dental Care Suite, Satya Hospital',
-    timing: '10:00 AM – 12:00 PM · 06:00 PM – 08:30 PM (Mon–Sat)',
+    timing: 'Mon–Sat',
     description: 'Complete dental consultation and procedure suite led by Dr. Malvika Singh (Dental Surgeon) for pediatric and adult dental care.',
     features: [
       'Routine dental examination, scaling, and preventive oral hygiene care',
