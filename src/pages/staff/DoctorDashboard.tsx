@@ -111,6 +111,17 @@ export const DoctorDashboard: React.FC = () => {
     else setModalError(res.error);
   };
 
+  const markDone = async (appt: Appointment) => {
+    setBusy(`done-${appt.id}`);
+    setNotice(null);
+    const res = await desk.completeConsultation(appt, {
+      complaint: appt.visitReason || appt.notes || 'OPD consultation',
+      notes: '',
+    });
+    setBusy(null);
+    setNotice(res.ok ? { type: 'success', text: res.message } : { type: 'error', text: res.error });
+  };
+
   const complete = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!current) return;
@@ -202,20 +213,33 @@ export const DoctorDashboard: React.FC = () => {
                       {item.checkedInAt && ` · arrived ${timeOf(item.checkedInAt)}`}
                     </p>
                   </div>
-                  <div className="shrink-0">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
                     {item.status === 'completed' ? (
                       <Button variant="ghost" size="sm" onClick={() => openConsultation(item)}>{live ? 'View visit' : 'View notes'}</Button>
                     ) : item.status === 'checked_in' || active ? (
-                      <Button
-                        variant={active ? 'primary' : 'outline'}
-                        size="sm"
-                        leftIcon={<PenLine className="h-4 w-4" />}
-                        isLoading={busy === item.id}
-                        disabled={busy !== null}
-                        onClick={() => openConsultation(item)}
-                      >
-                        {active ? 'Resume' : 'Start consult'}
-                      </Button>
+                      <>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          leftIcon={<PenLine className="h-4 w-4" />}
+                          isLoading={busy === item.id}
+                          disabled={busy !== null}
+                          onClick={() => openConsultation(item)}
+                        >
+                          {active ? 'Notes' : 'Details'}
+                        </Button>
+                        <Button
+                          variant="accent"
+                          size="sm"
+                          leftIcon={<CheckCircle2 className="h-4 w-4" />}
+                          isLoading={busy === `done-${item.id}`}
+                          loadingText="Saving…"
+                          disabled={busy !== null}
+                          onClick={() => markDone(item)}
+                        >
+                          Done
+                        </Button>
+                      </>
                     ) : (
                       <span className="text-[13px] text-ink-400">{item.status === 'booked' ? 'Not arrived yet' : badge.label}</span>
                     )}
@@ -263,12 +287,12 @@ export const DoctorDashboard: React.FC = () => {
             {canEditNotes ? (
               <form onSubmit={complete} className="space-y-4">
                 <div>
-                  <label htmlFor="dx-complaint" className="field-label">Chief complaint</label>
-                  <input id="dx-complaint" value={complaint} onChange={e => setComplaint(e.target.value)} className="field-control" required />
+                  <label htmlFor="dx-complaint" className="field-label">Chief complaint <span className="font-normal text-ink-400">(optional)</span></label>
+                  <input id="dx-complaint" value={complaint} onChange={e => setComplaint(e.target.value)} className="field-control" />
                 </div>
                 <div>
-                  <label htmlFor="dx-notes" className="field-label">Examination & notes</label>
-                  <textarea id="dx-notes" rows={5} value={clinicalNotes} onChange={e => setClinicalNotes(e.target.value)} className="field-control resize-y" required />
+                  <label htmlFor="dx-notes" className="field-label">Examination &amp; notes <span className="font-normal text-ink-400">(optional)</span></label>
+                  <textarea id="dx-notes" rows={4} value={clinicalNotes} onChange={e => setClinicalNotes(e.target.value)} placeholder="Leave blank if handwritten prescription will be uploaded at reception" className="field-control resize-y" />
                 </div>
                 <div>
                   <label htmlFor="dx-diagnosis" className="field-label">Diagnosis <span className="font-normal text-ink-400">(optional)</span></label>
@@ -278,8 +302,8 @@ export const DoctorDashboard: React.FC = () => {
                   <Button variant="ghost" type="button" onClick={sendBack} isLoading={busy === 'send-back'} disabled={busy !== null}>
                     Send back to waiting
                   </Button>
-                  <Button type="submit" leftIcon={<CheckCircle2 className="h-4 w-4" />} isLoading={busy === 'complete'} loadingText="Saving…" disabled={busy !== null}>
-                    Complete consultation
+                  <Button type="submit" variant="accent" leftIcon={<CheckCircle2 className="h-4 w-4" />} isLoading={busy === 'complete'} loadingText="Saving…" disabled={busy !== null}>
+                    Done
                   </Button>
                 </div>
               </form>

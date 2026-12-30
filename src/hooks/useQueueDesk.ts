@@ -152,9 +152,11 @@ export function useQueueDesk() {
     return { ok: true, message: `Token #${tokenNumber} issued to ${input.fullName}.`, tokenNumber };
   };
 
-  /** Doctor: save notes and complete. Live sessions use one server transaction. */
+  /** Doctor: mark consultation done (notes optional). Live sessions use one server transaction. */
   const completeConsultation = async (appt: Appointment, n: ConsultationNotes): Promise<ActionResult> => {
-    const message = `Token #${appt.tokenNumber} completed and notes saved.`;
+    const message = n.notes.trim()
+      ? `Token #${appt.tokenNumber} completed and notes saved.`
+      : `Token #${appt.tokenNumber} marked as done.`;
     if (live) {
       try {
         await queueService.completeConsultation(appt.id, n);

@@ -286,11 +286,41 @@ export const UploadRecordModal: React.FC<{
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-line pt-4">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={stage !== null}>Close</Button>
-          <Button type="submit" leftIcon={<Upload className="h-4 w-4" />} isLoading={stage !== null} loadingText={stage ? STAGE[stage] : 'Working…'} disabled={!patient || !file}>
-            {replaces ? 'Upload replacement' : 'Upload'}
-          </Button>
+        <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+          {done ? (
+            <>
+              {!replaces && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setDone(null);
+                    setError(null);
+                    setFile(null);
+                    setNotes('');
+                    if (!consultationPdf) setTitle('');
+                  }}
+                >
+                  Upload another
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="accent"
+                leftIcon={<CheckCircle2 className="h-4 w-4" />}
+                onClick={onClose}
+              >
+                Done
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button type="button" variant="ghost" onClick={onClose} disabled={stage !== null}>Close</Button>
+              <Button type="submit" leftIcon={<Upload className="h-4 w-4" />} isLoading={stage !== null} loadingText={stage ? STAGE[stage] : 'Working…'} disabled={!patient || !file}>
+                {replaces ? 'Upload replacement' : 'Upload'}
+              </Button>
+            </>
+          )}
         </div>
       </form>
     </Modal>
