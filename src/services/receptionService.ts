@@ -6,6 +6,7 @@
  */
 import { supabase } from '../lib/supabase';
 import { preparePdf } from '../lib/preparePdf';
+import { compressImageToTarget, TARGET_UPLOAD_BYTES } from '../lib/imageCompress';
 import { openPrivateDocument, uploadR2Document, useR2Documents } from '../lib/privateDocuments';
 import { mapAppointmentRow } from './queueService';
 import { Appointment, AppointmentStatus } from '../types';
@@ -215,16 +216,25 @@ export const receptionService = {
     if (!kind) throw new Error('Only PDF, JPG and PNG files can be uploaded, and the file must match its extension.');
 
     let body: Blob = input.file;
+    let mime = kind.mime;
+    let ext = kind.ext;
     let originalSize = input.file.size;
     if (kind.mime === 'application/pdf') {
       const prepared = await preparePdf(input.file);
-      body = new Blob([prepared.bytes as Uint8Array<ArrayBuffer>], { type: kind.mime });
+      body = new Blob([prepared.bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
       originalSize = prepared.originalSize;
+    } else if (input.file.size > TARGET_UPLOAD_BYTES) {
+      const imgKind = kind.mime === 'image/png' ? { mime: 'image/png' as const, ext: 'png' as const } : { mime: 'image/jpeg' as const, ext: 'jpg' as const };
+      const compressed = await compressImageToTarget(input.file, imgKind, TARGET_UPLOAD_BYTES);
+      body = compressed.blob;
+      mime = compressed.mime;
+      ext = compressed.ext;
+      originalSize = compressed.originalSize;
     }
     if (body.size > MAX_RECORD_BYTES) throw new Error('Files must be 10 MB or smaller.');
 
     const stem = input.file.name.replace(/\.[^.]+$/, '').replace(/[^\w.\- ]+/g, '_').trim();
-    const fileName = `${stem.slice(0, 119 - kind.ext.length) || 'record'}.${kind.ext}`;
+    const fileName = `${stem.slice(0, 119 - ext.length) || 'record'}.${ext}`;
     const metadata = {
       p_patient_profile_id: input.patientProfileId,
       p_appointment_id: input.appointmentId,
@@ -239,17 +249,17 @@ export const receptionService = {
 
     onStage?.('uploading');
     if (useR2Documents) {
-      await uploadR2Document(client(), 'medical-records', body.slice(0, body.size, kind.mime), metadata);
+      await uploadR2Document(client(), 'medical-records', body.slice(0, body.size, mime), metadata);
       return { originalSize, finalSize: body.size };
     }
 
-    const key = `patients/${input.patientProfileId}/${crypto.randomUUID()}.${kind.ext}`;
-    const { error: upErr } = await client().storage.from('medical-records').upload(key, body, { contentType: kind.mime, upsert: false });
+    const key = `patients/${input.patientProfileId}/${crypto.randomUUID()}.${ext}`;
+    const { error: upErr } = await client().storage.from('medical-records').upload(key, body, { contentType: mime, upsert: false });
     if (upErr) throw new Error(`Upload failed: ${upErr.message}`);
 
     onStage?.('saving');
     const { error } = await client().rpc('register_medical_document', {
-      ...metadata, p_file_size: body.size, p_mime_type: kind.mime, p_storage_key: key,
+      ...metadata, p_file_size: body.size, p_mime_type: mime, p_storage_key: key,
     });
     if (error) {
       await client().storage.from('medical-records').remove([key]).catch(() => undefined);

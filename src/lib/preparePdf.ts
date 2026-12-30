@@ -1,5 +1,6 @@
 // Types only: the PDF library (~550 KB) loads on demand, never with the public lab pages.
 import type { PdfCompressResult } from './pdfCompress';
+import { TARGET_UPLOAD_BYTES } from './imageCompress';
 
 /** A problem with the file itself (mirrors PdfFileError without importing the library). */
 export class PdfInputError extends Error {}
@@ -55,6 +56,24 @@ export async function preparePdf(file: File): Promise<PdfCompressResult> {
     } catch (inner) {
       if (isFileError(inner)) throw new PdfInputError((inner as Error).message);
       result = { bytes: original, originalSize: file.size, finalSize: file.size, compressed: false, pageCount: 0, note: 'Compression was not available; the original was uploaded.' };
+    }
+  }
+
+  // If still above ~100 KB in the browser, shrink embedded scanned JPEG images inside the PDF.
+  if (result.finalSize > TARGET_UPLOAD_BYTES && typeof document !== 'undefined' && typeof createImageBitmap !== 'undefined') {
+    try {
+      const { compressPdfImagesToTarget } = await import('./pdfTargetCompress');
+      const shrunk = await compressPdfImagesToTarget(result.bytes, TARGET_UPLOAD_BYTES);
+      if (shrunk && shrunk.byteLength < result.finalSize) {
+        result = {
+          ...result,
+          bytes: shrunk,
+          finalSize: shrunk.byteLength,
+          compressed: true,
+        };
+      }
+    } catch {
+      /* Keep the lossless result if image re-encoding is unavailable. */
     }
   }
 

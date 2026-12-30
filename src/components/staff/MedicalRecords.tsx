@@ -6,8 +6,8 @@ import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { SkeletonRows } from '../common/Skeleton';
 import { getHospitalTodayDate } from '../../lib/tokens';
-import { formatBytes } from '../../lib/preparePdf';
-import { MAX_RECORD_BYTES, MedicalDocumentRow, PatientRow, RECORD_TYPES, RecordType, recordTypeLabel, receptionService, UploadStage } from '../../services/receptionService';
+import { formatBytes, MAX_INPUT_PDF_BYTES } from '../../lib/preparePdf';
+import { MedicalDocumentRow, PatientRow, RECORD_TYPES, RecordType, recordTypeLabel, receptionService, UploadStage } from '../../services/receptionService';
 import { Appointment } from '../../types';
 
 const fmtDate = (iso?: string | null) => (iso ? new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '—');
@@ -218,9 +218,9 @@ export const UploadRecordModal: React.FC<{
       setError('Choose a PDF for this consultation.');
       return;
     }
-    if (!/\.pdf$/i.test(picked.name) && picked.size > MAX_RECORD_BYTES) {
+    if (picked.size > MAX_INPUT_PDF_BYTES) {
       resetFileInput();
-      setError('Image files must be 10 MB or smaller.');
+      setError(`This file is ${formatBytes(picked.size)}. The input limit is ${formatBytes(MAX_INPUT_PDF_BYTES)}.`);
       return;
     }
     setFile(picked);
@@ -259,7 +259,7 @@ export const UploadRecordModal: React.FC<{
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={replaces ? 'Replace document' : consultationPdf ? 'Upload OPD PDF' : 'Upload record'} description={replaces ? 'The earlier file is kept in the history and marked as replaced.' : consultationPdf ? 'Attach the final PDF for this consultation. Up to 10 MB.' : 'PDF, JPG or PNG, up to 10 MB. Stored privately.'} maxWidth="xl">
+    <Modal isOpen={isOpen} onClose={handleClose} title={replaces ? 'Replace document' : consultationPdf ? 'Upload OPD PDF' : 'Upload record'} description={replaces ? 'The earlier file is kept in the history and marked as replaced. Auto-compressed to ~100 KB.' : consultationPdf ? 'Attach the final PDF for this consultation. Auto-compressed to ~100 KB.' : 'PDF, JPG or PNG — automatically compressed to ~100 KB and stored privately.'} maxWidth="xl">
       <form onSubmit={submit} className="space-y-4" noValidate>
         {error && <Alert type="error">{error}</Alert>}
         {done && <Alert type="success">{done}</Alert>}
